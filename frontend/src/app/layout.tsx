@@ -40,6 +40,11 @@ export default async function RootLayout({
                   <li>
                     <Link href="/dashboard">Dashboard</Link>
                   </li>
+                                    {user.roles.includes("admin") ? (
+                    <li>
+                      <Link href="/admin">Admin</Link>
+                    </li>
+                  ) : null}
                   <li>
                     <form action={logoutAction}>
                       <button type="submit" className={styles.linkButton}>

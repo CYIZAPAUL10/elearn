@@ -6,6 +6,7 @@ import { authRoutes } from "./modules/auth/auth.routes";
 import { healthRoutes } from "./modules/health/health.routes";
 import { googleRoutes } from "./modules/auth/google.routes";
 import { invitationRoutes } from "./modules/orgs/invitations.routes";
+import { membershipRoutes } from "./modules/orgs/membership.routes";
 
 type HttpError = { statusCode?: number; code?: string; message?: string };
 
@@ -45,6 +46,7 @@ export function buildApp() {
   app.register(healthRoutes, { prefix: "/api" });
   app.register(authRoutes, { prefix: "/api" });
   app.register(googleRoutes, { prefix: "/api" });
-    app.register(invitationRoutes, { prefix: "/api" });
+  app.register(invitationRoutes, { prefix: "/api" });
+  app.register(membershipRoutes, { prefix: "/api" });
   return app;
 }

@@ -40,3 +40,20 @@ export async function relaySessionCookie(res: Response) {
   });
   return true;
 }
+
+export type CurrentOrganization = { id: string; name: string };
+
+export const getOrganization = cache(
+  async (): Promise<CurrentOrganization | null> => {
+    try {
+      const res = await apiFetch("/orgs/current");
+      if (!res.ok) return null;
+      const data = (await res.json()) as {
+        organization: CurrentOrganization | null;
+      };
+      return data.organization;
+    } catch {
+      return null;
+    }
+  },
+);

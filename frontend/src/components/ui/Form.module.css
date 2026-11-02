@@ -88,3 +88,30 @@
 .alternative {
   margin-block: var(--space-6);
 }
+
+
+.success {
+  margin-block: var(--space-4);
+  padding: var(--space-4);
+  font-weight: 700;
+  border: 0.3125rem solid var(--color-success);
+}
+
+.fieldset {
+  margin-block: var(--space-6);
+  padding: 0;
+  border: 0;
+}
+
+.check {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-height: var(--target-min);
+}
+
+.check input[type="checkbox"] {
+  width: 1.5rem;
+  height: 1.5rem;
+  margin: 0;
+}

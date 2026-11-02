@@ -10,6 +10,7 @@ type Props = {
   defaultValue?: string;
   autoComplete?: string;
   required?: boolean;
+  inputMode?: "numeric" | "text" | "email";
 };
 
 export default function FormField({
@@ -22,6 +23,7 @@ export default function FormField({
   defaultValue,
   autoComplete,
   required,
+  inputMode,
 }: Props) {
   const describedBy =
     [hint ? `${id}-hint` : null, error ? `${id}-error` : null]
@@ -51,6 +53,7 @@ export default function FormField({
         type={type}
         defaultValue={defaultValue}
         autoComplete={autoComplete}
+        inputMode={inputMode}
         aria-required={required || undefined}
         aria-invalid={error ? true : undefined}
         aria-describedby={describedBy}

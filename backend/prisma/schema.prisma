@@ -27,8 +27,10 @@ model Organization {
   createdAt    DateTime     @default(now()) @map("created_at")
   users        User[]
   invitations  Invitation[]
-
+  joinCodes JoinCode[]
   @@map("organization")
+
+
 }
 
 model User {
@@ -119,4 +121,22 @@ model AuditLog {
   @@index([entityType, entityId])
   @@index([actorId])
   @@map("audit_log")
+}
+
+
+model JoinCode {
+  id             String    @id @default(uuid()) @db.Uuid
+  organizationId String    @map("organization_id") @db.Uuid
+  code           String    @unique
+  maxUses        Int       @map("max_uses")
+  usesCount      Int       @default(0) @map("uses_count")
+  expiresAt      DateTime  @map("expires_at")
+  revokedAt      DateTime? @map("revoked_at")
+  createdBy      String    @map("created_by") @db.Uuid
+  createdAt      DateTime  @default(now()) @map("created_at")
+
+  organization Organization @relation(fields: [organizationId], references: [id])
+
+  @@index([organizationId])
+  @@map("join_code")
 }
