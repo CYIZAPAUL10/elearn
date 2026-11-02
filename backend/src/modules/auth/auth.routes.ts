@@ -1,0 +1,141 @@
+import type { FastifyInstance } from "fastify";
+import { Prisma } from "@prisma/client";
+import { z } from "zod";
+import { db } from "../../lib/db";
+import { SESSION_COOKIE, requireAuth, setSessionCookie } from "./auth.plugin";
+import { loginBody, registerBody } from "./auth.schemas";
+import {
+  checkPasswordPolicy,
+  dummyHash,
+  hashPassword,
+  isBreachedPassword,
+  verifyPassword,
+} from "./password";
+import { createSession, revokeSession } from "./session.service";
+
+
+export async function authRoutes(app: FastifyInstance) {
+  app.post(
+    "/auth/register",
+    { config: { rateLimit: { max: 5, timeWindow: "1 minute" } } },
+    async (req, reply) => {
+      const parsed = registerBody.safeParse(req.body);
+      if (!parsed.success) {
+        return reply.code(400).send({
+          error: "validation_failed",
+          fields: z.flattenError(parsed.error).fieldErrors,
+        });
+      }
+      const { displayName, email, username, password } = parsed.data;
+
+      const policyError = checkPasswordPolicy(password);
+      if (policyError) {
+        return reply
+          .code(400)
+          .send({ error: "validation_failed", fields: { password: [policyError] } });
+      }
+      if (await isBreachedPassword(password)) {
+        return reply.code(400).send({
+          error: "validation_failed",
+          fields: {
+            password: [
+              "This password has appeared in a data breach. Please choose a different one.",
+            ],
+          },
+        });
+      }
+
+      try {
+        const user = await db.user.create({
+          data: {
+            displayName,
+            email,
+            username,
+            passwordHash: await hashPassword(password),
+            roles: { create: { role: "learner" } },
+            identities: {
+              create: { provider: "password", providerSubject: (email ?? username)! },
+            },
+          },
+        });
+
+        const token = await createSession(user.id, req.headers["user-agent"]);
+        setSessionCookie(reply, token);
+        return reply.code(201).send({
+          user: { id: user.id, displayName: user.displayName, roles: ["learner"] },
+        });
+      } catch (err) {
+        if (
+          err instanceof Prisma.PrismaClientKnownRequestError &&
+          err.code === "P2002"
+        ) {
+          return reply.code(409).send({
+            error: "already_registered",
+            message: "An account with that email or username already exists.",
+          });
+        }
+        throw err;
+      }
+    },
+  );
+
+  app.post(
+    "/auth/login",
+    { config: { rateLimit: { max: 10, timeWindow: "1 minute" } } },
+    async (req, reply) => {
+      const parsed = loginBody.safeParse(req.body);
+      if (!parsed.success) {
+        return reply.code(400).send({
+          error: "validation_failed",
+          fields: z.flattenError(parsed.error).fieldErrors,
+        });
+      }
+      const { identifier, password } = parsed.data;
+
+      const user = await db.user.findFirst({
+        where: { OR: [{ email: identifier }, { username: identifier }] },
+        include: { roles: true },
+      });
+
+      // Always run one verification, so timing does not reveal whether the account exists.
+      const valid = await verifyPassword(
+        user?.passwordHash ?? (await dummyHash),
+        password,
+      );
+
+      if (!user || !user.passwordHash || !valid || user.status !== "active") {
+        return reply.code(401).send({
+          error: "invalid_credentials",
+          message: "The email, username or password is not correct.",
+        });
+      }
+
+      await db.user.update({
+        where: { id: user.id },
+        data: { lastLoginAt: new Date() },
+      });
+      const token = await createSession(user.id, req.headers["user-agent"]);
+      setSessionCookie(reply, token);
+      return {
+        user: {
+          id: user.id,
+          displayName: user.displayName,
+          roles: user.roles.map((r) => r.role),
+        },
+      };
+    },
+  );
+
+  app.post("/auth/logout", async (req, reply) => {
+    const token = req.cookies[SESSION_COOKIE];
+    if (token) await revokeSession(token);
+    reply.clearCookie(SESSION_COOKIE, { path: "/" });
+    return reply.code(204).send();
+  });
+
+  // Also drives the 2-minute session-expiry warning (PRD F1).
+  app.get("/auth/me", { preHandler: requireAuth }, async (req) => ({
+    user: req.auth!.user,
+    expiresAt: req.auth!.expiresAt.toISOString(),
+  }));
+}

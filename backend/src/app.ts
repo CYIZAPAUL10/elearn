@@ -1,0 +1,50 @@
+import Fastify from "fastify";
+import cookie from "@fastify/cookie";
+import securityPlugin from "./plugins/security";
+import authPlugin from "./modules/auth/auth.plugin";
+import { authRoutes } from "./modules/auth/auth.routes";
+import { healthRoutes } from "./modules/health/health.routes";
+import { googleRoutes } from "./modules/auth/google.routes";
+import { invitationRoutes } from "./modules/orgs/invitations.routes";
+
+type HttpError = { statusCode?: number; code?: string; message?: string };
+
+export function buildApp() {
+  // trustProxy: requests arrive through the Next.js proxy, so the client IP
+  // comes from X-Forwarded-For. In production the API must not be reachable
+  // from the internet directly, or this header could be spoofed.
+  const app = Fastify({ logger: true, trustProxy: true });
+  // Accept POSTs with no body or an unknown content type (for example logout).
+  // Bodies that really are JSON are still parsed by Fastify's built-in parser.
+  app.addContentTypeParser("*", (_req, _payload, done) => done(null, undefined));
+  // Generic errors: no stack traces or internals for users (security gate area 9).
+  app.setErrorHandler((error, req, reply) => {
+    const err = error as HttpError;
+    const status =
+      err.statusCode && err.statusCode >= 400 ? err.statusCode : 500;
+
+    if (status >= 500) {
+      req.log.error(error);
+      return reply.code(500).send({
+        error: "internal_error",
+        message: "Something went wrong. Please try again.",
+        correlationId: req.id,
+      });
+    }
+    return reply.code(status).send({
+      error: err.code ?? "request_error",
+      message: err.message ?? "The request could not be processed.",
+    });
+  });
+
+  app.register(cookie);
+  app.register(securityPlugin);
+  app.register(authPlugin);
+
+  // Every API route lives under /api so the Next.js proxy can forward it.
+  app.register(healthRoutes, { prefix: "/api" });
+  app.register(authRoutes, { prefix: "/api" });
+  app.register(googleRoutes, { prefix: "/api" });
+    app.register(invitationRoutes, { prefix: "/api" });
+  return app;
+}

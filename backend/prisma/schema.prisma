@@ -1,0 +1,122 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider  = "postgresql"
+  url       = env("DATABASE_URL")
+  directUrl = env("DIRECT_URL")
+}
+
+enum Role {
+  learner
+  instructor
+  admin
+}
+
+enum AuthProvider {
+  password
+  google
+  magic_link
+}
+
+model Organization {
+  id           String       @id @default(uuid()) @db.Uuid
+  name         String
+  contactEmail String?      @map("contact_email")
+  createdAt    DateTime     @default(now()) @map("created_at")
+  users        User[]
+  invitations  Invitation[]
+
+  @@map("organization")
+}
+
+model User {
+  id              String         @id @default(uuid()) @db.Uuid
+  organizationId  String?        @map("organization_id") @db.Uuid
+  email           String?        @unique
+  emailVerifiedAt DateTime?      @map("email_verified_at")
+  username        String?        @unique
+  passwordHash    String?        @map("password_hash")
+  displayName     String         @map("display_name")
+  status          String         @default("active")
+  createdAt       DateTime       @default(now()) @map("created_at")
+  lastLoginAt     DateTime?      @map("last_login_at")
+
+  organization        Organization?  @relation(fields: [organizationId], references: [id])
+  roles               UserRole[]
+  identities          AuthIdentity[]
+  sessions            Session[]
+  invitationsCreated  Invitation[]   @relation("InvitationCreator")
+
+  @@index([organizationId])
+  @@map("user")
+}
+
+model UserRole {
+  userId String @map("user_id") @db.Uuid
+  role   Role
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@id([userId, role])
+  @@map("user_role")
+}
+
+model AuthIdentity {
+  id              String       @id @default(uuid()) @db.Uuid
+  userId          String       @map("user_id") @db.Uuid
+  provider        AuthProvider
+  providerSubject String       @map("provider_subject")
+  user            User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([provider, providerSubject])
+  @@map("auth_identity")
+}
+
+model Session {
+  id                String    @id @default(uuid()) @db.Uuid
+  userId            String    @map("user_id") @db.Uuid
+  tokenHash         String    @unique @map("token_hash")
+  createdAt         DateTime  @default(now()) @map("created_at")
+  lastSeenAt        DateTime  @default(now()) @map("last_seen_at")
+  expiresAt         DateTime  @map("expires_at")
+  absoluteExpiresAt DateTime  @map("absolute_expires_at")
+  revokedAt         DateTime? @map("revoked_at")
+  userAgent         String?   @map("user_agent")
+  user              User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@map("session")
+}
+
+model Invitation {
+  id             String    @id @default(uuid()) @db.Uuid
+  organizationId String    @map("organization_id") @db.Uuid
+  email          String
+  roles          Role[]
+  tokenHash      String    @unique @map("token_hash")
+  expiresAt      DateTime  @map("expires_at")
+  usedAt         DateTime? @map("used_at")
+  createdBy      String    @map("created_by") @db.Uuid
+  createdAt      DateTime  @default(now()) @map("created_at")
+
+  organization Organization @relation(fields: [organizationId], references: [id])
+  creator      User         @relation("InvitationCreator", fields: [createdBy], references: [id])
+
+  @@index([organizationId, email])
+  @@map("invitation")
+}
+
+model AuditLog {
+  id         String   @id @default(uuid()) @db.Uuid
+  actorId    String?  @map("actor_id") @db.Uuid
+  action     String
+  entityType String   @map("entity_type")
+  entityId   String?  @map("entity_id")
+  metadata   Json?
+  createdAt  DateTime @default(now()) @map("created_at")
+
+  @@index([entityType, entityId])
+  @@index([actorId])
+  @@map("audit_log")
+}
