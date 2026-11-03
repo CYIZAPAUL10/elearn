@@ -3,9 +3,12 @@ import cookie from "@fastify/cookie";
 import securityPlugin from "./plugins/security";
 import authPlugin from "./modules/auth/auth.plugin";
 import { authRoutes } from "./modules/auth/auth.routes";
-import { healthRoutes } from "./modules/health/health.routes";
 import { googleRoutes } from "./modules/auth/google.routes";
+import { resetRoutes } from "./modules/auth/reset.routes";
+import { healthRoutes } from "./modules/health/health.routes";
+import { bulkImportRoutes } from "./modules/orgs/bulk-imports.routes";
 import { invitationRoutes } from "./modules/orgs/invitations.routes";
+import { membersRoutes } from "./modules/orgs/members.routes";
 import { membershipRoutes } from "./modules/orgs/membership.routes";
 
 type HttpError = { statusCode?: number; code?: string; message?: string };
@@ -15,9 +18,10 @@ export function buildApp() {
   // comes from X-Forwarded-For. In production the API must not be reachable
   // from the internet directly, or this header could be spoofed.
   const app = Fastify({ logger: true, trustProxy: true });
+
   // Accept POSTs with no body or an unknown content type (for example logout).
-  // Bodies that really are JSON are still parsed by Fastify's built-in parser.
   app.addContentTypeParser("*", (_req, _payload, done) => done(null, undefined));
+
   // Generic errors: no stack traces or internals for users (security gate area 9).
   app.setErrorHandler((error, req, reply) => {
     const err = error as HttpError;
@@ -46,7 +50,11 @@ export function buildApp() {
   app.register(healthRoutes, { prefix: "/api" });
   app.register(authRoutes, { prefix: "/api" });
   app.register(googleRoutes, { prefix: "/api" });
+  app.register(resetRoutes, { prefix: "/api" });
   app.register(invitationRoutes, { prefix: "/api" });
   app.register(membershipRoutes, { prefix: "/api" });
+  app.register(membersRoutes, { prefix: "/api" });
+  app.register(bulkImportRoutes, { prefix: "/api" });
+
   return app;
 }

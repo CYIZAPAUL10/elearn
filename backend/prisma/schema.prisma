@@ -28,6 +28,7 @@ model Organization {
   users        User[]
   invitations  Invitation[]
   joinCodes JoinCode[]
+  bulkImports  BulkImport[]
   @@map("organization")
 
 
@@ -50,6 +51,7 @@ model User {
   identities          AuthIdentity[]
   sessions            Session[]
   invitationsCreated  Invitation[]   @relation("InvitationCreator")
+  passwordResetCodes  PasswordResetCode[]
 
   @@index([organizationId])
   @@map("user")
@@ -139,4 +141,39 @@ model JoinCode {
 
   @@index([organizationId])
   @@map("join_code")
+}
+
+
+model BulkImport {
+  id             String    @id @default(uuid()) @db.Uuid
+  organizationId String    @map("organization_id") @db.Uuid
+  createdBy      String    @map("created_by") @db.Uuid
+  status         String    @default("queued") // queued | processing | done | failed
+  totalRows      Int       @map("total_rows")
+  createdCount   Int       @default(0) @map("created_count")
+  errorCount     Int       @default(0) @map("error_count")
+  rows           Json
+  errors         Json?
+  createdAt      DateTime  @default(now()) @map("created_at")
+  completedAt    DateTime? @map("completed_at")
+
+  organization Organization @relation(fields: [organizationId], references: [id])
+
+  @@index([organizationId, createdAt])
+  @@map("bulk_import")
+}
+
+model PasswordResetCode {
+  id        String    @id @default(uuid()) @db.Uuid
+  userId    String    @map("user_id") @db.Uuid
+  codeHash  String    @unique @map("code_hash")
+  expiresAt DateTime  @map("expires_at")
+  usedAt    DateTime? @map("used_at")
+  createdBy String    @map("created_by") @db.Uuid
+  createdAt DateTime  @default(now()) @map("created_at")
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@map("password_reset_code")
 }

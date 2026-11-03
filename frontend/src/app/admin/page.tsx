@@ -1,9 +1,12 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { redirect } from "next/navigation";
 import { revokeJoinCodeAction } from "@/app/actions/admin";
 import InvitePeopleForm from "@/components/admin/InvitePeopleForm";
 import JoinCodeForm from "@/components/admin/JoinCodeForm";
-import SuccessMessage from "@/components/ui/SuccessMessage";
+import ResetCodeForm from "@/components/admin/ResetCodeForm";
+import PageNotice from "@/components/auth/PageNotice";
+import UrlNotice from "@/components/ui/UrlNotice";
 import { apiFetch } from "@/lib/api";
 import { getCurrentUser, getOrganization } from "@/lib/session";
 import styles from "./admin.module.css";
@@ -12,11 +15,20 @@ export const metadata: Metadata = { title: "Manage your organisation" };
 
 type PendingInvitation = { id: string; email: string; roles: string[]; expiresAt: string };
 type JoinCode = { id: string; code: string; maxUses: number; usesCount: number; expiresAt: string };
+type Member = {
+  id: string;
+  displayName: string;
+  email: string | null;
+  username: string | null;
+  roles: string[];
+};
 
-const NOTICES: Record<string, string> = {
-  code_revoked: "The join code was revoked.",
-  code_revoke_failed:
-    "The join code could not be revoked. It may already have been revoked.",
+const NOTICES: Record<string, { text: string; ok: boolean }> = {
+  code_revoked: { text: "The join code was revoked.", ok: true },
+  code_revoke_failed: {
+    text: "The join code could not be revoked. It may already have been revoked.",
+    ok: false,
+  },
 };
 
 async function load<T>(path: string, key: string): Promise<T[] | null> {
@@ -56,18 +68,24 @@ export default async function AdminPage({
     );
   }
 
-  const [org, invitations, codes, { notice }] = await Promise.all([
+  const [org, invitations, codes, members, { notice }] = await Promise.all([
     getOrganization(),
     load<PendingInvitation>("/orgs/current/invitations", "invitations"),
     load<JoinCode>("/orgs/current/join-codes", "joinCodes"),
+    load<Member>("/orgs/current/members", "members"),
     searchParams,
   ]);
-  const noticeText = notice && Object.hasOwn(NOTICES, notice) ? NOTICES[notice] : null;
+  const flash = notice && Object.hasOwn(NOTICES, notice) ? NOTICES[notice] : null;
 
   return (
     <>
       <h1>Manage {org?.name ?? "your organisation"}</h1>
-      {noticeText ? <SuccessMessage message={noticeText} /> : null}
+      {flash?.ok ? <UrlNotice message={flash.text} /> : null}
+      {flash && !flash.ok ? <PageNotice message={flash.text} /> : null}
+
+      <p>
+        <Link href="/admin/import">Import invitations from a file</Link>
+      </p>
 
       <section aria-labelledby="invite-heading" className={styles.section}>
         <h2 id="invite-heading">Invite people by email</h2>
@@ -146,6 +164,56 @@ export default async function AdminPage({
                     </td>
                   </tr>
                 ))}
+              </tbody>
+            </table>
+          </div>
+        )}
+      </section>
+
+      <section aria-labelledby="members-heading" className={styles.section}>
+        <h2 id="members-heading">People in your organisation</h2>
+        <p>
+          If a learner without an email address forgets their password, create
+          a reset code for them. They enter it on the page for reset codes.
+          Reset codes are only available for learners.
+        </p>
+        {members === null ? (
+          <p>We could not load the people list. Please try again later.</p>
+        ) : members.length === 0 ? (
+          <p>There is nobody in your organisation yet.</p>
+        ) : (
+          <div role="region" aria-labelledby="members-heading" tabIndex={0} className={styles.scroll}>
+            <table className={styles.table}>
+              <thead>
+                <tr>
+                  <th scope="col">Name</th>
+                  <th scope="col">Signs in with</th>
+                  <th scope="col">Roles</th>
+                  <th scope="col">Reset code</th>
+                </tr>
+              </thead>
+              <tbody>
+                {members.map((m) => {
+                  const canReset =
+                    m.id !== user.id && m.roles.every((r) => r === "learner");
+                  return (
+                    <tr key={m.id}>
+                      <td>{m.displayName}</td>
+                      <td>{m.email ?? m.username ?? "Not set"}</td>
+                      <td>{m.roles.join(", ")}</td>
+                      <td>
+                        {canReset ? (
+                          <ResetCodeForm userId={m.id} name={m.displayName} />
+                        ) : (
+                          <>
+                            <span aria-hidden="true">—</span>
+                            <span className={styles.visuallyHidden}>Not available</span>
+                          </>
+                        )}
+                      </td>
+                    </tr>
+                  );
+                })}
               </tbody>
             </table>
           </div>

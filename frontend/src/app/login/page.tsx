@@ -1,7 +1,9 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import GoogleButton from "@/components/auth/GoogleButton";
 import LoginForm from "@/components/auth/LoginForm";
 import PageNotice from "@/components/auth/PageNotice";
+import UrlNotice from "@/components/ui/UrlNotice";
 
 export const metadata: Metadata = { title: "Sign in" };
 
@@ -18,19 +20,25 @@ const MESSAGES: Record<string, string> = {
 export default async function LoginPage({
   searchParams,
 }: {
-  searchParams: Promise<{ error?: string }>;
+  searchParams: Promise<{ error?: string; notice?: string }>;
 }) {
-  const { error } = await searchParams;
+  const { error, notice } = await searchParams;
   const message =
     error && Object.hasOwn(MESSAGES, error) ? MESSAGES[error] : undefined;
 
   return (
     <>
       <h1>Sign in</h1>
+      {notice === "password_changed" ? (
+        <UrlNotice message="Your password was changed. Sign in with your new password." />
+      ) : null}
       {message ? <PageNotice message={message} /> : null}
       <GoogleButton />
       <p>Or sign in with your email or username.</p>
       <LoginForm />
+      <p>
+        <Link href="/reset-password">I have a password reset code</Link>
+      </p>
     </>
   );
 }

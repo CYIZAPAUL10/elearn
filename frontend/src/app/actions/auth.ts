@@ -164,3 +164,48 @@ export async function acceptInviteAction(
   }
   return { message: "Something went wrong. Please try again.", values };
 }
+
+export async function resetPasswordAction(
+  _prev: FormState,
+  formData: FormData,
+): Promise<FormState> {
+  const identifier = text(formData, "identifier");
+  const code = text(formData, "code");
+  const password = String(formData.get("password") ?? "");
+  const confirmPassword = String(formData.get("confirmPassword") ?? "");
+  const values = { identifier, code };
+
+  const errors: Record<string, string[]> = {};
+  if (!identifier) errors.identifier = ["Enter your username or email address."];
+  if (!code) errors.code = ["Enter your reset code."];
+  if (!password) {
+    errors.password = ["Create a new password."];
+  } else if (!confirmPassword) {
+    errors.confirmPassword = ["Enter your new password again to confirm it."];
+  } else if (password !== confirmPassword) {
+    errors.confirmPassword = [
+      "The passwords do not match. Type the same password in both fields.",
+    ];
+  }
+  if (Object.keys(errors).length > 0) return { errors, values };
+
+  let res: Response;
+  try {
+    res = await apiPost("/auth/reset-password", { identifier, code, password });
+  } catch {
+    return { message: "We could not reach the server. Please try again.", values };
+  }
+
+  if (res.ok) redirect("/login?notice=password_changed");
+
+  const data = (await res.json().catch(() => ({}))) as {
+    fields?: Record<string, string[]>;
+    message?: string;
+  };
+  if (res.status === 400 && data.fields) return { errors: data.fields, values };
+  if (res.status === 400) return { message: data.message, values };
+  if (res.status === 429) {
+    return { message: "Too many attempts. Please wait a minute and try again.", values };
+  }
+  return { message: "Something went wrong. Please try again.", values };
+}

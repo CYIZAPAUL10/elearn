@@ -102,3 +102,35 @@ export async function revokeJoinCodeAction(formData: FormData) {
   revalidatePath("/admin");
   redirect(ok ? "/admin?notice=code_revoked" : "/admin?notice=code_revoke_failed");
 }
+
+export async function createResetCodeAction(
+  _prev: FormState,
+  formData: FormData,
+): Promise<FormState> {
+  const userId = String(formData.get("userId") ?? "");
+  const at = String(Date.now());
+
+  let res: Response;
+  try {
+    res = await apiPost(`/orgs/current/members/${encodeURIComponent(userId)}/reset-code`);
+  } catch {
+    return { message: "We could not reach the server. Please try again.", values: { at } };
+  }
+
+  if (res.status === 201) {
+    const data = (await res.json()) as {
+      resetCode: { code: string };
+      member: { displayName: string };
+    };
+    return {
+      success: `Reset code for ${data.member.displayName}: ${data.resetCode.code}. It works once and expires in 1 hour. Give it to the person in person or by phone.`,
+      values: { at },
+    };
+  }
+
+  const data = (await res.json().catch(() => ({}))) as { message?: string };
+  if (res.status === 429) {
+    return { message: "Too many attempts. Please wait a minute and try again.", values: { at } };
+  }
+  return { message: data.message ?? "Something went wrong. Please try again.", values: { at } };
+}
