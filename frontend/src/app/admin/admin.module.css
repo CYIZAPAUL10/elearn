@@ -2,13 +2,17 @@
   margin-block: var(--space-8);
 }
 
+/* in frontend\src\app\admin\admin.module.css */
 .scroll {
   overflow-x: auto;
+  max-width: 100%;
+  min-width: 0;
   margin-block: var(--space-4);
 }
 
 .table {
   width: 100%;
+  min-width: 0;
   border-collapse: collapse;
 }
 
