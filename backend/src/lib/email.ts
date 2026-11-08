@@ -1,3 +1,4 @@
+import { Resend } from "resend";
 import { env } from "../config/env";
 
 export type EmailMessage = {
@@ -6,6 +7,8 @@ export type EmailMessage = {
   text: string; // plain-text alternative (required by the TRD)
   html: string;
 };
+
+let resend: Resend | null = null;
 
 export async function sendEmail(msg: EmailMessage) {
   if (env.EMAIL_PROVIDER === "console") {
@@ -18,5 +21,21 @@ export async function sendEmail(msg: EmailMessage) {
     );
     return;
   }
+
+  if (env.EMAIL_PROVIDER === "resend") {
+    if (!env.RESEND_API_KEY) throw new Error("RESEND_API_KEY is not set.");
+    resend ??= new Resend(env.RESEND_API_KEY);
+    const { error } = await resend.emails.send({
+      from: env.EMAIL_FROM,
+      to: msg.to,
+      subject: msg.subject,
+      text: msg.text,
+      html: msg.html,
+    });
+    // The error can mention the recipient address, so we log only its name.
+    if (error) throw new Error(`Email provider rejected the message: ${error.name}`);
+    return;
+  }
+
   throw new Error("No email provider is configured.");
 }
