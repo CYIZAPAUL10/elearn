@@ -2,6 +2,7 @@ import type { FastifyInstance } from "fastify";
 import { Prisma } from "@prisma/client";
 import { z } from "zod";
 import { db } from "../../lib/db";
+import { csrfTokenFor } from "../../lib/csrf";
 import { SESSION_COOKIE, requireAuth, setSessionCookie } from "./auth.plugin";
 import { loginBody, registerBody } from "./auth.schemas";
 import {
@@ -12,7 +13,13 @@ import {
   verifyPassword,
 } from "./password";
 import { createSession, revokeSession } from "./session.service";
-import { csrfTokenFor } from "../../lib/csrf";
+import {
+  clearFailures,
+  describeWait,
+  recordFailure,
+  secondsLocked,
+  throttleKey,
+} from "./throttle.service";
 
 export async function authRoutes(app: FastifyInstance) {
   app.post(
@@ -92,6 +99,19 @@ export async function authRoutes(app: FastifyInstance) {
       }
       const { identifier, password } = parsed.data;
 
+      // A locked identifier is refused before any password is checked, so
+      // guessing cannot continue. Real and unknown accounts get the same answer.
+      const key = throttleKey(identifier);
+      const wait = await secondsLocked(key);
+      if (wait > 0) {
+        reply.header("retry-after", String(wait));
+        return reply.code(429).send({
+          error: "login_locked",
+          message: `Too many sign-in attempts. Wait ${describeWait(wait)} and try again.`,
+          retryAfterSeconds: wait,
+        });
+      }
+
       const user = await db.user.findFirst({
         where: { OR: [{ email: identifier }, { username: identifier }] },
         include: { roles: true },
@@ -104,12 +124,14 @@ export async function authRoutes(app: FastifyInstance) {
       );
 
       if (!user || !user.passwordHash || !valid || user.status !== "active") {
+        await recordFailure(key);
         return reply.code(401).send({
           error: "invalid_credentials",
           message: "The email, username or password is not correct.",
         });
       }
 
+      await clearFailures(key);
       await db.user.update({
         where: { id: user.id },
         data: { lastLoginAt: new Date() },
@@ -138,7 +160,8 @@ export async function authRoutes(app: FastifyInstance) {
     user: req.auth!.user,
     expiresAt: req.auth!.expiresAt.toISOString(),
   }));
-    // The token is bound to this session. A hostile page cannot read it (we send
+
+  // The token is bound to this session. A hostile page cannot read it (we send
   // no CORS headers), so only our own code can send it back.
   app.get("/auth/csrf", { preHandler: requireAuth }, async (req) => ({
     csrfToken: csrfTokenFor(req.cookies[SESSION_COOKIE]!),

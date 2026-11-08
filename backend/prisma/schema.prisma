@@ -177,3 +177,11 @@ model PasswordResetCode {
   @@index([userId])
   @@map("password_reset_code")
 }
+model LoginThrottle {
+  identifier     String    @id // SHA-256 of the lower-cased email or username
+  failures       Int       @default(0)
+  firstFailureAt DateTime  @map("first_failure_at")
+  lockedUntil    DateTime? @map("locked_until")
+
+  @@map("login_throttle")
+}

@@ -98,7 +98,15 @@ export async function loginAction(
     return { message: "The email, username or password is not correct.", values };
   }
   if (res.status === 429) {
-    return { message: "Too many attempts. Please wait a minute and try again.", values };
+    const data = (await res.json().catch(() => ({}))) as {
+      error?: string;
+      message?: string;
+    };
+    const message =
+      data.error === "login_locked" && data.message
+        ? data.message
+        : "Too many attempts. Please wait a minute and try again.";
+    return { message, values };
   }
   return { message: "Something went wrong. Please try again.", values };
 }

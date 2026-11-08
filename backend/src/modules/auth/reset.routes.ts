@@ -9,6 +9,7 @@ import {
 } from "./password";
 import { normalizeResetCode } from "./reset-code";
 import { hashToken, revokeAllSessions } from "./session.service";
+import { clearFailures, throttleKey } from "./throttle.service";
 
 const body = z.object({
   identifier: z
@@ -93,6 +94,7 @@ export async function resetRoutes(app: FastifyInstance) {
 
       // Every existing session ends, on every device (TRD 5.1).
       await revokeAllSessions(user.id);
+      await clearFailures(throttleKey(identifier));
       await audit({
         actorId: user.id,
         action: "password.reset_with_code",
