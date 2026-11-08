@@ -12,7 +12,7 @@ import {
   verifyPassword,
 } from "./password";
 import { createSession, revokeSession } from "./session.service";
-
+import { csrfTokenFor } from "../../lib/csrf";
 
 export async function authRoutes(app: FastifyInstance) {
   app.post(
@@ -137,5 +137,10 @@ export async function authRoutes(app: FastifyInstance) {
   app.get("/auth/me", { preHandler: requireAuth }, async (req) => ({
     user: req.auth!.user,
     expiresAt: req.auth!.expiresAt.toISOString(),
+  }));
+    // The token is bound to this session. A hostile page cannot read it (we send
+  // no CORS headers), so only our own code can send it back.
+  app.get("/auth/csrf", { preHandler: requireAuth }, async (req) => ({
+    csrfToken: csrfTokenFor(req.cookies[SESSION_COOKIE]!),
   }));
 }

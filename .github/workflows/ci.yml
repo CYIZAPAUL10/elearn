@@ -14,6 +14,7 @@ jobs:
     env:
       DATABASE_URL: postgresql://user:pass@localhost:5432/test
       DIRECT_URL: postgresql://user:pass@localhost:5432/test
+      CSRF_SECRET: ci-only-csrf-secret-0123456789abcdef0123456789
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4

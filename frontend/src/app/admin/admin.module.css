@@ -2,17 +2,18 @@
   margin-block: var(--space-8);
 }
 
-/* in frontend\src\app\admin\admin.module.css */
 .scroll {
-  overflow-x: auto;
+  position: relative; /* keeps the visually hidden text inside the scroll box */
+  display: block;
+  width: 100%;
   max-width: 100%;
   min-width: 0;
+  overflow-x: auto;
   margin-block: var(--space-4);
 }
 
 .table {
-  width: 100%;
-  min-width: 0;
+  min-width: 100%;
   border-collapse: collapse;
 }
 

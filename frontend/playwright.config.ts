@@ -1,5 +1,8 @@
 import { defineConfig, devices } from "@playwright/test";
 
+// CI and E2E_PROD=1 test the production build.
+const useBuild = Boolean(process.env.CI || process.env.E2E_PROD);
+
 export default defineConfig({
   testDir: "./e2e",
   fullyParallel: true,
@@ -9,9 +12,9 @@ export default defineConfig({
   use: { baseURL: "http://localhost:3000", trace: "on-first-retry" },
   projects: [{ name: "chromium", use: { ...devices["Desktop Chrome"] } }],
   webServer: {
-    command: process.env.CI ? "npm run start" : "npm run dev",
+    command: useBuild ? "npm run start" : "npm run dev",
     url: "http://localhost:3000",
-    reuseExistingServer: !process.env.CI,
+    reuseExistingServer: !useBuild,
     timeout: 120_000,
   },
 });

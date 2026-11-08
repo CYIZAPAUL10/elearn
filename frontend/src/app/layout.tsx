@@ -1,3 +1,4 @@
+import { headers } from "next/headers";
 import type { Metadata } from "next";
 import Link from "next/link";
 import "./globals.css";
@@ -19,9 +20,12 @@ export default async function RootLayout({
   children: React.ReactNode;
 }) {
   const user = await getCurrentUser();
-
+  const nonce = (await headers()).get("x-nonce") ?? undefined;
   return (
     <html lang="en" data-theme="light">
+            <head>
+        <meta name="csp-nonce" content={nonce} />
+      </head>
       <body>
         <a className={styles.skipLink} href="#main">
           Skip to main content

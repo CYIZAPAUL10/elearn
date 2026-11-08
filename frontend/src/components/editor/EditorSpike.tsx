@@ -39,7 +39,7 @@ function Tip({ children, tip }: { children: React.ReactNode; tip: string }) {
   );
 }
 
-export default function EditorSpike() {
+export default function EditorSpike({ nonce }: { nonce?: string }) {
   const [useTextboxRole, setUseTextboxRole] = useState(false);
   const [status, setStatus] = useState("");
   const toolbarRef = useRef<HTMLDivElement>(null);
@@ -47,6 +47,10 @@ export default function EditorSpike() {
   const editor = useEditor(
     {
       immediatelyRender: false,
+      // The editor injects a small <style> element at runtime. Giving it the
+      // request's CSP nonce lets the browser accept it without weakening the policy.
+      injectCSS: true,
+      injectNonce: nonce,
       extensions: [
         StarterKit.configure({ heading: { levels: [2, 3, 4] } }),
         Underline,
@@ -66,7 +70,7 @@ export default function EditorSpike() {
         },
       },
     },
-    [useTextboxRole],
+    [useTextboxRole, nonce],
   );
 
   // Alt+F10 jumps to the ribbon, Esc returns to the editor.
