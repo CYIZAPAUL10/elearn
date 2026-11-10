@@ -5,6 +5,8 @@ import { db } from "../../lib/db";
 import { csrfTokenFor } from "../../lib/csrf";
 import { SESSION_COOKIE, requireAuth, setSessionCookie } from "./auth.plugin";
 import { loginBody, registerBody } from "./auth.schemas";
+import { audit } from "../../lib/audit";
+import { autoJoinOrganizationId } from "../orgs/autojoin";
 import {
   checkPasswordPolicy,
   dummyHash,
@@ -53,18 +55,28 @@ export async function authRoutes(app: FastifyInstance) {
       }
 
       try {
+               const organizationId = await autoJoinOrganizationId();
         const user = await db.user.create({
           data: {
             displayName,
             email,
             username,
             passwordHash: await hashPassword(password),
+            organizationId: organizationId ?? undefined,
             roles: { create: { role: "learner" } },
             identities: {
               create: { provider: "password", providerSubject: (email ?? username)! },
             },
           },
         });
+        if (organizationId) {
+          await audit({
+            actorId: user.id,
+            action: "membership.auto_joined",
+            entityType: "organization",
+            entityId: organizationId,
+          });
+        }
 
         const token = await createSession(user.id, req.headers["user-agent"]);
         setSessionCookie(reply, token);

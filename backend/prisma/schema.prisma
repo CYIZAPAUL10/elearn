@@ -30,7 +30,7 @@ model Organization {
   joinCodes JoinCode[]
   bulkImports  BulkImport[]
   @@map("organization")
-
+  autoJoin     Boolean      @default(true) @map("auto_join")
 
 }
 

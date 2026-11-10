@@ -11,6 +11,8 @@ import {
   newOAuthState,
 } from "./google";
 import { createSession } from "./session.service";
+import { audit } from "../../lib/audit";
+import { autoJoinOrganizationId } from "../orgs/autojoin";
 
 const OAUTH_COOKIE = "g_oauth";
 const OAUTH_PATH = "/api/auth/google";
@@ -114,6 +116,7 @@ export async function googleRoutes(app: FastifyInstance) {
           user = await db.user.create({
             data: {
               displayName: profile.name || profile.email.split("@")[0],
+              organizationId: (await autoJoinOrganizationId()) ?? undefined,
               email: profile.email,
               roles: { create: { role: "learner" } },
               identities: {
