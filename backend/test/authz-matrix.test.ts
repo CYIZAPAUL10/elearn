@@ -17,7 +17,7 @@ const EMAIL: Record<Exclude<Role, "anonymous">, string> = {
 };
 
 type Endpoint = {
-  method: "GET" | "POST";
+  method: "GET" | "POST" | "PATCH" | "DELETE";
   route: string; // the pattern, used to check that no route is missing
   url: string; // a concrete request
   body?: object;
@@ -28,7 +28,7 @@ type Endpoint = {
 const UUID = "11111111-1111-4111-8111-111111111111";
 const ALL = (n: number): Expected => [n, n, n, n, n];
 const ADMIN_ONLY = (admin: number): Expected => [401, 403, 403, 403, admin];
-
+const STAFF = (ok: number): Expected => [401, 403, 403, ok, ok];
 // Admin calls use harmless requests (invalid body or unknown id): they prove the
 // request passed authorization (400/404) without creating anything.
 export const ENDPOINTS: Endpoint[] = [
@@ -56,6 +56,24 @@ export const ENDPOINTS: Endpoint[] = [
   { method: "POST", route: "/api/orgs/current/bulk-imports", url: "/api/orgs/current/bulk-imports", body: {}, expect: ADMIN_ONLY(400) },
   { method: "GET", route: "/api/orgs/current/bulk-imports", url: "/api/orgs/current/bulk-imports", expect: ADMIN_ONLY(200) },
   { method: "GET", route: "/api/orgs/current/bulk-imports/:id/errors.csv", url: `/api/orgs/current/bulk-imports/${UUID}/errors.csv`, expect: ADMIN_ONLY(404) },
+  { method: "POST", route: "/api/courses", url: "/api/courses", body: {}, expect: STAFF(400) },
+  { method: "GET", route: "/api/courses", url: "/api/courses", expect: STAFF(200) },
+  { method: "GET", route: "/api/courses/:courseId", url: `/api/courses/${UUID}`, expect: STAFF(404) },
+  { method: "PATCH", route: "/api/courses/:courseId", url: `/api/courses/${UUID}`, body: { title: "x" }, expect: STAFF(404) },
+  { method: "POST", route: "/api/courses/:courseId/publish", url: `/api/courses/${UUID}/publish`, body: {}, expect: STAFF(404) },
+  { method: "POST", route: "/api/courses/:courseId/archive", url: `/api/courses/${UUID}/archive`, expect: STAFF(404) },
+  { method: "POST", route: "/api/courses/:courseId/modules", url: `/api/courses/${UUID}/modules`, body: { title: "x" }, expect: STAFF(404) },
+  { method: "PATCH", route: "/api/courses/:courseId/modules/:moduleId", url: `/api/courses/${UUID}/modules/${UUID}`, body: { title: "x" }, expect: STAFF(404) },
+  { method: "POST", route: "/api/courses/:courseId/modules/:moduleId/move", url: `/api/courses/${UUID}/modules/${UUID}/move`, body: { direction: "up" }, expect: STAFF(404) },
+  { method: "DELETE", route: "/api/courses/:courseId/modules/:moduleId", url: `/api/courses/${UUID}/modules/${UUID}`, expect: STAFF(404) },
+  { method: "POST", route: "/api/courses/:courseId/modules/:moduleId/lessons", url: `/api/courses/${UUID}/modules/${UUID}/lessons`, body: { title: "x" }, expect: STAFF(404) },
+  { method: "GET", route: "/api/courses/:courseId/lessons/:lessonId", url: `/api/courses/${UUID}/lessons/${UUID}`, expect: STAFF(404) },
+  { method: "PATCH", route: "/api/courses/:courseId/lessons/:lessonId", url: `/api/courses/${UUID}/lessons/${UUID}`, body: { version: 1, title: "x" }, expect: STAFF(404) },
+  { method: "POST", route: "/api/courses/:courseId/lessons/:lessonId/move", url: `/api/courses/${UUID}/lessons/${UUID}/move`, body: { direction: "up" }, expect: STAFF(404) },
+  { method: "DELETE", route: "/api/courses/:courseId/lessons/:lessonId", url: `/api/courses/${UUID}/lessons/${UUID}`, expect: STAFF(404) },
+  { method: "GET", route: "/api/courses/:courseId/lessons/:lessonId/check", url: `/api/courses/${UUID}/lessons/${UUID}/check`, expect: STAFF(404) },
+  { method: "POST", route: "/api/courses/:courseId/enrollments", url: `/api/courses/${UUID}/enrollments`, body: { userId: UUID }, expect: ADMIN_ONLY(404) },
+  { method: "GET", route: "/api/courses/:courseId/enrollments", url: `/api/courses/${UUID}/enrollments`, expect: ADMIN_ONLY(404) },
 ];
 
 // Runs everywhere, including CI: every registered route needs a row above.

@@ -10,6 +10,7 @@ const ACCOUNTS: { email: string; name: string; roles: Role[]; inNgo: boolean }[]
   { email: "e2e-instructor@example.test", name: "E2E Instructor", roles: ["instructor"], inNgo: true },
   { email: "e2e-learner@example.test", name: "E2E Learner", roles: ["learner"], inNgo: true },
   { email: "e2e-newcomer@example.test", name: "E2E Newcomer", roles: ["learner"], inNgo: false },
+  { email: "e2e-instructor2@example.test", name: "E2E Instructor Two", roles: ["instructor"], inNgo: true },
 ];
 const emails = ACCOUNTS.map((a) => a.email);
 

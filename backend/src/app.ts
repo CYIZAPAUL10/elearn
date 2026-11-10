@@ -10,6 +10,8 @@ import { bulkImportRoutes } from "./modules/orgs/bulk-imports.routes";
 import { invitationRoutes } from "./modules/orgs/invitations.routes";
 import { membersRoutes } from "./modules/orgs/members.routes";
 import { membershipRoutes } from "./modules/orgs/membership.routes";
+import { courseRoutes } from "./modules/content/courses.routes";
+import { structureRoutes } from "./modules/content/structure.routes";
 
 type HttpError = { statusCode?: number; code?: string; message?: string };
 
@@ -55,6 +57,7 @@ export function buildApp() {
   app.register(membershipRoutes, { prefix: "/api" });
   app.register(membersRoutes, { prefix: "/api" });
   app.register(bulkImportRoutes, { prefix: "/api" });
-
+  app.register(courseRoutes, { prefix: "/api" });
+  app.register(structureRoutes, { prefix: "/api" });
   return app;
 }
