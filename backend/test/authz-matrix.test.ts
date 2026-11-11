@@ -74,6 +74,10 @@ export const ENDPOINTS: Endpoint[] = [
   { method: "GET", route: "/api/courses/:courseId/lessons/:lessonId/check", url: `/api/courses/${UUID}/lessons/${UUID}/check`, expect: STAFF(404) },
   { method: "POST", route: "/api/courses/:courseId/enrollments", url: `/api/courses/${UUID}/enrollments`, body: { userId: UUID }, expect: ADMIN_ONLY(404) },
   { method: "GET", route: "/api/courses/:courseId/enrollments", url: `/api/courses/${UUID}/enrollments`, expect: ADMIN_ONLY(404) },
+  { method: "GET", route: "/api/me/courses", url: "/api/me/courses", expect: [401, 200, 200, 200, 200] },
+  { method: "GET", route: "/api/me/courses/:courseId", url: `/api/me/courses/${UUID}`, expect: [401, 404, 404, 404, 404] },
+  { method: "GET", route: "/api/me/courses/:courseId/lessons/:lessonId", url: `/api/me/courses/${UUID}/lessons/${UUID}`, expect: [401, 404, 404, 404, 404] },
+  { method: "POST", route: "/api/me/courses/:courseId/lessons/:lessonId/complete", url: `/api/me/courses/${UUID}/lessons/${UUID}/complete`, expect: [401, 404, 404, 404, 404] },
 ];
 
 // Runs everywhere, including CI: every registered route needs a row above.

@@ -55,6 +55,7 @@ model User {
   passwordResetCodes PasswordResetCode[]
   coursesCreated     Course[]            @relation("CourseCreator")
   enrollments        Enrollment[]        @relation("EnrollmentUser")
+  progress           LessonProgress[]    @relation("ProgressUser")
 
   @@index([organizationId])
   @@map("user")
@@ -241,24 +242,24 @@ model Module {
 }
 
 model Lesson {
-  id               String     @id @default(uuid()) @db.Uuid
-  moduleId         String     @map("module_id") @db.Uuid
-  type             LessonType @default(text)
+  id               String           @id @default(uuid()) @db.Uuid
+  moduleId         String           @map("module_id") @db.Uuid
+  type             LessonType       @default(text)
   title            String
   position         Float
   body             Json
-  version          Int        @default(1)
-  publishedBody    Json?      @map("published_body")
-  publishedVersion Int?       @map("published_version")
-  publishedAt      DateTime?  @map("published_at")
-  required         Boolean    @default(true)
-  estimatedMinutes Int?       @map("estimated_minutes")
-  deletedAt        DateTime?  @map("deleted_at")
-  createdAt        DateTime   @default(now()) @map("created_at")
-  updatedAt        DateTime   @updatedAt @map("updated_at")
-
-  module    Module           @relation(fields: [moduleId], references: [id], onDelete: Cascade)
-  revisions LessonRevision[]
+  version          Int              @default(1)
+  publishedBody    Json?            @map("published_body")
+  publishedVersion Int?             @map("published_version")
+  publishedAt      DateTime?        @map("published_at")
+  required         Boolean          @default(true)
+  estimatedMinutes Int?             @map("estimated_minutes")
+  deletedAt        DateTime?        @map("deleted_at")
+  createdAt        DateTime         @default(now()) @map("created_at")
+  updatedAt        DateTime         @updatedAt @map("updated_at")
+  progress         LessonProgress[]
+  module           Module           @relation(fields: [moduleId], references: [id], onDelete: Cascade)
+  revisions        LessonRevision[]
 
   @@index([moduleId, position])
   @@map("lesson")
@@ -292,4 +293,21 @@ model Enrollment {
   @@unique([userId, courseId])
   @@index([courseId])
   @@map("enrollment")
+}
+
+model LessonProgress {
+  id               String    @id @default(uuid()) @db.Uuid
+  userId           String    @map("user_id") @db.Uuid
+  lessonId         String    @map("lesson_id") @db.Uuid
+  status           String    @default("in_progress") // in_progress | complete
+  completedAt      DateTime? @map("completed_at")
+  completionMethod String?   @map("completion_method") // auto | manual
+  lastVisitedAt    DateTime  @default(now()) @map("last_visited_at")
+
+  user   User   @relation("ProgressUser", fields: [userId], references: [id], onDelete: Cascade)
+  lesson Lesson @relation(fields: [lessonId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, lessonId])
+  @@index([userId, lastVisitedAt])
+  @@map("lesson_progress")
 }

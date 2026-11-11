@@ -14,7 +14,8 @@
     "db:studio": "prisma studio",
     "spike:cert": "tsx scripts/cert-spike.ts",
     "admin:make": "tsx scripts/make-admin.ts",
-    "seed:e2e": "tsx scripts/seed-e2e.ts"
+    "seed:e2e": "tsx scripts/seed-e2e.ts",
+    "seed:demo": "tsx scripts/seed-demo-course.ts"
   },
   "keywords": [],
   "author": "",

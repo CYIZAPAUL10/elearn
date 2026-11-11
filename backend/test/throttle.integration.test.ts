@@ -1,7 +1,9 @@
-import { afterAll, describe, expect, it } from "vitest";
+import { randomBytes } from "node:crypto";
+import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { buildApp } from "../src/app";
 import { env } from "../src/config/env";
 import { db } from "../src/lib/db";
+import { hashPassword } from "../src/modules/auth/password";
 import { throttleKey } from "../src/modules/auth/throttle.service";
 
 const KNOWN = "e2e-newcomer@example.test";
@@ -9,7 +11,9 @@ const UNKNOWN = "nobody-here-throttle@example.test";
 const touched = [KNOWN, UNKNOWN];
 
 describe.skipIf(!process.env.AUTHZ_MATRIX)("login throttle (real database)", () => {
-  const password = process.env.E2E_PASSWORD ?? "";
+  // Random for every run and never printed. The test sets it on the account
+  // itself, so it does not depend on any password left over from seeding.
+  const password = randomBytes(18).toString("base64url");
 
   async function attempt(app: ReturnType<typeof buildApp>, identifier: string, pw: string) {
     return app.inject({
@@ -23,6 +27,28 @@ describe.skipIf(!process.env.AUTHZ_MATRIX)("login throttle (real database)", () 
   async function reset() {
     await db.loginThrottle.deleteMany({ where: { identifier: { in: touched.map(throttleKey) } } });
   }
+
+  beforeAll(async () => {
+    if (env.NODE_ENV === "production") {
+      throw new Error("Refusing to change passwords when NODE_ENV is production.");
+    }
+    const user = await db.user.findUnique({ where: { email: KNOWN } });
+    if (!user) throw new Error(`${KNOWN} is missing. Run: npm run seed:e2e`);
+    await db.user.update({
+      where: { id: user.id },
+      data: { passwordHash: await hashPassword(password), status: "active" },
+    });
+
+    await reset();
+    const app = buildApp();
+    const res = await attempt(app, KNOWN, password);
+    await app.close();
+    expect(
+      res.statusCode,
+      "Sign-in failed with a password this test had just set. That points at the sign-in route or the account itself, not at your environment.",
+    ).toBe(200);
+    await reset();
+  }, 60_000);
 
   afterAll(async () => {
     await reset();
@@ -49,7 +75,6 @@ describe.skipIf(!process.env.AUTHZ_MATRIX)("login throttle (real database)", () 
   }
 
   it("locks a real account after five failures, even for the correct password", async () => {
-    expect(password, "E2E_PASSWORD must be set").not.toBe("");
     await lockSequence(KNOWN, password);
   }, 60_000);
 
