@@ -67,19 +67,6 @@
   cursor: pointer;
 }
 
-.secondaryButton {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  min-height: var(--target-min);
-  padding: 0 var(--space-6);
-  font-weight: 700;
-  color: var(--color-text);
-  background: var(--color-bg);
-  border: 0.125rem solid var(--color-text);
-  border-radius: 0.25rem;
-  text-decoration: none;
-}
 
 .secondaryButton:hover {
   background: var(--color-surface);
@@ -111,8 +98,32 @@
   min-height: var(--target-min);
 }
 
-.check input[type="checkbox"] {
+.check input[type="checkbox"],
+.check input[type="radio"] {
   width: 1.5rem;
   height: 1.5rem;
   margin: 0;
+}
+
+.secondaryButton {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: var(--target-min);
+  padding: 0 var(--space-6);
+  font: inherit;
+  font-weight: 700;
+  color: var(--color-text);
+  background: var(--color-bg);
+  border: 0.125rem solid var(--color-text);
+  border-radius: 0.25rem;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-4);
+  margin-block: var(--space-6);
 }

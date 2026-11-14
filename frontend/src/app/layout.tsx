@@ -1,10 +1,20 @@
-import { headers } from "next/headers";
 import type { Metadata } from "next";
+import { Atkinson_Hyperlegible } from "next/font/google";
 import Link from "next/link";
 import "./globals.css";
 import styles from "./layout.module.css";
 import { logoutAction } from "./actions/auth";
+import { prefsToAttributes } from "@/lib/prefs";
+import { resolvePrefs } from "@/lib/prefs.server";
 import { getCurrentUser } from "@/lib/session";
+
+const dyslexiaFont = Atkinson_Hyperlegible({
+  weight: ["400", "700"],
+  subsets: ["latin"],
+  display: "swap",
+  preload: false, // only downloaded when a learner picks the dyslexia-friendly font
+  variable: "--font-dyslexia-face",
+});
 
 export const metadata: Metadata = {
   title: {
@@ -20,12 +30,10 @@ export default async function RootLayout({
   children: React.ReactNode;
 }) {
   const user = await getCurrentUser();
-  const nonce = (await headers()).get("x-nonce") ?? undefined;
+  const prefs = await resolvePrefs(user);
+
   return (
-    <html lang="en" data-theme="light">
-            <head>
-        <meta name="csp-nonce" content={nonce} />
-      </head>
+    <html lang="en" className={dyslexiaFont.variable} {...prefsToAttributes(prefs)}>
       <body>
         <a className={styles.skipLink} href="#main">
           Skip to main content
@@ -39,12 +47,15 @@ export default async function RootLayout({
               <li>
                 <Link href="/">Home</Link>
               </li>
+              <li>
+                <Link href="/preferences">Display settings</Link>
+              </li>
               {user ? (
                 <>
                   <li>
                     <Link href="/dashboard">Dashboard</Link>
                   </li>
-                                    {user.roles.includes("admin") ? (
+                  {user.roles.includes("admin") ? (
                     <li>
                       <Link href="/admin">Admin</Link>
                     </li>

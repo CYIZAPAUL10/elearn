@@ -6,6 +6,7 @@ import { csrfTokenFor } from "../../lib/csrf";
 import { SESSION_COOKIE, requireAuth, setSessionCookie } from "./auth.plugin";
 import { loginBody, registerBody } from "./auth.schemas";
 import { audit } from "../../lib/audit";
+import { rowToPrefs } from "../preferences/preferences";
 import { autoJoinOrganizationId } from "../orgs/autojoin";
 import {
   checkPasswordPolicy,
@@ -167,11 +168,16 @@ export async function authRoutes(app: FastifyInstance) {
     return reply.code(204).send();
   });
 
-  // Also drives the 2-minute session-expiry warning (PRD F1).
-  app.get("/auth/me", { preHandler: requireAuth }, async (req) => ({
-    user: req.auth!.user,
-    expiresAt: req.auth!.expiresAt.toISOString(),
-  }));
+    // Also drives the 2-minute session-expiry warning (PRD F1) and carries the
+  // saved display settings, so the layout needs no second request.
+  app.get("/auth/me", { preHandler: requireAuth }, async (req) => {
+    const row = await db.displayPreference.findUnique({ where: { userId: req.auth!.user.id } });
+    return {
+      user: req.auth!.user,
+      expiresAt: req.auth!.expiresAt.toISOString(),
+      preferences: row ? rowToPrefs(row) : null,
+    };
+  });
 
   // The token is bound to this session. A hostile page cannot read it (we send
   // no CORS headers), so only our own code can send it back.

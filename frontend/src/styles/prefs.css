@@ -1,0 +1,67 @@
+/* Learner display preferences. The server sets these attributes on the html
+   element before the page is sent, so nothing flashes. */
+
+/* Text size multiplies every size, including the sizes authors choose */
+:root[data-text-scale="110"] {
+  --text-scale: 1.1;
+}
+
+:root[data-text-scale="125"] {
+  --text-scale: 1.25;
+}
+
+:root[data-text-scale="150"] {
+  --text-scale: 1.5;
+}
+
+:root[data-text-scale="175"] {
+  --text-scale: 1.75;
+}
+
+:root[data-text-scale="200"] {
+  --text-scale: 2;
+}
+
+/* Font: the dyslexia-friendly face is loaded only when this is chosen */
+:root[data-font="dyslexia"] {
+  --font-body: var(--font-dyslexia-face, Verdana), Verdana, "Trebuchet MS", sans-serif;
+}
+
+:root[data-line="relaxed"] {
+  --line-spacing: 1.8;
+}
+
+:root[data-line="loose"] {
+  --line-spacing: 2.1;
+}
+
+:root[data-letter="wide"] {
+  --letter-spacing: 0.05em;
+}
+
+:root[data-letter="wider"] {
+  --letter-spacing: 0.12em;
+}
+
+:root[data-width="narrow"] {
+  --reading-width: 50ch;
+}
+
+:root[data-width="wide"] {
+  --reading-width: 90ch;
+}
+
+:root[data-motion="reduce"] *,
+:root[data-motion="reduce"] *::before,
+:root[data-motion="reduce"] *::after {
+  animation-duration: 0.01ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.01ms !important;
+  scroll-behavior: auto !important;
+}
+
+:root[data-underline="true"] a {
+  text-decoration-line: underline;
+  text-decoration-thickness: 0.15em;
+  text-underline-offset: 0.2em;
+}

@@ -56,6 +56,7 @@ model User {
   coursesCreated     Course[]            @relation("CourseCreator")
   enrollments        Enrollment[]        @relation("EnrollmentUser")
   progress           LessonProgress[]    @relation("ProgressUser")
+  displayPreference  DisplayPreference?  @relation("PrefsUser")
 
   @@index([organizationId])
   @@map("user")
@@ -310,4 +311,21 @@ model LessonProgress {
   @@unique([userId, lessonId])
   @@index([userId, lastVisitedAt])
   @@map("lesson_progress")
+}
+
+model DisplayPreference {
+  userId         String   @id @map("user_id") @db.Uuid
+  fontFamily     String   @default("system") @map("font_family")
+  textScale      Int      @default(100) @map("text_scale")
+  lineSpacing    String   @default("normal") @map("line_spacing")
+  letterSpacing  String   @default("normal") @map("letter_spacing")
+  readingWidth   String   @default("medium") @map("reading_width")
+  theme          String   @default("system")
+  reduceMotion   String   @default("system") @map("reduce_motion")
+  underlineLinks Boolean  @default(false) @map("underline_links")
+  updatedAt      DateTime @updatedAt @map("updated_at")
+
+  user User @relation("PrefsUser", fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("display_preference")
 }

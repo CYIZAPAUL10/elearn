@@ -1,5 +1,6 @@
 import { test, expect, type Page } from "@playwright/test";
 import AxeBuilder from "@axe-core/playwright";
+import { hydrated } from "./helpers";
 
 const tags = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"];
 const DEMO = /^Demo: Reading the web/;
@@ -160,11 +161,12 @@ test("Mark lesson as complete saves progress and says so", async ({ page }) => {
     (await button.count()) === 0,
     "already completed; run npm run seed:demo again to reset the progress",
   );
-  await page.waitForLoadState("networkidle");
+  await hydrated(page);
   await button.click();
 
+  // The page makes several database calls, and in development the database is far away.
+  await expect(page.getByText("You have completed this lesson.")).toBeVisible({ timeout: 30_000 });
   await expect(page.getByText("Lesson marked as complete.")).toBeVisible();
-  await expect(page.getByText("You have completed this lesson.")).toBeVisible();
   await expect(button).toHaveCount(0);
 
   await page.reload();

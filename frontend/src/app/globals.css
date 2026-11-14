@@ -1,5 +1,6 @@
 @import url("../styles/tokens.css");
 @import url("../styles/lesson.css");
+@import url("../styles/prefs.css");
 
 *,
 *::before,
@@ -16,7 +17,7 @@ body {
   margin: 0;
   background: var(--color-bg);
   color: var(--color-text);
-  font-family: var(--font-sans);
+  font-family: var(--font-body);
   font-size: var(--step-0);
   line-height: var(--line-spacing);
   letter-spacing: var(--letter-spacing);
@@ -67,4 +68,11 @@ h3 {
   clip-path: inset(50%);
   white-space: nowrap;
   border: 0;
+}
+
+button,
+input,
+select,
+textarea {
+  letter-spacing: inherit;
 }

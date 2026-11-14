@@ -8,15 +8,18 @@ export type CurrentUser = {
   displayName: string;
   roles: string[];
   organizationId: string | null;
+  preferences: unknown; // saved display settings, or null
 };
 
-// Cached per request, so the layout and the page share one backend call.
 export const getCurrentUser = cache(async (): Promise<CurrentUser | null> => {
   try {
     const res = await apiFetch("/auth/me");
     if (!res.ok) return null;
-    const data = (await res.json()) as { user: CurrentUser };
-    return data.user;
+    const data = (await res.json()) as {
+      user: Omit<CurrentUser, "preferences">;
+      preferences?: unknown;
+    };
+    return { ...data.user, preferences: data.preferences ?? null };
   } catch {
     return null;
   }
