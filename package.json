@@ -9,7 +9,7 @@
     "dev:api": "npm run dev --prefix backend",
     "lint": "npm run lint --prefix frontend && npm run lint:css --prefix frontend",
     "typecheck": "npm run typecheck --prefix frontend && npm run typecheck --prefix backend",
-    "check": "npm run lint --prefix frontend && npm run lint:css --prefix frontend && npm run typecheck --prefix frontend && npm run typecheck --prefix backend && npm test --prefix backend"
+    "check": "npm run lint --prefix frontend && npm run lint:css --prefix frontend && npm run typecheck --prefix frontend && npm test --prefix frontend && npm run typecheck --prefix backend && npm test --prefix backend"
   },
   "devDependencies": {
     "concurrently": "^9.1.2",

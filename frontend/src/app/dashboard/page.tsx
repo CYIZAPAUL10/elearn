@@ -2,7 +2,9 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import JoinOrgForm from "@/components/auth/JoinOrgForm";
-import SuccessMessage from "@/components/ui/SuccessMessage";
+import ProgressSummary from "@/components/learner/ProgressSummary";
+import UrlNotice from "@/components/ui/UrlNotice";
+import { getMyCourses } from "@/lib/learning";
 import { getCurrentUser, getOrganization } from "@/lib/session";
 
 export const metadata: Metadata = { title: "Dashboard" };
@@ -15,28 +17,69 @@ export default async function DashboardPage({
   const user = await getCurrentUser();
   if (!user) redirect("/login");
 
-  const [org, { notice }] = await Promise.all([getOrganization(), searchParams]);
+  const [org, courses, { notice }] = await Promise.all([
+    getOrganization(),
+    getMyCourses(),
+    searchParams,
+  ]);
 
   return (
     <>
       <h1>Welcome, {user.displayName}</h1>
-      {notice === "joined" ? (
-        <SuccessMessage message="You have joined your organisation." />
-      ) : null}
+      {notice === "joined" ? <UrlNotice message="You have joined your organisation." /> : null}
       <p>You are signed in with these roles: {user.roles.join(", ")}.</p>
 
-      {org ? (
-        <p>Your organisation: {org.name}.</p>
-      ) : (
+      {org ? <p>Your organisation: {org.name}.</p> : null}
+
+      <section aria-labelledby="courses-heading">
+        <h2 id="courses-heading">Your courses</h2>
+        {!courses.ok ? (
+          <p>We could not load your courses. Please try again in a few minutes.</p>
+        ) : courses.data.courses.length === 0 ? (
+          <p>
+            You are not enrolled in any course yet. Your organisation enrols you in courses, and
+            they will appear here.
+          </p>
+        ) : (
+          <ul className="course-list">
+            {courses.data.courses.map((c) => (
+              <li key={c.id} className="course-card">
+                <h3>
+                  <Link href={`/courses/${c.id}`} prefetch={false}>
+                    {c.title}
+                  </Link>
+                </h3>
+                {c.description ? <p>{c.description}</p> : null}
+                <ProgressSummary
+                  title={c.title}
+                  completed={c.completedRequired}
+                  required={c.requiredLessons}
+                  percent={c.percent}
+                />
+                {c.continueLessonId ? (
+                  <p>
+                    <Link href={`/courses/${c.id}/lessons/${c.continueLessonId}`} prefetch={false}>
+                      Continue<span className="visually-hidden"> {c.title}</span>
+                    </Link>
+                  </p>
+                ) : c.totalLessons > 0 ? (
+                  <p>You have completed this course.</p>
+                ) : null}
+              </li>
+            ))}
+          </ul>
+        )}
+      </section>
+
+      {!org ? (
         <section aria-labelledby="join-heading">
           <h2 id="join-heading">Join your organisation</h2>
           <p>
-            If your organisation gave you a join code, enter it here. You can
-            do this once.
+            If your organisation gave you a join code, enter it here. You can do this once.
           </p>
           <JoinOrgForm />
         </section>
-      )}
+      ) : null}
 
       {user.roles.includes("admin") ? (
         <p>
