@@ -25,6 +25,7 @@
 
   /* light colours (also the default) */
   color-scheme: light;
+
   --color-bg: #fff;
   --color-surface: #f4f5f7;
   --color-text: #1a1a1a;
@@ -47,6 +48,7 @@
 
 :root[data-theme="dark"] {
   color-scheme: dark;
+
   --color-bg: #121212;
   --color-surface: #1e1e1e;
   --color-text: #f2f2f2;
@@ -61,6 +63,7 @@
 
 :root[data-theme="high-contrast"] {
   color-scheme: dark;
+
   --color-bg: #000;
   --color-surface: #000;
   --color-text: #fff;

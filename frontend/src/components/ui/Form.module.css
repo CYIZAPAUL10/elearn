@@ -67,6 +67,21 @@
   cursor: pointer;
 }
 
+.secondaryButton {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: var(--target-min);
+  padding: 0 var(--space-6);
+  font: inherit;
+  font-weight: 700;
+  color: var(--color-text);
+  background: var(--color-bg);
+  border: 0.125rem solid var(--color-text);
+  border-radius: 0.25rem;
+  text-decoration: none;
+  cursor: pointer;
+}
 
 .secondaryButton:hover {
   background: var(--color-surface);
@@ -105,21 +120,7 @@
   margin: 0;
 }
 
-.secondaryButton {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  min-height: var(--target-min);
-  padding: 0 var(--space-6);
-  font: inherit;
-  font-weight: 700;
-  color: var(--color-text);
-  background: var(--color-bg);
-  border: 0.125rem solid var(--color-text);
-  border-radius: 0.25rem;
-  text-decoration: none;
-  cursor: pointer;
-}
+
 
 .actions {
   display: flex;

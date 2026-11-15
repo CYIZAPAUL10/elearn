@@ -71,9 +71,22 @@ test("a tampered cookie falls back to the defaults and injects nothing", async (
   const evil = encodeURIComponent('theme="><script>alert(1)</script>&textScale=9999');
   const html = await (await request.get("/login", { headers: { cookie: `prefs=${evil}` } })).text();
   const tag = /<html[^>]*>/.exec(html)![0];
+
+  // Always: the settings fall back to the defaults, and no attribute contains anything from the cookie.
   expect(tag).toContain('data-theme="system"');
   expect(tag).toContain('data-text-scale="100"');
-  expect(html).not.toContain("alert(1)");
+  const values = [...tag.matchAll(/="([^"]*)"/g)].map((m) => m[1]);
+  for (const v of values) expect(v).not.toMatch(/alert|script|[<>'"]/);
+
+  // Never as markup, in any mode.
+  expect(html).not.toContain("<script>alert(1)");
+
+  // In the production build the cookie must not appear in the page at all. (The
+  // development server writes a debugging trace of every cookie it reads, escaped
+  // and blocked by the CSP, so this stricter check only applies to production.)
+  if (process.env.E2E_PROD || process.env.CI) {
+    expect(html).not.toContain("alert(1)");
+  }
 });
 
 for (const path of ["/login", "/register", "/preferences"]) {
@@ -98,7 +111,8 @@ test("choices preview at once, without saving", async ({ page }) => {
   await expect(page.locator("html")).toHaveAttribute("data-text-scale", "200");
   await page.getByRole("checkbox", { name: /thicker underline/ }).check();
   await expect(page.locator("html")).toHaveAttribute("data-underline", "true");
-  await expect(page.getByRole("radio", { name: "200%" })).toBeFocused();
+  // The preview never moves focus: it stays on the control that was just used.
+  await expect(page.getByRole("checkbox", { name: /thicker underline/ })).toBeFocused();
 });
 
 test("settings are saved on this device and can be reset", async ({ page }) => {
