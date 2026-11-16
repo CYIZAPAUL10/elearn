@@ -59,6 +59,8 @@ async function seed() {
   }
   // A leftover lock from a throttle test must not block the next run.
   await db.loginThrottle.deleteMany({ where: { identifier: { in: emails.map(hashToken) } } });
+    // Courses made by the studio browser tests are removed on every seed.
+  await db.course.deleteMany({ where: { title: { startsWith: "E2E studio" } } });
   console.log(`Test accounts ready in "${org.name}": ${emails.join(", ")}`);
 }
 

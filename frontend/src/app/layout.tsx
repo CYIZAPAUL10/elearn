@@ -55,6 +55,11 @@ export default async function RootLayout({
                   <li>
                     <Link href="/dashboard">Dashboard</Link>
                   </li>
+                    {user.roles.includes("instructor") || user.roles.includes("admin") ? (
+                    <li>
+                      <Link href="/studio">Course studio</Link>
+                    </li>
+                  ) : null}
                   {user.roles.includes("admin") ? (
                     <li>
                       <Link href="/admin">Admin</Link>

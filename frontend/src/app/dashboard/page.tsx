@@ -32,6 +32,11 @@ export default async function DashboardPage({
       {org ? <p>Your organisation: {org.name}.</p> : null}
 
       <section aria-labelledby="courses-heading">
+              {user.roles.includes("instructor") || user.roles.includes("admin") ? (
+        <p>
+          <Link href="/studio">Open the course studio</Link>
+        </p>
+      ) : null}
         <h2 id="courses-heading">Your courses</h2>
         {!courses.ok ? (
           <p>We could not load your courses. Please try again in a few minutes.</p>

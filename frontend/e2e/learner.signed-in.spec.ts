@@ -173,3 +173,13 @@ test("Mark lesson as complete saves progress and says so", async ({ page }) => {
   await expect(page.getByText("Lesson marked as complete.")).toHaveCount(0);
   await expect(page.getByText("You have completed this lesson.")).toBeVisible();
 });
+
+test("a learner cannot use the course studio", async ({ page }) => {
+  await page.goto("/studio");
+  await expect(
+    page.getByRole("heading", { level: 1, name: "You do not have access to this page" }),
+  ).toBeVisible();
+  await expect(
+    page.getByRole("navigation", { name: "Primary" }).getByRole("link", { name: "Course studio" }),
+  ).toHaveCount(0);
+});

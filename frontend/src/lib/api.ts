@@ -14,11 +14,15 @@ export async function apiFetch(path: string, init: RequestInit = {}) {
   });
 }
 
-// State-changing calls from the Next.js server to the backend.
-// Sends the Origin header the backend requires, forwards the visitor's session
-// cookie plus the CSRF token for that session, and forwards the visitor's IP so
-// rate limits apply per person instead of to the Next.js server as a whole.
-export async function apiPost(path: string, body?: unknown) {
+// State-changing calls from the Next.js server to the backend. Sends the Origin
+// header the backend requires, forwards the visitor's session cookie plus the
+// CSRF token for that session, and forwards the visitor's IP so rate limits
+// apply per person instead of to the Next.js server as a whole.
+export async function apiSend(
+  method: "POST" | "PATCH" | "DELETE",
+  path: string,
+  body?: unknown,
+) {
   const forwarded = (await headers()).get("x-forwarded-for");
   const jar = await cookies();
   const reqHeaders: Record<string, string> = {
@@ -31,9 +35,13 @@ export async function apiPost(path: string, body?: unknown) {
   if (forwarded) reqHeaders["x-forwarded-for"] = forwarded;
 
   return fetch(`${BASE}/api${path}`, {
-    method: "POST",
+    method,
     headers: reqHeaders,
     body: body === undefined ? undefined : JSON.stringify(body),
     cache: "no-store",
   });
+}
+
+export function apiPost(path: string, body?: unknown) {
+  return apiSend("POST", path, body);
 }

@@ -17,22 +17,22 @@ export default defineConfig({
     { name: "chromium", use: { ...desktop }, testIgnore: /\.signed-in\.spec\.ts$/ },
     ...(signedIn
       ? [
-          { name: "setup", testMatch: /auth\.setup\.ts/ },
+          { name: "setup", testMatch: /auth\.setup\.ts$/ },
           {
             name: "admin",
-            testMatch: /admin\.signed-in\.spec\.ts/,
+            testMatch: /(admin|studio)\.signed-in\.spec\.ts$/,
             dependencies: ["setup"],
             use: { ...desktop, storageState: "e2e/.auth/admin.json" },
           },
           {
             name: "learner",
-            testMatch: /learner\.signed-in\.spec\.ts/,
+            testMatch: /learner\.signed-in\.spec\.ts$/,
             dependencies: ["setup"],
             use: { ...desktop, storageState: "e2e/.auth/learner.json" },
           },
           {
             name: "flow",
-            testMatch: /flow\.signed-in\.spec\.ts/,
+            testMatch: /flow\.signed-in\.spec\.ts$/,
             dependencies: ["setup"],
             use: { ...desktop },
           },
