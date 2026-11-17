@@ -3,6 +3,7 @@ import AxeBuilder from "@axe-core/playwright";
 import { hydrated } from "./helpers";
 
 const tags = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"];
+// Every page makes several calls to a database that is far away, so waits are generous.
 const SLOW = { timeout: 30_000 };
 
 test("the studio page is accessible and offers the create form", async ({ page }) => {
@@ -22,8 +23,10 @@ test("the header leads instructors to the studio", async ({ page }) => {
 
 test("an instructor builds a course structure and meets the publish gate", async ({ page }) => {
   test.skip(!process.env.E2E_PROD, "form submissions are only reliable in the production build");
-  test.setTimeout(240_000);
+  test.setTimeout(300_000);
   const title = `E2E studio ${Date.now()}`;
+  const lessonRow = (name: string) =>
+    page.getByRole("listitem").filter({ has: page.locator("strong", { hasText: name }) });
 
   // Create the course
   await page.goto("/studio");
@@ -31,24 +34,24 @@ test("an instructor builds a course structure and meets the publish gate", async
   await page.getByLabel("Course title (required)").fill(title);
   await page.getByRole("button", { name: "Create course" }).click();
   await expect(page.getByRole("heading", { level: 1, name: title })).toBeVisible(SLOW);
-  await expect(page.getByText("Your course was created.")).toBeVisible();
+  await expect(page.getByText("Your course was created.")).toBeVisible(SLOW);
 
-  // One module, two lessons
+  // One module. Its heading only exists on the page that follows the redirect.
   await hydrated(page);
   await page.getByLabel("Title of a new module (required)").fill("First module");
   await page.getByRole("button", { name: "Add module" }).click();
-  await expect(page.getByText("The module was added.")).toBeVisible(SLOW);
-  await expect(page.getByRole("heading", { level: 3, name: "First module" })).toBeVisible();
+  await expect(page.getByRole("heading", { level: 3, name: "First module" })).toBeVisible(SLOW);
 
+  // Two lessons. Each is confirmed by its own row, never by a notice that
+  // may still be on screen from the previous action.
   for (const lesson of ["First lesson", "Second lesson"]) {
     await hydrated(page);
     await page.getByLabel(/Title of a new lesson in/).fill(lesson);
     await page.getByRole("button", { name: "Add lesson" }).click();
-    await expect(page.getByText("The lesson was added.")).toBeVisible(SLOW);
-    await expect(page.getByRole("listitem").filter({ has: page.locator("strong", { hasText: lesson }) })).toBeVisible();
+    await expect(lessonRow(lesson)).toBeVisible(SLOW);
   }
 
-  // Reorder by keyboard-friendly buttons: focus returns to the moved item
+  // Reorder with the buttons: focus returns to the moved item, and its name says where it is now
   await hydrated(page);
   await page.getByRole("button", { name: /^Move up Second lesson/ }).click();
   await expect(
@@ -68,7 +71,7 @@ test("an instructor builds a course structure and meets the publish gate", async
   await page.getByRole("button", { name: "Check and publish" }).click();
   const blocked = page.getByRole("region", { name: "This course cannot be published yet" });
   await expect(blocked).toBeVisible(SLOW);
-  await expect(blocked).toBeFocused();
+  await expect(blocked).toBeFocused(SLOW);
   await expect(blocked.getByText(/no learning outcome/)).toBeVisible();
   await expect(blocked.getByText(/This lesson is empty/)).toBeVisible();
 
