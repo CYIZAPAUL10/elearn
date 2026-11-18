@@ -1,10 +1,19 @@
 // What a lesson may contain. This is the single definition of the lesson
 // format: the server refuses anything else (security gate area 4), and the
 // accessibility checker and the learner renderer work on exactly these types.
+export const MAX_NODES = 5000;
+export const MAX_JSON_CHARS = 500_000;
+export const MAX_TEXT = 20_000;
+export const MAX_LIST_DEPTH = 4;
+export const MAX_TABLE_ROWS = 100;
+export const MAX_TABLE_COLS = 20;
+const MAX_ALT = 500;
 
 export type TextAlign = "left" | "center" | "right" | "justify";
 export type FontStep = "12" | "14" | "16" | "18" | "20" | "24"; // pt equivalents
 export type SimpleMark = "bold" | "italic" | "underline" | "code";
+
+
 
 export type TextMark =
   | { type: SimpleMark }
@@ -54,14 +63,6 @@ export type ValidationIssue = { path: string; message: string };
 export type ValidationResult =
   | { ok: true; doc: Doc }
   | { ok: false; errors: ValidationIssue[] };
-
-export const MAX_NODES = 5000;
-export const MAX_JSON_CHARS = 500_000;
-const MAX_TEXT = 20_000;
-const MAX_LIST_DEPTH = 4;
-const MAX_TABLE_ROWS = 100;
-const MAX_TABLE_COLS = 20;
-const MAX_ALT = 500;
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const LINK_PROTOCOLS = new Set(["http:", "https:", "mailto:"]);

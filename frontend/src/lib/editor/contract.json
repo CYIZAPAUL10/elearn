@@ -1,0 +1,67 @@
+{
+  "limits": {
+    "maxNodes": 5000,
+    "maxJsonChars": 500000,
+    "maxText": 20000,
+    "maxListDepth": 4,
+    "maxTableRows": 100,
+    "maxTableCols": 20
+  },
+  "fixtures": [
+    {
+      "name": "plain paragraph",
+      "editor": {"type":"doc","content":[{"type":"paragraph","attrs":{"textAlign":"left","fontSize":null},"content":[{"type":"text","text":"Hello"}]}]},
+      "stored": {"type":"doc","content":[{"type":"paragraph","content":[{"type":"text","text":"Hello"}]}]}
+    },
+    {
+      "name": "alignment and text size, defaults not stored",
+      "editor": {"type":"doc","content":[{"type":"paragraph","attrs":{"textAlign":"center","fontSize":"18"},"content":[{"type":"text","text":"Centred"}]},{"type":"paragraph","attrs":{"textAlign":"justify","fontSize":"16"},"content":[{"type":"text","text":"Justified"}]}]},
+      "stored": {"type":"doc","content":[{"type":"paragraph","attrs":{"textAlign":"center","fontSize":"18"},"content":[{"type":"text","text":"Centred"}]},{"type":"paragraph","attrs":{"textAlign":"justify"},"content":[{"type":"text","text":"Justified"}]}]}
+    },
+    {
+      "name": "formatting in a fixed order, link address normalised",
+      "editor": {"type":"doc","content":[{"type":"paragraph","attrs":{"textAlign":"left","fontSize":null},"content":[{"type":"text","text":"Rich","marks":[{"type":"link","attrs":{"href":"https://example.org","target":"_blank","rel":"noopener noreferrer nofollow","class":null}},{"type":"underline"},{"type":"bold"},{"type":"italic"}]},{"type":"text","text":" code","marks":[{"type":"code"}]}]}]},
+      "stored": {"type":"doc","content":[{"type":"paragraph","content":[{"type":"text","text":"Rich","marks":[{"type":"bold"},{"type":"italic"},{"type":"underline"},{"type":"link","attrs":{"href":"https://example.org/"}}]},{"type":"text","text":" code","marks":[{"type":"code"}]}]}]}
+    },
+    {
+      "name": "headings 2, 3 and 4",
+      "editor": {"type":"doc","content":[{"type":"heading","attrs":{"level":2,"textAlign":"left"},"content":[{"type":"text","text":"Intro"}]},{"type":"heading","attrs":{"level":3,"textAlign":"left"},"content":[{"type":"text","text":"Detail"}]},{"type":"heading","attrs":{"level":4,"textAlign":"left"},"content":[{"type":"text","text":"Finer detail"}]}]},
+      "stored": {"type":"doc","content":[{"type":"heading","attrs":{"level":2},"content":[{"type":"text","text":"Intro"}]},{"type":"heading","attrs":{"level":3},"content":[{"type":"text","text":"Detail"}]},{"type":"heading","attrs":{"level":4},"content":[{"type":"text","text":"Finer detail"}]}]}
+    },
+    {
+      "name": "line break",
+      "editor": {"type":"doc","content":[{"type":"paragraph","attrs":{"textAlign":"left","fontSize":null},"content":[{"type":"text","text":"Line one"},{"type":"hardBreak"},{"type":"text","text":"Line two"}]}]},
+      "stored": {"type":"doc","content":[{"type":"paragraph","content":[{"type":"text","text":"Line one"},{"type":"hardBreak"},{"type":"text","text":"Line two"}]}]}
+    },
+    {
+      "name": "nested lists, with an empty item",
+      "editor": {"type":"doc","content":[{"type":"orderedList","attrs":{"start":1},"content":[{"type":"listItem","content":[{"type":"paragraph","attrs":{"textAlign":"left","fontSize":null},"content":[{"type":"text","text":"One"}]},{"type":"bulletList","content":[{"type":"listItem","content":[{"type":"paragraph","attrs":{"textAlign":"left","fontSize":null},"content":[{"type":"text","text":"Nested"}]}]}]}]},{"type":"listItem","content":[{"type":"paragraph","attrs":{"textAlign":"left","fontSize":null}}]}]}]},
+      "stored": {"type":"doc","content":[{"type":"orderedList","content":[{"type":"listItem","content":[{"type":"paragraph","content":[{"type":"text","text":"One"}]},{"type":"bulletList","content":[{"type":"listItem","content":[{"type":"paragraph","content":[{"type":"text","text":"Nested"}]}]}]}]},{"type":"listItem","content":[{"type":"paragraph"}]}]}]}
+    },
+    {
+      "name": "quote and callout, blank paragraph removed",
+      "editor": {"type":"doc","content":[{"type":"blockquote","content":[{"type":"paragraph","attrs":{"textAlign":"left","fontSize":null},"content":[{"type":"text","text":"Quote"}]}]},{"type":"callout","content":[{"type":"paragraph","attrs":{"textAlign":"left","fontSize":null},"content":[{"type":"text","text":"Note"}]},{"type":"paragraph","attrs":{"textAlign":"left","fontSize":null}}]}]},
+      "stored": {"type":"doc","content":[{"type":"blockquote","content":[{"type":"paragraph","content":[{"type":"text","text":"Quote"}]}]},{"type":"callout","content":[{"type":"paragraph","content":[{"type":"text","text":"Note"}]}]}]}
+    },
+    {
+      "name": "table with a header row and an empty cell",
+      "editor": {"type":"doc","content":[{"type":"table","content":[{"type":"tableRow","content":[{"type":"tableHeader","attrs":{"colspan":1,"rowspan":1,"colwidth":null},"content":[{"type":"paragraph","attrs":{"textAlign":"left","fontSize":null},"content":[{"type":"text","text":"Name"}]}]},{"type":"tableHeader","attrs":{"colspan":1,"rowspan":1,"colwidth":null},"content":[{"type":"paragraph","attrs":{"textAlign":"left","fontSize":null},"content":[{"type":"text","text":"Cost"}]}]}]},{"type":"tableRow","content":[{"type":"tableCell","attrs":{"colspan":1,"rowspan":1,"colwidth":null},"content":[{"type":"paragraph","attrs":{"textAlign":"left","fontSize":null},"content":[{"type":"text","text":"NVDA"}]}]},{"type":"tableCell","attrs":{"colspan":1,"rowspan":1,"colwidth":null},"content":[{"type":"paragraph","attrs":{"textAlign":"left","fontSize":null}}]}]}]}]},
+      "stored": {"type":"doc","content":[{"type":"table","content":[{"type":"tableRow","content":[{"type":"tableHeader","content":[{"type":"paragraph","content":[{"type":"text","text":"Name"}]}]},{"type":"tableHeader","content":[{"type":"paragraph","content":[{"type":"text","text":"Cost"}]}]}]},{"type":"tableRow","content":[{"type":"tableCell","content":[{"type":"paragraph","content":[{"type":"text","text":"NVDA"}]}]},{"type":"tableCell","content":[{"type":"paragraph"}]}]}]}]}
+    },
+    {
+      "name": "image and video",
+      "editor": {"type":"doc","content":[{"type":"image","attrs":{"assetId":"11111111-1111-4111-8111-111111111111","alt":"  A chart  ","decorative":false}},{"type":"video","attrs":{"videoId":"22222222-2222-4222-8222-222222222222"}}]},
+      "stored": {"type":"doc","content":[{"type":"image","attrs":{"assetId":"11111111-1111-4111-8111-111111111111","alt":"A chart","decorative":false}},{"type":"video","attrs":{"videoId":"22222222-2222-4222-8222-222222222222"}}]}
+    },
+    {
+      "name": "blank paragraphs at the top level are removed",
+      "editor": {"type":"doc","content":[{"type":"paragraph","attrs":{"textAlign":"left","fontSize":null}},{"type":"paragraph","attrs":{"textAlign":"left","fontSize":null},"content":[{"type":"text","text":"Kept"}]},{"type":"paragraph","attrs":{"textAlign":"left","fontSize":null}}]},
+      "stored": {"type":"doc","content":[{"type":"paragraph","content":[{"type":"text","text":"Kept"}]}]}
+    },
+    {
+      "name": "an empty lesson",
+      "editor": {"type":"doc","content":[{"type":"paragraph","attrs":{"textAlign":"left","fontSize":null}}]},
+      "stored": {"type":"doc","content":[]}
+    }
+  ]
+}
