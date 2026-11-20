@@ -63,6 +63,8 @@ export default function LessonEditor({ courseId, lessonId, csrfToken, initial, n
   const timerRef = useRef<number | null>(null);
   const lastSavedKey = useRef(contentKey(initial.body));
   const savedTitle = useRef(initial.title);
+  const editorRef = useRef<ReturnType<typeof useEditor>>(null);
+
   stateRef.current = state;
   titleRef.current = title;
 
@@ -83,7 +85,7 @@ export default function LessonEditor({ courseId, lessonId, csrfToken, initial, n
     },
     [],
   );
-
+  editorRef.current = editor;
   const dispatch = useCallback(
     (event: AutosaveEvent) => {
       const step = reduce(stateRef.current, event);
@@ -95,10 +97,11 @@ export default function LessonEditor({ courseId, lessonId, csrfToken, initial, n
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [],
   );
-
-  const currentContent = useCallback(() => {
-    return editor ? toStoredDoc(editor.getJSON()) : null;
-  }, [editor]);
+   
+      const currentContent = () => {
+    const ed = editorRef.current;
+    return ed ? toStoredDoc(ed.getJSON()) : null;
+  };
 
   function runEffects(effects: AutosaveEffect[]) {
     for (const effect of effects) {
@@ -113,8 +116,12 @@ export default function LessonEditor({ courseId, lessonId, csrfToken, initial, n
   }
 
   async function performSave() {
-    const converted = currentContent();
-    if (!converted) return;
+        const converted = currentContent();
+    if (!converted) {
+      // Never leave the status stuck on "Saving…"
+      dispatch({ type: "failed", now: Date.now(), kind: "server" });
+      return;
+    }
     const sentRevision = stateRef.current.revision;
     const result = await saveLesson({
       courseId,
