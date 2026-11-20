@@ -160,7 +160,9 @@ export default async function StudioCoursePage({ params, searchParams }: Props) 
                   <li key={l.id} className={styles.lesson}>
                     <div className={styles.row}>
                       <span>
-                        <strong>{l.title}</strong>{" "}
+                          <Link href={`/studio/courses/${course.id}/lessons/${l.id}`} prefetch={false}>
+                          <strong>{l.title}</strong>
+                        </Link>{" "}
                         <span className={styles.status}>({lessonStatus(l)})</span>
                       </span>
                       <MoveButtons

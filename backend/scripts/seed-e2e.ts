@@ -61,6 +61,7 @@ async function seed() {
   await db.loginThrottle.deleteMany({ where: { identifier: { in: emails.map(hashToken) } } });
     // Courses made by the studio browser tests are removed on every seed.
   await db.course.deleteMany({ where: { title: { startsWith: "E2E studio" } } });
+  await db.course.deleteMany({ where: { title: { startsWith: "E2E editor" } } });
   console.log(`Test accounts ready in "${org.name}": ${emails.join(", ")}`);
 }
 

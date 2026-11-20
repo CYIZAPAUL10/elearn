@@ -1,11 +1,12 @@
 {
   "extends": ["stylelint-config-standard"],
   "rules": {
-    "selector-class-pattern": null,
-    "value-keyword-case": null,
-    "property-no-vendor-prefix": null,
     "declaration-property-unit-disallowed-list": {
       "/^(font|line-height|letter-spacing|margin|padding|gap|width|height|min-|max-|top|right|bottom|left)/": ["px"]
-    }
+    },
+    "selector-pseudo-class-no-unknown": [true, { "ignorePseudoClasses": ["global"] }],
+    "selector-class-pattern": null,
+    "property-no-vendor-prefix": null,
+    "value-keyword-case": null
   }
 }

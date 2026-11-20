@@ -21,3 +21,17 @@ export const getMembers = cache(() => getJson<{ members: Member[] }>("/orgs/curr
 export const getEnrollments = cache((id: string) =>
   getJson<{ enrollments: EnrollmentRow[] }>(`/courses/${id}/enrollments`),
 );
+
+export type EditableLesson = {
+  id: string;
+  moduleId: string;
+  title: string;
+  type: string;
+  version: number;
+  body: unknown;
+  hasUnpublishedChanges: boolean;
+};
+
+export const getEditableLesson = cache((courseId: string, lessonId: string) =>
+  getJson<{ lesson: EditableLesson }>(`/courses/${courseId}/lessons/${lessonId}`),
+);
