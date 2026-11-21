@@ -1,4 +1,5 @@
 import type { FailureKind } from "./autosave";
+import type { Issue } from "../issues";
 
 export type SaveResult =
   | { ok: true; version: number }
@@ -50,6 +51,22 @@ export async function fetchLesson(courseId: string, lessonId: string) {
     const res = await fetch(`/api/courses/${courseId}/lessons/${lessonId}`, { credentials: "same-origin" });
     if (!res.ok) return null;
     return (await res.json()) as { lesson: { version: number; title: string; body: unknown } };
+  } catch {
+    return null;
+  }
+}
+
+export type CheckResponse = { issues: Issue[]; canPublish: boolean; note: string };
+
+// The accessibility check of the SAVED lesson, from the same checker the publish gate uses.
+export async function fetchCheck(courseId: string, lessonId: string): Promise<CheckResponse | null> {
+  try {
+    const res = await fetch(`/api/courses/${courseId}/lessons/${lessonId}/check`, { credentials: "same-origin" });
+    if (!res.ok) return null;
+    const data = (await res.json()) as Partial<CheckResponse>;
+    return Array.isArray(data.issues)
+      ? { issues: data.issues, canPublish: Boolean(data.canPublish), note: String(data.note ?? "") }
+      : null;
   } catch {
     return null;
   }

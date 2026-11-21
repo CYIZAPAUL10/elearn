@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { EditorContent, useEditor } from "@tiptap/react";
+import { Selection } from "@tiptap/pm/state";
 import {
   CONFLICT_TEXT,
   draftKey,
@@ -16,12 +17,15 @@ import {
 } from "@/lib/editor/autosave";
 import { contentKey, toEditorDoc, toStoredDoc } from "@/lib/editor/convert";
 import { lessonExtensions } from "@/lib/editor/extensions";
-import { fetchLesson, saveLesson } from "@/lib/editor/save-client";
-import styles from "./LessonEditor.module.css";
-import Ribbon from "./Ribbon";
-import LinkDialog from "./LinkDialog";
-import ShortcutsDialog from "./ShortcutsDialog";
+import { buildOutline, editorIndexForStored, positionOfBlock, type OutlineItem } from "@/lib/editor/outline";
+import { fetchCheck, fetchLesson, saveLesson, type CheckResponse } from "@/lib/editor/save-client";
 import { detectPlatform, type Platform } from "@/lib/editor/shortcuts";
+import CheckPanel, { summarizeIssues } from "./CheckPanel";
+import styles from "./LessonEditor.module.css";
+import LinkDialog from "./LinkDialog";
+import OutlinePanel from "./OutlinePanel";
+import Ribbon from "./Ribbon";
+import ShortcutsDialog from "./ShortcutsDialog";
 
 type Initial = { version: number; title: string; body: unknown };
 type Props = { courseId: string; lessonId: string; csrfToken: string; initial: Initial; nonce?: string };
@@ -60,11 +64,20 @@ export default function LessonEditor({ courseId, lessonId, csrfToken, initial, n
   const [draftOffer, setDraftOffer] = useState<{ kind: "offer_restore" | "offer_review"; draft: StoredDraft } | null>(null);
   const [serverCopy, setServerCopy] = useState<{ version: number; title: string; body: unknown } | null>(null);
   const [liveText, setLiveText] = useState("");
-
   const [linkOpen, setLinkOpen] = useState(false);
   const [helpOpen, setHelpOpen] = useState(false);
   const [platform, setPlatform] = useState<Platform>("windows");
+
+  const [outline, setOutline] = useState<OutlineItem[]>([]);
+  const [check, setCheck] = useState<{ report: CheckResponse; at: number } | null>(null);
+  const [checkShown, setCheckShown] = useState(false);
+  const [checkStale, setCheckStale] = useState(false);
+  const [checkBusy, setCheckBusy] = useState(false);
+  const [checkMessage, setCheckMessage] = useState("");
+  const [focusTick, setFocusTick] = useState(0);
+
   useEffect(() => setPlatform(detectPlatform(navigator.platform)), []);
+
   // Refs hold the latest values for timers and callbacks without re-creating them.
   const stateRef = useRef(state);
   const titleRef = useRef(title);
@@ -73,6 +86,10 @@ export default function LessonEditor({ courseId, lessonId, csrfToken, initial, n
   const savedTitle = useRef(initial.title);
   const editorRef = useRef<ReturnType<typeof useEditor>>(null);
   const wrapRef = useRef<HTMLDivElement>(null);
+  const checkKeyRef = useRef<string | null>(null);
+  const pendingCheck = useRef(false);
+  const lastCheckedVersion = useRef<number | null>(null);
+  const resultsHeadingRef = useRef<HTMLHeadingElement>(null);
 
   stateRef.current = state;
   titleRef.current = title;
@@ -97,6 +114,7 @@ export default function LessonEditor({ courseId, lessonId, csrfToken, initial, n
     [],
   );
   editorRef.current = editor;
+
   const dispatch = useCallback(
     (event: AutosaveEvent) => {
       const step = reduce(stateRef.current, event);
@@ -108,8 +126,8 @@ export default function LessonEditor({ courseId, lessonId, csrfToken, initial, n
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [],
   );
-   
-      const currentContent = () => {
+
+  const currentContent = () => {
     const ed = editorRef.current;
     return ed ? toStoredDoc(ed.getJSON()) : null;
   };
@@ -121,13 +139,13 @@ export default function LessonEditor({ courseId, lessonId, csrfToken, initial, n
         const wait = Math.max(0, effect.at - Date.now());
         timerRef.current = window.setTimeout(() => dispatch({ type: "tick", now: Date.now() }), wait);
       } else {
-             void performSave();
+        void performSave();
       }
     }
   }
 
   async function performSave() {
-        const converted = currentContent();
+    const converted = currentContent();
     if (!converted) {
       // Never leave the status stuck on "Saving…"
       dispatch({ type: "failed", now: Date.now(), kind: "server" });
@@ -159,15 +177,111 @@ export default function LessonEditor({ courseId, lessonId, csrfToken, initial, n
     dispatch({ type: "failed", now: Date.now(), kind: result.kind });
   }
 
-  // Edits: remember them on this device, tell the save logic, and list what was changed.
+  // Moves the cursor to a top-level block and puts focus in the text, so a screen reader reads it.
+  const jumpTo = useCallback((index: number) => {
+    const ed = editorRef.current;
+    if (!ed) return;
+    const sizes: number[] = [];
+    ed.state.doc.forEach((n) => sizes.push(n.nodeSize));
+    if (index < 0 || index >= sizes.length) return;
+    const pos = positionOfBlock(sizes, index);
+    const { state: s, view } = ed;
+    view.dispatch(s.tr.setSelection(Selection.near(s.doc.resolve(pos + 1))).scrollIntoView());
+    ed.commands.focus();
+  }, []);
+
+  const goToIssue = useCallback(
+    (location: number[]) => {
+      const ed = editorRef.current;
+      if (!ed || location.length === 0) return;
+      const index = editorIndexForStored(ed.getJSON(), location[0]);
+      if (index !== null) jumpTo(index);
+    },
+    [jumpTo],
+  );
+
+  // The accessibility check of the saved lesson. "announce" is true only when the author asked for it.
+  const runCheck = useCallback(
+    async (announce: boolean) => {
+      if (announce) {
+        setCheckBusy(true);
+        setCheckMessage("Checking…");
+      }
+      const report = await fetchCheck(courseId, lessonId);
+      if (announce) setCheckBusy(false);
+      if (!report) {
+        if (announce) setCheckMessage("The check could not be run. Please try again.");
+        return;
+      }
+      const ed = editorRef.current;
+      const current = ed ? contentKey(toStoredDoc(ed.getJSON()).doc) : null;
+      checkKeyRef.current = lastSavedKey.current;
+      setCheckStale(current !== null && current !== lastSavedKey.current);
+      setCheck({ report, at: Date.now() });
+      if (announce) {
+        setCheckMessage(
+          report.issues.length === 0
+            ? "Check finished: nothing found."
+            : `Check finished: ${summarizeIssues(report.issues)}.`,
+        );
+        setFocusTick((n) => n + 1);
+      }
+    },
+    [courseId, lessonId],
+  );
+
+  function onCheckPressed() {
+    setCheckShown(true);
+    if (stateRef.current.dirty) {
+      pendingCheck.current = true;
+      setCheckMessage("Saving, then checking…");
+      dispatch({ type: "saveNow", now: Date.now() });
+      if (!stateRef.current.inFlight) {
+        pendingCheck.current = false;
+        setCheckMessage("The lesson cannot be saved right now, so it was not checked. See the status line.");
+      }
+    } else {
+      void runCheck(true);
+    }
+  }
+
+  // After a save the count refreshes quietly. A check the author asked for waits for the save.
+  useEffect(() => {
+    if (pendingCheck.current) {
+      if (state.status === "saved") {
+        pendingCheck.current = false;
+        lastCheckedVersion.current = state.version;
+        void runCheck(true);
+      } else if (state.status === "blocked" || state.status === "conflict" || state.status === "retrying") {
+        pendingCheck.current = false;
+        setCheckMessage("The lesson could not be saved, so it was not checked.");
+      }
+      return;
+    }
+    if (state.status === "saved" && lastCheckedVersion.current !== state.version) {
+      lastCheckedVersion.current = state.version;
+      void runCheck(false);
+    }
+  }, [state.status, state.version, runCheck]);
+
+  useEffect(() => {
+    if (focusTick > 0) resultsHeadingRef.current?.focus();
+  }, [focusTick]);
+
+  // Edits: remember them on this device, tell the save logic, refresh the outline, list what was changed.
   useEffect(() => {
     if (!editor) return;
+    setOutline(buildOutline(editor.getJSON()));
     const onUpdate = () => {
-      const converted = toStoredDoc(editor.getJSON());
+      const json = editor.getJSON();
+      const converted = toStoredDoc(json);
+      const key = contentKey(converted.doc);
       setNotes(converted.notes);
+      setOutline(buildOutline(json));
+      if (checkKeyRef.current !== null) setCheckStale(key !== checkKeyRef.current);
       writeDraft(storageKey, {
         baseVersion: stateRef.current.version,
-        key: contentKey(converted.doc),
+        key,
         savedAt: Date.now(),
         title: titleRef.current,
         body: converted.doc,
@@ -201,6 +315,7 @@ export default function LessonEditor({ courseId, lessonId, csrfToken, initial, n
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
   }, [dispatch]);
+
   // Tab always leaves the text, so lists and tables can never trap keyboard focus.
   // Alt+F10 jumps to the ribbon. Esc in the ribbon is handled by the ribbon itself.
   useEffect(() => {
@@ -223,7 +338,8 @@ export default function LessonEditor({ courseId, lessonId, csrfToken, initial, n
       window.removeEventListener("keydown", onKey);
     };
   }, []);
-    // Ctrl+/ opens the shortcuts list. Ctrl+K opens the link dialog from the text or the ribbon.
+
+  // Ctrl+/ opens the shortcuts list. Ctrl+K opens the link dialog from the text or the ribbon.
   useEffect(() => {
     const wrap = wrapRef.current;
     if (!wrap) return;
@@ -246,6 +362,7 @@ export default function LessonEditor({ courseId, lessonId, csrfToken, initial, n
     wrap.addEventListener("keydown", onKey, true);
     return () => wrap.removeEventListener("keydown", onKey, true);
   }, []);
+
   // The browser's own warning when leaving with unsaved work.
   useEffect(() => {
     const onLeave = (e: BeforeUnloadEvent) => {
@@ -302,6 +419,7 @@ export default function LessonEditor({ courseId, lessonId, csrfToken, initial, n
   function useServerVersion() {
     if (!editor || !serverCopy) return;
     editor.commands.setContent(toEditorDoc(serverCopy.body), false);
+    setOutline(buildOutline(editor.getJSON()));
     setTitle(serverCopy.title);
     titleRef.current = serverCopy.title;
     lastSavedKey.current = contentKey(serverCopy.body);
@@ -317,7 +435,6 @@ export default function LessonEditor({ courseId, lessonId, csrfToken, initial, n
   }
 
   const status = useMemo(() => statusText(state), [state]);
-
 
   return (
     <div className={styles.editor} ref={wrapRef}>
@@ -393,8 +510,8 @@ export default function LessonEditor({ courseId, lessonId, csrfToken, initial, n
         <span id="lesson-text-label" className={styles.label}>
           Lesson text
         </span>
-                {editor ? (
-                  <>
+        {editor ? (
+          <>
             <Ribbon editor={editor} onOpenLink={() => setLinkOpen(true)} onOpenHelp={() => setHelpOpen(true)} />
             <EditorContent editor={editor} />
             <LinkDialog editor={editor} open={linkOpen} onClose={() => setLinkOpen(false)} />
@@ -423,6 +540,19 @@ export default function LessonEditor({ courseId, lessonId, csrfToken, initial, n
         Press Ctrl+S to save now. Everything is saved automatically 30 seconds after your first change and when you
         leave the text. Press Tab to leave the text area.
       </p>
+
+      <OutlinePanel items={outline} onGo={jumpTo} />
+      <CheckPanel
+        report={check?.report ?? null}
+        checkedAt={check?.at ?? null}
+        shown={checkShown}
+        stale={checkStale}
+        busy={checkBusy}
+        message={checkMessage}
+        headingRef={resultsHeadingRef}
+        onCheck={onCheckPressed}
+        onGoToIssue={goToIssue}
+      />
 
       {/* One polite message per event: Saved, Not saved, retrying, and so on. */}
       <p role="status" aria-live="polite" className="visually-hidden">
