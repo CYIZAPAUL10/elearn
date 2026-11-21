@@ -1,0 +1,26 @@
+.dialog {
+  width: min(40rem, calc(100% - 2rem));
+  max-height: 90vh;
+  padding: var(--space-4) var(--space-6);
+  overflow: auto;
+  font: inherit;
+  color: var(--color-text);
+  background: var(--color-bg);
+  border: 0.3125rem solid var(--color-text);
+  border-radius: 0.25rem;
+}
+
+.dialog::backdrop {
+  background: rgb(0 0 0 / 60%);
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-4);
+  margin-block: var(--space-4);
+}
+
+.list {
+  padding-inline-start: var(--space-6);
+}

@@ -19,6 +19,9 @@ import { lessonExtensions } from "@/lib/editor/extensions";
 import { fetchLesson, saveLesson } from "@/lib/editor/save-client";
 import styles from "./LessonEditor.module.css";
 import Ribbon from "./Ribbon";
+import LinkDialog from "./LinkDialog";
+import ShortcutsDialog from "./ShortcutsDialog";
+import { detectPlatform, type Platform } from "@/lib/editor/shortcuts";
 
 type Initial = { version: number; title: string; body: unknown };
 type Props = { courseId: string; lessonId: string; csrfToken: string; initial: Initial; nonce?: string };
@@ -58,6 +61,10 @@ export default function LessonEditor({ courseId, lessonId, csrfToken, initial, n
   const [serverCopy, setServerCopy] = useState<{ version: number; title: string; body: unknown } | null>(null);
   const [liveText, setLiveText] = useState("");
 
+  const [linkOpen, setLinkOpen] = useState(false);
+  const [helpOpen, setHelpOpen] = useState(false);
+  const [platform, setPlatform] = useState<Platform>("windows");
+  useEffect(() => setPlatform(detectPlatform(navigator.platform)), []);
   // Refs hold the latest values for timers and callbacks without re-creating them.
   const stateRef = useRef(state);
   const titleRef = useRef(title);
@@ -216,6 +223,29 @@ export default function LessonEditor({ courseId, lessonId, csrfToken, initial, n
       window.removeEventListener("keydown", onKey);
     };
   }, []);
+    // Ctrl+/ opens the shortcuts list. Ctrl+K opens the link dialog from the text or the ribbon.
+  useEffect(() => {
+    const wrap = wrapRef.current;
+    if (!wrap) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (!(e.ctrlKey || e.metaKey) || e.altKey) return;
+      const target = e.target as HTMLElement | null;
+      if (target?.closest?.("dialog")) return;
+      if (e.key === "/" && !e.shiftKey) {
+        e.preventDefault();
+        setHelpOpen(true);
+      } else if (
+        e.key.toLowerCase() === "k" &&
+        !e.shiftKey &&
+        target?.closest?.('[contenteditable="true"], [role="toolbar"]')
+      ) {
+        e.preventDefault();
+        setLinkOpen(true);
+      }
+    };
+    wrap.addEventListener("keydown", onKey, true);
+    return () => wrap.removeEventListener("keydown", onKey, true);
+  }, []);
   // The browser's own warning when leaving with unsaved work.
   useEffect(() => {
     const onLeave = (e: BeforeUnloadEvent) => {
@@ -364,9 +394,11 @@ export default function LessonEditor({ courseId, lessonId, csrfToken, initial, n
           Lesson text
         </span>
                 {editor ? (
-          <>
-            <Ribbon editor={editor} />
+                  <>
+            <Ribbon editor={editor} onOpenLink={() => setLinkOpen(true)} onOpenHelp={() => setHelpOpen(true)} />
             <EditorContent editor={editor} />
+            <LinkDialog editor={editor} open={linkOpen} onClose={() => setLinkOpen(false)} />
+            <ShortcutsDialog open={helpOpen} onClose={() => setHelpOpen(false)} platform={platform} />
           </>
         ) : (
           <p>Loading the editor…</p>

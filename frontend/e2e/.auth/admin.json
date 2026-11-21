@@ -2,10 +2,10 @@
   "cookies": [
     {
       "name": "sid",
-      "value": "o4kmQZlF8k-HtTUjkvwTlmzaNlrmxpfqMfnSywfZAOw",
+      "value": "yhUyO4octvyuRqzfwtA4131UymRgF9oiFE873Fy38qk",
       "domain": "localhost",
       "path": "/",
-      "expires": 1795887919.139,
+      "expires": 1795902164.356,
       "httpOnly": true,
       "secure": false,
       "sameSite": "Lax"

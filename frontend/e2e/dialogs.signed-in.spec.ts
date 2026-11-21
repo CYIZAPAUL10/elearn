@@ -1,0 +1,113 @@
+import { test, expect } from "@playwright/test";
+import AxeBuilder from "@axe-core/playwright";
+import { SHORTCUTS, NOT_AVAILABLE, describeShortcut } from "../src/lib/editor/shortcuts";
+import { openNewLesson } from "./helpers";
+
+const tags = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"];
+const SLOW = { timeout: 30_000 };
+
+test("the shortcuts dialog lists everything, closes with Esc and returns focus", async ({ page }) => {
+  await openNewLesson(page, "dialog help");
+  const button = page.getByRole("button", { name: /^Keyboard shortcuts/ });
+  await button.click();
+  const dialog = page.getByRole("dialog", { name: "Keyboard shortcuts" });
+  await expect(dialog).toBeVisible(SLOW);
+
+  for (const s of SHORTCUTS) {
+    await expect(dialog.getByText(describeShortcut(s, "windows"), { exact: true }), s.id).toBeVisible();
+  }
+  for (const n of NOT_AVAILABLE) await expect(dialog.getByText(n, { exact: true })).toBeVisible();
+  await expect(dialog.getByText(/Backspace/)).toBeVisible();
+
+  const results = await new AxeBuilder({ page }).withTags(tags).analyze();
+  expect(results.violations).toEqual([]);
+
+  await page.keyboard.press("Escape");
+  await expect(dialog).toBeHidden();
+  await expect(button).toBeFocused();
+});
+
+test("a selected text becomes a link", async ({ page }) => {
+  const area = await openNewLesson(page, "dialog link");
+  await area.click();
+  await page.keyboard.type("Course timetable");
+  await page.keyboard.press("Control+a");
+  await page.keyboard.press("Control+k");
+  const dialog = page.getByRole("dialog", { name: "Insert or edit a link" });
+  await expect(dialog).toBeVisible(SLOW);
+  await expect(dialog.getByLabel("Link text")).toHaveCount(0);
+
+  const results = await new AxeBuilder({ page }).withTags(tags).analyze();
+  expect(results.violations).toEqual([]);
+
+  await dialog.getByLabel("Web address").fill("https://example.org");
+  await page.keyboard.press("Enter");
+  await expect(dialog).toBeHidden();
+  await expect(area.locator('a[href="https://example.org/"]')).toHaveText("Course timetable");
+  await expect(area).toBeFocused();
+});
+
+test("a wrong address is explained, the dialog stays open, and Esc cancels", async ({ page }) => {
+  const area = await openNewLesson(page, "dialog bad");
+  await area.click();
+  await page.keyboard.type("Some text");
+  await page.keyboard.press("Control+a");
+  await page.keyboard.press("Control+k");
+  const dialog = page.getByRole("dialog", { name: "Insert or edit a link" });
+  await dialog.getByLabel("Web address").fill("example.org");
+  await dialog.getByRole("button", { name: "Add link" }).click();
+  const summary = dialog.locator("[data-error-summary]");
+  await expect(summary).toBeFocused(SLOW);
+  await expect(summary).toContainText("https://");
+  await expect(dialog).toBeVisible();
+
+  await page.keyboard.press("Escape");
+  await expect(dialog).toBeHidden();
+  await expect(area).toBeFocused();
+  await expect(area.locator("a")).toHaveCount(0);
+});
+
+test("with nothing selected the dialog asks for the link text, and refuses a bare address as text", async ({ page }) => {
+  const area = await openNewLesson(page, "dialog text");
+  await area.click();
+  await page.keyboard.press("Control+k");
+  const dialog = page.getByRole("dialog", { name: "Insert or edit a link" });
+  await expect(dialog.getByLabel("Link text")).toBeVisible(SLOW);
+
+  await dialog.getByLabel("Web address").fill("https://example.org");
+  await dialog.getByLabel("Link text").fill("https://example.org");
+  await dialog.getByRole("button", { name: "Add link" }).click();
+  await expect(dialog.locator("[data-error-summary]")).toContainText("describe where it goes");
+
+  await dialog.getByLabel("Link text").fill("Our website");
+  await dialog.getByRole("button", { name: "Add link" }).click();
+  await expect(dialog).toBeHidden();
+  await expect(area.locator("a")).toHaveText("Our website");
+});
+
+test("a link can be removed", async ({ page }) => {
+  const area = await openNewLesson(page, "dialog remove");
+  await area.click();
+  await page.keyboard.type("Timetable");
+  await page.keyboard.press("Control+a");
+  await page.keyboard.press("Control+k");
+  const dialog = page.getByRole("dialog", { name: "Insert or edit a link" });
+  await dialog.getByLabel("Web address").fill("https://example.org");
+  await dialog.getByRole("button", { name: "Add link" }).click();
+  await expect(area.locator("a")).toHaveCount(1);
+
+  await area.locator("a").click();
+  await page.keyboard.press("Control+k");
+  await expect(dialog.getByLabel("Web address")).toHaveValue("https://example.org/");
+  await dialog.getByRole("button", { name: "Remove link" }).click();
+  await expect(area.locator("a")).toHaveCount(0);
+  await expect(area).toContainText("Timetable");
+});
+
+test("the ribbon has Link and Keyboard shortcuts buttons that open the dialogs", async ({ page }) => {
+  await openNewLesson(page, "dialog ribbon");
+  await page.getByRole("button", { name: /^Insert or edit a link \(Ctrl\+K\)/ }).click();
+  await expect(page.getByRole("dialog", { name: "Insert or edit a link" })).toBeVisible(SLOW);
+  await page.keyboard.press("Escape");
+  await expect(page.getByRole("button", { name: /^Insert or edit a link/ })).toBeFocused();
+});

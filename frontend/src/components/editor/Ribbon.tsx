@@ -5,20 +5,20 @@ import { Button, Group, ToggleButton, Toolbar } from "react-aria-components";
 import type { Editor } from "@tiptap/core";
 import { COMMANDS, RIBBON_GROUPS, type RibbonCommand } from "@/lib/editor/commands";
 import { FONT_STEPS } from "@/lib/editor/format";
-import { SHORTCUTS, formatKeys, type Platform } from "@/lib/editor/shortcuts";
+import { SHORTCUTS, detectPlatform, formatKeys, type Platform } from "@/lib/editor/shortcuts";
 import styles from "./Ribbon.module.css";
 
-function nameOf(cmd: RibbonCommand, platform: Platform) {
-  const s = SHORTCUTS.find((x) => x.id === cmd.shortcutId);
-  return s ? `${cmd.label} (${formatKeys(s.keys, platform)})` : cmd.label;
+function withShortcut(label: string, shortcutId: string | undefined, platform: Platform) {
+  const s = SHORTCUTS.find((x) => x.id === shortcutId);
+  return s ? `${label} (${formatKeys(s.keys, platform)})` : label;
 }
+const nameOf = (cmd: RibbonCommand, platform: Platform) => withShortcut(cmd.label, cmd.shortcutId, platform);
 
-export default function Ribbon({ editor }: { editor: Editor }) {
+type Props = { editor: Editor; onOpenLink: () => void; onOpenHelp: () => void };
+
+export default function Ribbon({ editor, onOpenLink, onOpenHelp }: Props) {
   const [, refresh] = useReducer((n: number) => n + 1, 0);
-  const platform: Platform = useMemo(
-    () => (/Mac|iPhone|iPad/.test(navigator.platform) ? "mac" : "windows"),
-    [],
-  );
+  const platform: Platform = useMemo(() => detectPlatform(navigator.platform), []);
 
   // Pressed states follow the cursor, so the ribbon redraws on every change and move.
   useEffect(() => {
@@ -67,8 +67,26 @@ export default function Ribbon({ editor }: { editor: Editor }) {
                 </Button>
               ),
             )}
+            {group === "Insert" ? (
+              <Button
+                className={styles.button}
+                aria-label={withShortcut("Insert or edit a link", "link", platform)}
+                onPress={onOpenLink}
+              >
+                Link
+              </Button>
+            ) : null}
           </Group>
         ))}
+        <Group aria-label="Help" className={styles.group}>
+          <Button
+            className={styles.button}
+            aria-label={withShortcut("Keyboard shortcuts", "help", platform)}
+            onPress={onOpenHelp}
+          >
+            Keyboard shortcuts
+          </Button>
+        </Group>
       </Toolbar>
 
       <div className={styles.size}>

@@ -74,6 +74,7 @@ test("a ribbon button changes the text, and Clear formatting removes it", async 
   await expect(area).toBeFocused();
 
   await page.getByRole("button", { name: /^Normal paragraph/ }).click();
+  await area.click();
   await page.keyboard.press("Control+a");
   await page.keyboard.press("Control+b");
   await expect(area.locator("strong")).toHaveCount(1);

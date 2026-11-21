@@ -109,3 +109,7 @@ export function toTiptapKey(keys: string): string {
   const { modifiers, key } = parseKeys(keys);
   return [...modifiers, key.length === 1 ? key.toLowerCase() : key].join("-");
 }
+
+export function detectPlatform(platform: string | undefined): Platform {
+  return /Mac|iPhone|iPad/.test(platform ?? "") ? "mac" : "windows";
+}
