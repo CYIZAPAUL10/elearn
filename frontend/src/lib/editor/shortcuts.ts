@@ -43,6 +43,7 @@ export const SHORTCUTS: readonly Shortcut[] = [
   { id: "undo", group: "Editing", action: "Undo", keys: "Mod+Z" },
   { id: "redo", group: "Editing", action: "Redo", keys: "Mod+Y" },
   { id: "redo2", group: "Editing", action: "Redo (alternative)", keys: "Mod+Shift+Z" },
+  { id: "linebreak", group: "Text", action: "Line break", keys: "Shift+Enter" },
   { id: "save", group: "Editing", action: "Save now", keys: "Mod+S" },
 
   { id: "ribbon", group: "Navigation", action: "Move to the ribbon", keys: "Alt+F10" },
@@ -101,4 +102,10 @@ export function shortcutsByGroup(): { group: ShortcutGroup; shortcuts: Shortcut[
     group,
     shortcuts: SHORTCUTS.filter((s) => s.group === group),
   }));
+}
+
+// Tiptap writes keys like "Mod-Shift-l": dashes, and lower case for letters.
+export function toTiptapKey(keys: string): string {
+  const { modifiers, key } = parseKeys(keys);
+  return [...modifiers, key.length === 1 ? key.toLowerCase() : key].join("-");
 }

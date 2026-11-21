@@ -9,6 +9,7 @@ import { isUuid } from "@/lib/learning";
 import { getCurrentUser } from "@/lib/session";
 import { getEditableLesson, getStudioCourse } from "@/lib/studio";
 import { isStaff } from "@/lib/studio-types";
+import { headers } from "next/headers";
 
 type Props = { params: Promise<{ courseId: string; lessonId: string }> };
 
@@ -38,7 +39,8 @@ export default async function EditLessonPage({ params }: Props) {
     return <LoadError />;
   }
   if (!csrfToken) redirect("/login");
-
+    
+  const nonce = (await headers()).get("x-nonce") ?? undefined;
   const { lesson } = lessonResult.data;
   const courseTitle = courseResult.ok ? courseResult.data.course.title : "Course";
 
@@ -57,7 +59,7 @@ export default async function EditLessonPage({ params }: Props) {
         lessonId={lessonId}
         csrfToken={csrfToken}
         initial={{ version: lesson.version, title: lesson.title, body: lesson.body }}
-        nonce={undefined}
+        nonce={nonce}
       />
     </>
   );

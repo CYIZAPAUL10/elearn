@@ -1,15 +1,16 @@
 import StarterKit from "@tiptap/starter-kit";
 import Underline from "@tiptap/extension-underline";
-import TextAlign from "@tiptap/extension-text-align";
 import Link from "@tiptap/extension-link";
 import Table from "@tiptap/extension-table";
 import TableRow from "@tiptap/extension-table-row";
 import TableHeader from "@tiptap/extension-table-header";
 import TableCell from "@tiptap/extension-table-cell";
-import { Extension } from "@tiptap/core";
-import { ALIGNMENTS, FONT_STEPS, HEADING_LEVELS } from "./format";
+import { Extension, Node, mergeAttributes } from "@tiptap/core";
+import { FONT_STEPS, HEADING_LEVELS } from "./format";
+import { LessonShortcuts } from "./keymap";
 
-// Text size is stored as a step name, never as a free number.
+// Text size and alignment are shown through data attributes and CSS classes,
+// never inline styles, which the page's security policy blocks.
 const FontSize = Extension.create({
   name: "fontSize",
   addGlobalAttributes() {
@@ -19,8 +20,9 @@ const FontSize = Extension.create({
         attributes: {
           fontSize: {
             default: null,
-            parseHTML: () => null,
-            renderHTML: () => ({}),
+            parseHTML: (el: HTMLElement) => el.getAttribute("data-font-size"),
+            renderHTML: (attrs: Record<string, unknown>) =>
+              attrs.fontSize ? { "data-font-size": String(attrs.fontSize) } : {},
           },
         },
       },
@@ -28,20 +30,52 @@ const FontSize = Extension.create({
   },
 });
 
+const Align = Extension.create({
+  name: "align",
+  addGlobalAttributes() {
+    return [
+      {
+        types: ["paragraph"],
+        attributes: {
+          textAlign: {
+            default: null,
+            parseHTML: (el: HTMLElement) => el.getAttribute("data-align"),
+            renderHTML: (attrs: Record<string, unknown>) =>
+              attrs.textAlign && attrs.textAlign !== "left" ? { "data-align": String(attrs.textAlign) } : {},
+          },
+        },
+      },
+    ];
+  },
+});
+
+const Callout = Node.create({
+  name: "callout",
+  group: "block",
+  content: "paragraph+",
+  defining: true,
+  parseHTML() {
+    return [{ tag: "div[data-callout]" }];
+  },
+  renderHTML({ HTMLAttributes }) {
+    return ["div", mergeAttributes(HTMLAttributes, { "data-callout": "", role: "note" }), 0];
+  },
+});
+
 // Everything the editor can make must also be something the server accepts.
-// What is switched off here is switched off on purpose: see the lesson format.
 export function lessonExtensions() {
   return [
+    LessonShortcuts,
     StarterKit.configure({
       heading: { levels: [...HEADING_LEVELS] },
       strike: false,
       codeBlock: false,
       horizontalRule: false,
-      // Backspace right after an automatic change undoes it, which is what the shortcuts dialog says.
     }),
     Underline,
-    TextAlign.configure({ types: ["heading", "paragraph"], alignments: [...ALIGNMENTS] }),
+    Align,
     FontSize,
+    Callout,
     Link.configure({
       openOnClick: false,
       autolink: false, // a bare web address as link text is a publish-blocking error

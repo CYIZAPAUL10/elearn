@@ -18,6 +18,7 @@ import { contentKey, toEditorDoc, toStoredDoc } from "@/lib/editor/convert";
 import { lessonExtensions } from "@/lib/editor/extensions";
 import { fetchLesson, saveLesson } from "@/lib/editor/save-client";
 import styles from "./LessonEditor.module.css";
+import Ribbon from "./Ribbon";
 
 type Initial = { version: number; title: string; body: unknown };
 type Props = { courseId: string; lessonId: string; csrfToken: string; initial: Initial; nonce?: string };
@@ -64,6 +65,7 @@ export default function LessonEditor({ courseId, lessonId, csrfToken, initial, n
   const lastSavedKey = useRef(contentKey(initial.body));
   const savedTitle = useRef(initial.title);
   const editorRef = useRef<ReturnType<typeof useEditor>>(null);
+  const wrapRef = useRef<HTMLDivElement>(null);
 
   stateRef.current = state;
   titleRef.current = title;
@@ -78,6 +80,8 @@ export default function LessonEditor({ courseId, lessonId, csrfToken, initial, n
       editorProps: {
         attributes: {
           class: styles.content,
+          role: "textbox",
+          "aria-multiline": "true",
           "aria-label": "Lesson text",
           "aria-describedby": "editor-status",
         },
@@ -190,7 +194,28 @@ export default function LessonEditor({ courseId, lessonId, csrfToken, initial, n
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
   }, [dispatch]);
-
+  // Tab always leaves the text, so lists and tables can never trap keyboard focus.
+  // Alt+F10 jumps to the ribbon. Esc in the ribbon is handled by the ribbon itself.
+  useEffect(() => {
+    const wrap = wrapRef.current;
+    if (!wrap) return;
+    const onTab = (e: KeyboardEvent) => {
+      const target = e.target as HTMLElement | null;
+      if (e.key === "Tab" && target?.closest?.('[contenteditable="true"]')) e.stopPropagation();
+    };
+    wrap.addEventListener("keydown", onTab, true);
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "F10" && e.altKey && wrap.contains(document.activeElement)) {
+        e.preventDefault();
+        wrap.querySelector<HTMLElement>('[role="toolbar"] button:not([disabled]):not([data-disabled])')?.focus();
+      }
+    };
+    window.addEventListener("keydown", onKey);
+    return () => {
+      wrap.removeEventListener("keydown", onTab, true);
+      window.removeEventListener("keydown", onKey);
+    };
+  }, []);
   // The browser's own warning when leaving with unsaved work.
   useEffect(() => {
     const onLeave = (e: BeforeUnloadEvent) => {
@@ -265,7 +290,7 @@ export default function LessonEditor({ courseId, lessonId, csrfToken, initial, n
 
 
   return (
-    <div className={styles.editor}>
+    <div className={styles.editor} ref={wrapRef}>
       <div className={styles.field}>
         <label htmlFor="lesson-title" className={styles.label}>
           Lesson title (required)
@@ -338,7 +363,14 @@ export default function LessonEditor({ courseId, lessonId, csrfToken, initial, n
         <span id="lesson-text-label" className={styles.label}>
           Lesson text
         </span>
-        {editor ? <EditorContent editor={editor} /> : <p>Loading the editor…</p>}
+                {editor ? (
+          <>
+            <Ribbon editor={editor} />
+            <EditorContent editor={editor} />
+          </>
+        ) : (
+          <p>Loading the editor…</p>
+        )}
       </div>
 
       <div className={styles.bar}>
