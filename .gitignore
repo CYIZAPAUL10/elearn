@@ -13,3 +13,8 @@ backend/out
 frontend/e2e/.auth/
 
 frontend/e2e/.auth/
+
+frontend/.agents/
+frontend/.claude/
+frontend/.cursor/
+frontend/.devin/

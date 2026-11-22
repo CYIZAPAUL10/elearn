@@ -26,7 +26,7 @@ export default defineConfig({
           },
           {
             name: "learner",
-            testMatch: /learner\.signed-in\.spec\.ts$/,
+            testMatch: /(learner|performance)\.signed-in\.spec\.ts$/,
             dependencies: ["setup"],
             use: { ...desktop, storageState: "e2e/.auth/learner.json" },
           },
