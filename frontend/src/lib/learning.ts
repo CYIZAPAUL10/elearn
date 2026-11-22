@@ -30,6 +30,7 @@ export type CourseView = {
 export type LessonView = {
   course: { id: string; title: string };
   lesson: { id: string; title: string; body: unknown; moduleTitle: string; status: "in_progress" | "complete" };
+  modules: OutlineModule[];  
   position: { number: number; total: number };
   previous: { id: string; title: string } | null;
   next: { id: string; title: string } | null;

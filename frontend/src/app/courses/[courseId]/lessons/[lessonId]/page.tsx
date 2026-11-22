@@ -8,7 +8,7 @@ import CourseOutline from "@/components/learner/CourseOutline";
 import LoadError from "@/components/learner/LoadError";
 import SubmitButton from "@/components/ui/SubmitButton";
 import UrlNotice from "@/components/ui/UrlNotice";
-import { getCourseView, getLessonView, isUuid } from "@/lib/learning";
+import { getLessonView, isUuid } from "@/lib/learning";
 import { renderLesson } from "@/lib/lesson/render";
 
 type Props = {
@@ -30,10 +30,7 @@ export default async function LessonPage({ params, searchParams }: Props) {
   const { notice } = await searchParams;
   if (!isUuid(courseId) || !isUuid(lessonId)) notFound();
 
-  const [lessonResult, courseResult] = await Promise.all([
-    getLessonView(courseId, lessonId),
-    getCourseView(courseId),
-  ]);
+  const lessonResult = await getLessonView(courseId, lessonId);
   if (!lessonResult.ok) {
     if (lessonResult.status === 401) redirect("/login");
     if (lessonResult.status === 404) notFound();
@@ -41,7 +38,7 @@ export default async function LessonPage({ params, searchParams }: Props) {
   }
 
   const { course, lesson, position, previous, next } = lessonResult.data;
-  const modules = courseResult.ok ? courseResult.data.modules : [];
+  const { modules } = lessonResult.data;
   const complete = lesson.status === "complete";
 
   return (

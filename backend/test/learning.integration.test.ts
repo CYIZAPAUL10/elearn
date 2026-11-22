@@ -130,6 +130,7 @@ describe.skipIf(!process.env.AUTHZ_MATRIX)("learner access and progress (real da
     expect(r.json().position).toEqual({ number: 1, total: 2 });
     expect(r.json().previous).toBeNull();
     expect(r.json().next.id).toBe(l2);
+    expect(r.json().modules[0].lessons.map((l: { id: string }) => l.id)).toEqual([l1, l2]);
 
     expect((await call("learner", "GET", `/me/courses/${courseId}/lessons/${l3}`)).statusCode).toBe(404);
     expect((await call("newcomer", "GET", `/me/courses/${courseId}/lessons/${l1}`)).statusCode).toBe(404);

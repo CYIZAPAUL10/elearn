@@ -4,6 +4,9 @@ import { requireAuth } from "../auth/auth.plugin";
 import { NOT_FOUND, parseId } from "../content/access";
 
 type Params = { courseId?: string; lessonId?: string };
+type Status = "not_started" | "in_progress" | "complete";
+type OutlineLesson = { id: string; title: string; required: boolean; estimatedMinutes: number | null; status: Status };
+type OutlineModule = { id: string; courseId: string; title: string; lessons: OutlineLesson[] };
 
 // A learner can open a course only when it is published AND they are
 // enrolled in it. Anything else is "not found", so nothing leaks.
@@ -11,17 +14,17 @@ async function findEnrolledCourse(userId: string, courseId: unknown) {
   const id = parseId(courseId);
   if (!id) return null;
   return db.course.findFirst({
-    where: {
-      id,
-      state: "published",
-      enrollments: { some: { userId, status: "active" } },
-    },
+    where: { id, state: "published", enrollments: { some: { userId, status: "active" } } },
   });
 }
 
-async function outline(courseId: string, userId: string) {
+// The outline of several courses in two queries, however many courses there are.
+async function outlines(courseIds: string[], userId: string): Promise<Map<string, OutlineModule[]>> {
+  const result = new Map<string, OutlineModule[]>(courseIds.map((id) => [id, []]));
+  if (courseIds.length === 0) return result;
+
   const modules = await db.module.findMany({
-    where: { courseId, deletedAt: null },
+    where: { courseId: { in: courseIds }, deletedAt: null },
     orderBy: { position: "asc" },
     include: {
       lessons: {
@@ -33,15 +36,20 @@ async function outline(courseId: string, userId: string) {
     },
   });
   const lessonIds = modules.flatMap((m) => m.lessons.map((l) => l.id));
-  const progress = await db.lessonProgress.findMany({
-    where: { userId, lessonId: { in: lessonIds } },
-    select: { lessonId: true, status: true },
-  });
-  const done = new Map(progress.map((p) => [p.lessonId, p.status]));
-  return modules
-    .filter((m) => m.lessons.length > 0)
-    .map((m) => ({
+  const progress =
+    lessonIds.length === 0
+      ? []
+      : await db.lessonProgress.findMany({
+          where: { userId, lessonId: { in: lessonIds } },
+          select: { lessonId: true, status: true },
+        });
+  const done = new Map(progress.map((p) => [p.lessonId, p.status as Status]));
+
+  for (const m of modules) {
+    if (m.lessons.length === 0) continue;
+    result.get(m.courseId)?.push({
       id: m.id,
+      courseId: m.courseId,
       title: m.title,
       lessons: m.lessons.map((l) => ({
         id: l.id,
@@ -50,8 +58,25 @@ async function outline(courseId: string, userId: string) {
         estimatedMinutes: l.estimatedMinutes,
         status: done.get(l.id) ?? "not_started",
       })),
-    }));
+    });
+  }
+  return result;
 }
+
+function summarize(mods: OutlineModule[]) {
+  const lessons = mods.flatMap((m) => m.lessons);
+  const required = lessons.filter((l) => l.required);
+  const completed = required.filter((l) => l.status === "complete").length;
+  return {
+    lessons,
+    requiredLessons: required.length,
+    completedRequired: completed,
+    percent: required.length === 0 ? 0 : Math.round((completed / required.length) * 100),
+  };
+}
+
+const publicModules = (mods: OutlineModule[]) =>
+  mods.map((m) => ({ id: m.id, title: m.title, lessons: m.lessons }));
 
 export async function learningRoutes(app: FastifyInstance) {
   // The learner's courses, with a progress count and where to continue.
@@ -63,28 +88,25 @@ export async function learningRoutes(app: FastifyInstance) {
       orderBy: { enrolledAt: "desc" },
       take: 100,
     });
+    const byCourse = await outlines(enrollments.map((e) => e.courseId), user.id);
 
-    const courses = [];
-    for (const e of enrollments) {
-      const mods = await outline(e.courseId, user.id);
-      const lessons = mods.flatMap((m) => m.lessons);
-      const required = lessons.filter((l) => l.required);
-      const completed = required.filter((l) => l.status === "complete").length;
+    const courses = enrollments.map((e) => {
+      const s = summarize(byCourse.get(e.courseId) ?? []);
       const next =
-        lessons.find((l) => l.status === "in_progress") ??
-        lessons.find((l) => l.status === "not_started") ??
+        s.lessons.find((l) => l.status === "in_progress") ??
+        s.lessons.find((l) => l.status === "not_started") ??
         null;
-      courses.push({
+      return {
         id: e.course.id,
         title: e.course.title,
         description: e.course.description,
-        totalLessons: lessons.length,
-        requiredLessons: required.length,
-        completedRequired: completed,
-        percent: required.length === 0 ? 0 : Math.round((completed / required.length) * 100),
+        totalLessons: s.lessons.length,
+        requiredLessons: s.requiredLessons,
+        completedRequired: s.completedRequired,
+        percent: s.percent,
         continueLessonId: next?.id ?? null,
-      });
-    }
+      };
+    });
     return { courses };
   });
 
@@ -93,10 +115,8 @@ export async function learningRoutes(app: FastifyInstance) {
     const course = await findEnrolledCourse(user.id, (req.params as Params).courseId);
     if (!course) return reply.code(404).send(NOT_FOUND);
 
-    const mods = await outline(course.id, user.id);
-    const lessons = mods.flatMap((m) => m.lessons);
-    const required = lessons.filter((l) => l.required);
-    const completed = required.filter((l) => l.status === "complete").length;
+    const mods = (await outlines([course.id], user.id)).get(course.id) ?? [];
+    const s = summarize(mods);
     return {
       course: {
         id: course.id,
@@ -105,16 +125,13 @@ export async function learningRoutes(app: FastifyInstance) {
         learningOutcome: course.learningOutcome,
         estimatedMinutes: course.estimatedMinutes,
       },
-      modules: mods,
-      progress: {
-        requiredLessons: required.length,
-        completedRequired: completed,
-        percent: required.length === 0 ? 0 : Math.round((completed / required.length) * 100),
-      },
+      modules: publicModules(mods),
+      progress: { requiredLessons: s.requiredLessons, completedRequired: s.completedRequired, percent: s.percent },
     };
   });
 
-  // One lesson: the PUBLISHED copy only, plus its place in the course.
+  // One lesson: the PUBLISHED copy only, its place in the course, and the course outline,
+  // so the page needs one call and not two.
   app.get("/me/courses/:courseId/lessons/:lessonId", { preHandler: requireAuth }, async (req, reply) => {
     const user = req.auth!.user;
     const p = req.params as Params;
@@ -122,16 +139,17 @@ export async function learningRoutes(app: FastifyInstance) {
     const lessonId = parseId(p.lessonId);
     if (!course || !lessonId) return reply.code(404).send(NOT_FOUND);
 
-    const mods = await outline(course.id, user.id);
+    const [byCourse, lesson] = await Promise.all([
+      outlines([course.id], user.id),
+      db.lesson.findFirst({
+        where: { id: lessonId, deletedAt: null, publishedAt: { not: null } },
+        select: { id: true, title: true, publishedBody: true },
+      }),
+    ]);
+    const mods = byCourse.get(course.id) ?? [];
     const flat = mods.flatMap((m) => m.lessons.map((l) => ({ ...l, moduleTitle: m.title })));
     const index = flat.findIndex((l) => l.id === lessonId);
-    if (index === -1) return reply.code(404).send(NOT_FOUND);
-
-    const lesson = await db.lesson.findFirst({
-      where: { id: lessonId, deletedAt: null, publishedAt: { not: null } },
-      select: { id: true, title: true, publishedBody: true, estimatedMinutes: true },
-    });
-    if (!lesson || !lesson.publishedBody) return reply.code(404).send(NOT_FOUND);
+    if (index === -1 || !lesson || !lesson.publishedBody) return reply.code(404).send(NOT_FOUND);
 
     // Opening a lesson marks it as started, and never moves a finished one back.
     await db.lessonProgress.upsert({
@@ -151,6 +169,7 @@ export async function learningRoutes(app: FastifyInstance) {
         moduleTitle: flat[index].moduleTitle,
         status: flat[index].status === "complete" ? "complete" : "in_progress",
       },
+      modules: publicModules(mods),
       position: { number: index + 1, total: flat.length },
       previous: prev ? { id: prev.id, title: prev.title } : null,
       next: next ? { id: next.id, title: next.title } : null,
@@ -179,10 +198,7 @@ export async function learningRoutes(app: FastifyInstance) {
     const now = new Date();
     const row = await db.lessonProgress.upsert({
       where: { userId_lessonId: { userId: user.id, lessonId } },
-      create: {
-        userId: user.id, lessonId, status: "complete",
-        completedAt: now, completionMethod: "manual",
-      },
+      create: { userId: user.id, lessonId, status: "complete", completedAt: now, completionMethod: "manual" },
       update: {},
     });
     if (row.status !== "complete") {
