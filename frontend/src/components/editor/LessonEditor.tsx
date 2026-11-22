@@ -26,6 +26,7 @@ import LinkDialog from "./LinkDialog";
 import OutlinePanel from "./OutlinePanel";
 import Ribbon from "./Ribbon";
 import ShortcutsDialog from "./ShortcutsDialog";
+import FindPanel from "./FindPanel";
 
 type Initial = { version: number; title: string; body: unknown };
 type Props = { courseId: string; lessonId: string; csrfToken: string; initial: Initial; nonce?: string };
@@ -75,6 +76,8 @@ export default function LessonEditor({ courseId, lessonId, csrfToken, initial, n
   const [checkBusy, setCheckBusy] = useState(false);
   const [checkMessage, setCheckMessage] = useState("");
   const [focusTick, setFocusTick] = useState(0);
+  const [findOpen, setFindOpen] = useState(false);
+  const [findTick, setFindTick] = useState(0);
 
   useEffect(() => setPlatform(detectPlatform(navigator.platform)), []);
 
@@ -358,6 +361,15 @@ export default function LessonEditor({ courseId, lessonId, csrfToken, initial, n
         e.preventDefault();
         setLinkOpen(true);
       }
+            else if (
+        e.key.toLowerCase() === "h" &&
+        !e.shiftKey &&
+        target?.closest?.('[contenteditable="true"], [role="toolbar"], [data-find-panel]')
+      ) {
+        e.preventDefault();
+        setFindOpen(true);
+        setFindTick((n) => n + 1);
+      }
     };
     wrap.addEventListener("keydown", onKey, true);
     return () => wrap.removeEventListener("keydown", onKey, true);
@@ -540,7 +552,7 @@ export default function LessonEditor({ courseId, lessonId, csrfToken, initial, n
         Press Ctrl+S to save now. Everything is saved automatically 30 seconds after your first change and when you
         leave the text. Press Tab to leave the text area.
       </p>
-
+      {editor ? <FindPanel editor={editor} open={findOpen} onOpenChange={setFindOpen} focusTick={findTick} /> : null}
       <OutlinePanel items={outline} onGo={jumpTo} />
       <CheckPanel
         report={check?.report ?? null}

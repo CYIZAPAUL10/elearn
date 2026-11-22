@@ -20,7 +20,7 @@ export default defineConfig({
           { name: "setup", testMatch: /auth\.setup\.ts$/ },
           {
             name: "admin",
-            testMatch: /(admin|studio|editor|ribbon|shortcuts|dialogs|panels)\.signed-in\.spec\.ts$/,
+            testMatch: /(admin|studio|editor|ribbon|shortcuts|dialogs|panels|find)\.signed-in\.spec\.ts$/,
             dependencies: ["setup"],
             use: { ...desktop, storageState: "e2e/.auth/admin.json" },
           },

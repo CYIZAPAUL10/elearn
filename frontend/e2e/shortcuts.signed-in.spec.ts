@@ -81,6 +81,12 @@ const cases: Record<string, Case> = {
       await expect(page.locator("#editor-status")).toHaveText("Saved", SLOW);
     },
   },
+  find: {
+    setup: typed("some text"),
+    check: async ({ page }) => {
+      await expect(page.getByLabel("Find", { exact: true })).toBeFocused(SLOW);
+    },
+  },
   ribbon: {
     check: async ({ page }) => {
       await expect(page.locator('[role="toolbar"] button:focus')).toHaveCount(1);

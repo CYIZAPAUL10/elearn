@@ -160,3 +160,8 @@
   background: var(--color-surface);
   border-inline-start: 0.375rem solid var(--color-text);
 }
+
+.content :global(.find-current) {
+  color: var(--color-bg);
+  background: var(--color-text);
+}

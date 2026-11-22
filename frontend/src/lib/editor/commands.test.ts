@@ -3,7 +3,7 @@ import { COMMANDS } from "./commands";
 import { SHORTCUTS, toTiptapKey } from "./shortcuts";
 
 // Handled by the page itself, or arriving with a dialog in Part 2
-const ELSEWHERE = ["redo2", "save", "ribbon", "editor", "help", "link", "linebreak"];
+const ELSEWHERE = ["redo2", "save", "ribbon", "editor", "help", "link", "linebreak", "find"];
 
 describe("ribbon commands and shortcuts", () => {
   it("have unique ids and readable labels", () => {

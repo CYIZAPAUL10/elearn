@@ -45,7 +45,7 @@ export const SHORTCUTS: readonly Shortcut[] = [
   { id: "redo2", group: "Editing", action: "Redo (alternative)", keys: "Mod+Shift+Z" },
   { id: "linebreak", group: "Text", action: "Line break", keys: "Shift+Enter" },
   { id: "save", group: "Editing", action: "Save now", keys: "Mod+S" },
-
+  { id: "find", group: "Editing", action: "Find and replace", keys: "Mod+H" },
   { id: "ribbon", group: "Navigation", action: "Move to the ribbon", keys: "Alt+F10" },
   { id: "editor", group: "Navigation", action: "Return from the ribbon to the text", keys: "Esc" },
   { id: "help", group: "Navigation", action: "Show this list of shortcuts", keys: "Mod+/" },

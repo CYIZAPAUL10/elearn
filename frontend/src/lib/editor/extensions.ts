@@ -8,6 +8,7 @@ import TableCell from "@tiptap/extension-table-cell";
 import { Extension, Node, mergeAttributes } from "@tiptap/core";
 import { FONT_STEPS, HEADING_LEVELS } from "./format";
 import { LessonShortcuts } from "./keymap";
+import { FindHighlight } from "./find-highlight";
 
 // Text size and alignment are shown through data attributes and CSS classes,
 // never inline styles, which the page's security policy blocks.
@@ -66,6 +67,7 @@ const Callout = Node.create({
 export function lessonExtensions() {
   return [
     LessonShortcuts,
+    FindHighlight,
     StarterKit.configure({
       heading: { levels: [...HEADING_LEVELS] },
       strike: false,

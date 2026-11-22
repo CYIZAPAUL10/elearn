@@ -55,3 +55,26 @@
 .issue p {
   margin-block: var(--space-1);
 }
+
+.field {
+  margin-block: var(--space-3);
+}
+
+.input {
+  display: block;
+  width: 100%;
+  min-height: var(--target-min);
+  padding: var(--space-2) var(--space-3);
+  font: inherit;
+  color: var(--color-text);
+  background: var(--color-bg);
+  border: 0.125rem solid var(--color-border);
+  border-radius: 0.25rem;
+}
+
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+  margin-block: var(--space-3);
+}
