@@ -9,7 +9,7 @@ import { canPublish, checkDocument, type Issue } from "./checker";
 import { POSITION_STEP, planMove, positionBetween } from "./position";
 import { validateDocument } from "./schema";
 
-const staff = requireRole("instructor", "admin");
+export const staff = requireRole("instructor", "admin");
 const MAX_REVISIONS = 50;
 
 type Params = { courseId?: string; moduleId?: string; lessonId?: string };

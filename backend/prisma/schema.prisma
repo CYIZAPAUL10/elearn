@@ -57,6 +57,7 @@ model User {
   enrollments        Enrollment[]        @relation("EnrollmentUser")
   progress           LessonProgress[]    @relation("ProgressUser")
   displayPreference  DisplayPreference?  @relation("PrefsUser")
+  mediaUploaded      MediaAsset[]        @relation("MediaUploader")
 
   @@index([organizationId])
   @@map("user")
@@ -221,6 +222,7 @@ model Course {
   creator      User         @relation("CourseCreator", fields: [createdBy], references: [id])
   modules      Module[]
   enrollments  Enrollment[]
+  mediaAssets  MediaAsset[]
 
   @@index([organizationId, state])
   @@index([createdBy])
@@ -328,4 +330,24 @@ model DisplayPreference {
   user User @relation("PrefsUser", fields: [userId], references: [id], onDelete: Cascade)
 
   @@map("display_preference")
+}
+
+model MediaAsset {
+  id         String   @id @default(uuid()) @db.Uuid
+  courseId   String   @map("course_id") @db.Uuid
+  uploadedBy String   @map("uploaded_by") @db.Uuid
+  kind       String // image | video
+  publicId   String   @unique @map("public_id")
+  format     String   @default("")
+  bytes      Int      @default(0)
+  width      Int?
+  height     Int?
+  status     String   @default("pending") // pending | ready
+  createdAt  DateTime @default(now()) @map("created_at")
+
+  course   Course @relation(fields: [courseId], references: [id], onDelete: Cascade)
+  uploader User   @relation("MediaUploader", fields: [uploadedBy], references: [id])
+
+  @@index([courseId])
+  @@map("media_asset")
 }
