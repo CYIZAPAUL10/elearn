@@ -2,6 +2,8 @@ import type { FastifyInstance } from "fastify";
 import { db } from "../../lib/db";
 import { requireAuth } from "../auth/auth.plugin";
 import { NOT_FOUND, parseId } from "../content/access";
+import { env } from "../../config/env";
+import { mediaUrl } from "../media/cloudinary";
 
 type Params = { courseId?: string; lessonId?: string };
 type Status = "not_started" | "in_progress" | "complete";
@@ -157,7 +159,28 @@ export async function learningRoutes(app: FastifyInstance) {
       create: { userId: user.id, lessonId, status: "in_progress" },
       update: { lastVisitedAt: new Date() },
     });
-
+        // Image addresses for the images this lesson uses. Only assets of this course that are ready.
+    const ids = new Set<string>();
+    const walk = (n: unknown) => {
+      if (Array.isArray(n)) return n.forEach(walk);
+      if (n && typeof n === "object") {
+        const o = n as Record<string, unknown>;
+        if (o.type === "image" && typeof (o.attrs as Record<string, unknown> | undefined)?.assetId === "string") {
+          ids.add((o.attrs as { assetId: string }).assetId);
+        }
+        Object.values(o).forEach(walk);
+      }
+    };
+    walk(lesson.publishedBody);
+    const assets = ids.size
+      ? await db.mediaAsset.findMany({
+          where: { id: { in: [...ids] }, courseId: course.id, kind: "image", status: "ready" },
+        })
+      : [];
+    const images: Record<string, string> = {};
+    if (env.CLOUDINARY_CLOUD_NAME) {
+      for (const a of assets) images[a.id] = mediaUrl(env.CLOUDINARY_CLOUD_NAME, "image", a.publicId, a.format);
+    }
     const prev = flat[index - 1];
     const next = flat[index + 1];
     return {
@@ -170,6 +193,7 @@ export async function learningRoutes(app: FastifyInstance) {
         status: flat[index].status === "complete" ? "complete" : "in_progress",
       },
       modules: publicModules(mods),
+      images,
       position: { number: index + 1, total: flat.length },
       previous: prev ? { id: prev.id, title: prev.title } : null,
       next: next ? { id: next.id, title: next.title } : null,

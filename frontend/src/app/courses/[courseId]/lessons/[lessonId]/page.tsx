@@ -64,7 +64,7 @@ export default async function LessonPage({ params, searchParams }: Props) {
         <CourseOutline courseId={course.id} modules={modules} currentLessonId={lesson.id} />
       ) : null}
 
-      <div className="lesson-content">{renderLesson(lesson.body)}</div>
+      <div className="lesson-content">{renderLesson(lesson.body, { imageUrl: (id) => lessonResult.data.images[id] ?? null })}</div>
 
       <section aria-labelledby="progress-heading" className="lesson-complete">
         <h2 id="progress-heading">Your progress</h2>
