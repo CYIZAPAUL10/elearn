@@ -11,7 +11,7 @@ export function middleware(request: NextRequest) {
     "img-src 'self' data: https://res.cloudinary.com",
     "font-src 'self'",
     "media-src 'self' https://res.cloudinary.com",
-    `connect-src 'self'${isDev ? " ws: wss:" : ""}`,
+    `connect-src 'self' https://api.cloudinary.com${isDev ? " ws: wss:" : ""}`,
     "object-src 'none'",
     "base-uri 'self'",
     "form-action 'self'",
