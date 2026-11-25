@@ -17,6 +17,20 @@ function configured() {
 }
 
 export async function mediaRoutes(app: FastifyInstance) {
+    // Addresses of the ready images of a course, so the editor can show images already in a lesson.
+  app.get("/courses/:courseId/media/images", { preHandler: staff }, async (req, reply) => {
+    const cfg = configured();
+    if (!cfg) return { images: {} };
+    const course = await findManageableCourse(req.auth!.user, (req.params as { courseId?: string }).courseId);
+    if (!course) return reply.code(404).send(NOT_FOUND);
+    const assets = await db.mediaAsset.findMany({
+      where: { courseId: course.id, kind: "image", status: "ready" },
+      take: 500,
+    });
+    const images: Record<string, string> = {};
+    for (const a of assets) images[a.id] = mediaUrl(cfg.cloud, "image", a.publicId, a.format);
+    return { images };
+  });
   app.post("/courses/:courseId/media/sign", { preHandler: staff }, async (req, reply) => {
     const cfg = configured();
     if (!cfg) return reply.code(503).send({ error: "media_unavailable" });

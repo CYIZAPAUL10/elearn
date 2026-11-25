@@ -8,7 +8,7 @@ export function middleware(request: NextRequest) {
     "default-src 'self'",
     `script-src 'self' 'nonce-${nonce}' 'strict-dynamic'${isDev ? " 'unsafe-eval'" : ""}`,
     `style-src 'self' ${isDev ? "'unsafe-inline'" : `'nonce-${nonce}' 'sha256-38RhXrc7EdReTKsOm23ZPOCUgniTUUcjky8QOOrQx6o='`}`,
-    "img-src 'self' data: blob:",
+    "img-src 'self' data: https://res.cloudinary.com",
     "font-src 'self'",
     "media-src 'self' https://res.cloudinary.com",
     `connect-src 'self'${isDev ? " ws: wss:" : ""}`,

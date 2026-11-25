@@ -27,6 +27,8 @@ import OutlinePanel from "./OutlinePanel";
 import Ribbon from "./Ribbon";
 import ShortcutsDialog from "./ShortcutsDialog";
 import FindPanel from "./FindPanel";
+import ImageDialog from "./ImageDialog";
+import { fetchImageUrls } from "@/lib/editor/save-client";
 
 type Initial = { version: number; title: string; body: unknown };
 type Props = { courseId: string; lessonId: string; csrfToken: string; initial: Initial; nonce?: string };
@@ -67,6 +69,7 @@ export default function LessonEditor({ courseId, lessonId, csrfToken, initial, n
   const [liveText, setLiveText] = useState("");
   const [linkOpen, setLinkOpen] = useState(false);
   const [helpOpen, setHelpOpen] = useState(false);
+    const [imageOpen, setImageOpen] = useState(false);
   const [platform, setPlatform] = useState<Platform>("windows");
 
   const [outline, setOutline] = useState<OutlineItem[]>([]);
@@ -403,6 +406,25 @@ export default function LessonEditor({ courseId, lessonId, csrfToken, initial, n
   useEffect(() => {
     if (state.announcement) setLiveText(state.announcement.text);
   }, [state.announcement]);
+    // Show images that are already in the lesson: the saved lesson holds ids, not addresses.
+  useEffect(() => {
+    if (!editor) return;
+    let cancelled = false;
+    void fetchImageUrls(courseId).then((map) => {
+      if (cancelled || !map) return;
+      const { state: s, view } = editor;
+      const tr = s.tr;
+      s.doc.descendants((node, pos) => {
+        if (node.type.name === "image" && !node.attrs.src && map[node.attrs.assetId as string]) {
+          tr.setNodeMarkup(pos, undefined, { ...node.attrs, src: map[node.attrs.assetId as string] });
+        }
+      });
+      if (tr.docChanged) view.dispatch(tr.setMeta("addToHistory", false).setMeta("preventUpdate", true));
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [editor, courseId]);
 
   function onTitleChange(value: string) {
     setTitle(value);
@@ -524,10 +546,24 @@ export default function LessonEditor({ courseId, lessonId, csrfToken, initial, n
         </span>
         {editor ? (
           <>
-            <Ribbon editor={editor} onOpenLink={() => setLinkOpen(true)} onOpenHelp={() => setHelpOpen(true)} />
+            <Ribbon
+              editor={editor}
+              onOpenLink={() => setLinkOpen(true)}
+              onOpenHelp={() => setHelpOpen(true)}
+              onOpenImage={() => setImageOpen(true)}
+            />
             <EditorContent editor={editor} />
             <LinkDialog editor={editor} open={linkOpen} onClose={() => setLinkOpen(false)} />
             <ShortcutsDialog open={helpOpen} onClose={() => setHelpOpen(false)} platform={platform} />
+                          <ImageDialog
+              editor={editor}
+              open={imageOpen}
+              onClose={() => setImageOpen(false)}
+              courseId={courseId}
+              csrfToken={csrfToken}
+              onUploaded={() => undefined}
+              onAnnounce={setLiveText}
+            />
           </>
         ) : (
           <p>Loading the editor…</p>

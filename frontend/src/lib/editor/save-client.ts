@@ -71,3 +71,13 @@ export async function fetchCheck(courseId: string, lessonId: string): Promise<Ch
     return null;
   }
 }
+
+export async function fetchImageUrls(courseId: string): Promise<Record<string, string> | null> {
+  try {
+    const res = await fetch(`/api/courses/${courseId}/media/images`, { credentials: "same-origin" });
+    if (!res.ok) return null;
+    return ((await res.json()) as { images?: Record<string, string> }).images ?? {};
+  } catch {
+    return null;
+  }
+}

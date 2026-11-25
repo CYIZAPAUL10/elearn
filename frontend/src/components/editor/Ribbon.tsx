@@ -14,9 +14,9 @@ function withShortcut(label: string, shortcutId: string | undefined, platform: P
 }
 const nameOf = (cmd: RibbonCommand, platform: Platform) => withShortcut(cmd.label, cmd.shortcutId, platform);
 
-type Props = { editor: Editor; onOpenLink: () => void; onOpenHelp: () => void };
+type Props = { editor: Editor; onOpenLink: () => void; onOpenHelp: () => void; onOpenImage: () => void };
 
-export default function Ribbon({ editor, onOpenLink, onOpenHelp }: Props) {
+export default function Ribbon({ editor, onOpenLink, onOpenHelp, onOpenImage }: Props) {
   const [, refresh] = useReducer((n: number) => n + 1, 0);
   const platform: Platform = useMemo(() => detectPlatform(navigator.platform), []);
 
@@ -75,7 +75,11 @@ export default function Ribbon({ editor, onOpenLink, onOpenHelp }: Props) {
               >
                 Link
               </Button>
+              
             ) : null}
+              <Button className={styles.button} onPress={onOpenImage}>
+                Insert image
+              </Button>
           </Group>
         ))}
         <Group aria-label="Help" className={styles.group}>

@@ -111,3 +111,40 @@ test("the ribbon has Link and Keyboard shortcuts buttons that open the dialogs",
   await page.keyboard.press("Escape");
   await expect(page.getByRole("button", { name: /^Insert or edit a link/ })).toBeFocused();
 });
+
+test("the image dialog needs a file and a description, or the decorative tick", async ({ page }) => {
+  await openNewLesson(page, "dialog image");
+  await page.getByRole("button", { name: "Insert image" }).click();
+  const dialog = page.getByRole("dialog", { name: "Insert an image" });
+  await expect(dialog).toBeVisible(SLOW);
+  await dialog.getByRole("button", { name: "Insert image" }).click();
+  const summary = dialog.locator("[data-error-summary]");
+  await expect(summary).toBeFocused(SLOW);
+  await expect(summary).toContainText("Choose an image file.");
+  await expect(summary).toContainText("Describe the image");
+
+  const axe = await new AxeBuilder({ page }).withTags(tags).analyze();
+  expect(axe.violations).toEqual([]);
+
+  await page.keyboard.press("Escape");
+  await expect(dialog).toBeHidden();
+});
+
+test("a file over 5 MB is refused before anything is uploaded", async ({ page }) => {
+  await openNewLesson(page, "dialog big");
+  let uploads = 0;
+  page.on("request", (r) => {
+    if (r.url().includes("/media/sign") || r.url().includes("api.cloudinary.com")) uploads += 1;
+  });
+  await page.getByRole("button", { name: "Insert image" }).click();
+  const dialog = page.getByRole("dialog", { name: "Insert an image" });
+  await dialog.getByLabel("Image file").setInputFiles({
+    name: "big.png",
+    mimeType: "image/png",
+    buffer: Buffer.alloc(5 * 1024 * 1024 + 1),
+  });
+  await dialog.getByLabel("Description of the image").fill("A big picture");
+  await dialog.getByRole("button", { name: "Insert image" }).click();
+  await expect(dialog.locator("[data-error-summary]")).toContainText("5 MB");
+  expect(uploads).toBe(0);
+});
