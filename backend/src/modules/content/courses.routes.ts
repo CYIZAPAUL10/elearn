@@ -6,6 +6,7 @@ import { audit } from "../../lib/audit";
 import { requireRole } from "../auth/policy";
 import { NOT_FOUND, findManageableCourse, parseId } from "./access";
 import { evaluateCourse } from "./publish.service";
+import { loadVideoInfo } from "../media/video";
 
 const staff = requireRole("instructor", "admin");
 const adminOnly = requireRole("admin");
@@ -161,7 +162,11 @@ export async function courseRoutes(app: FastifyInstance) {
     const flat = modules.flatMap((m) =>
       m.lessons.map((l) => ({ id: l.id, title: l.title, moduleTitle: m.title, body: l.body, version: l.version })),
     );
-    const report = evaluateCourse({ learningOutcome: course.learningOutcome, lessons: flat });
+    const report = evaluateCourse({
+      learningOutcome: course.learningOutcome,
+      lessons: flat,
+      videos: await loadVideoInfo(db, course.id),
+    });
     const details = { courseIssues: report.courseIssues, lessons: report.lessons };
 
     if (report.blocking) {

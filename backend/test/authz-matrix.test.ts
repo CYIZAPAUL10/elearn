@@ -84,6 +84,9 @@ export const ENDPOINTS: Endpoint[] = [
   { method: "POST", route: "/api/courses/:courseId/media/sign", url: `/api/courses/${UUID}/media/sign`, body: { kind: "image" }, expect: [401, 403, 403, 404, 404] },
   { method: "POST", route: "/api/courses/:courseId/media/confirm", url: `/api/courses/${UUID}/media/confirm`, body: { publicId: "x" }, expect: [401, 403, 403, 404, 404] },
   { method: "GET", route: "/api/courses/:courseId/media/images", url: `/api/courses/${UUID}/media/images`, expect: [401, 403, 403, 404, 404] },
+  { method: "GET", route: "/api/courses/:courseId/media/videos", url: `/api/courses/${UUID}/media/videos`, expect: [401, 403, 403, 404, 404] },
+  { method: "POST", route: "/api/courses/:courseId/media/:assetId/details", url: `/api/courses/${UUID}/media/${UUID}/details`, body: {}, expect: [401, 403, 403, 404, 404] },
+  { method: "GET", route: "/api/courses/:courseId/videos/:assetId/captions.vtt", url: `/api/courses/${UUID}/videos/${UUID}/captions.vtt`, expect: [401, 404, 404, 404, 404] },
 ];
 
 // Runs everywhere, including CI: every registered route needs a row above.

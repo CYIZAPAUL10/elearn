@@ -7,15 +7,18 @@ import { NOT_FOUND, findManageableCourse, parseId } from "../content/access";
 import { LIMITS, checkUploaded, mediaUrl, signParams, type Kind } from "./cloudinary";
 // Copy the `staff` preHandler import and definition from the top of structure.routes.ts.
 import { staff } from "../content/structure.routes";
+import { requireAuth } from "../auth/auth.plugin";
+import { MAX_DESCRIPTION_CHARS, MAX_TRANSCRIPT_CHARS, validateVtt } from "./video";
 
-const signBody = z.object({ kind: z.enum(["image", "video"]) });
-const confirmBody = z.object({ publicId: z.string().min(1).max(200) });
+  const detailsBody = z.object({
+    captions: z.string().max(500_000).optional(),
+    transcript: z.string().max(MAX_TRANSCRIPT_CHARS).optional(),
+    audioDescription: z.enum(["text_alternative", "not_needed"]).nullable().optional(),
+    visualDescription: z.string().max(MAX_DESCRIPTION_CHARS).optional(),
+  });
 
-function configured() {
-  const { CLOUDINARY_CLOUD_NAME: c, CLOUDINARY_API_KEY: k, CLOUDINARY_API_SECRET: s } = env;
-  return c && k && s ? { cloud: c, key: k, secret: s } : null;
-}
-
+  // The ready videos of a course, with what each one still lacks, for the editor.
+  
 export async function mediaRoutes(app: FastifyInstance) {
     // Addresses of the ready images of a course, so the editor can show images already in a lesson.
   app.get("/courses/:courseId/media/images", { preHandler: staff }, async (req, reply) => {
@@ -90,4 +93,98 @@ export async function mediaRoutes(app: FastifyInstance) {
     });
     return { asset: { id: ready.id, kind: ready.kind, url: mediaUrl(cfg.cloud, ready.kind as Kind, ready.publicId, ready.format) } };
   });
+  app.get("/courses/:courseId/media/videos", { preHandler: staff }, async (req, reply) => {
+    const cfg = configured();
+    const course = await findManageableCourse(req.auth!.user, (req.params as { courseId?: string }).courseId);
+    if (!course) return reply.code(404).send(NOT_FOUND);
+    const rows = await db.mediaAsset.findMany({
+      where: { courseId: course.id, kind: "video", status: "ready" },
+      orderBy: { createdAt: "desc" },
+      take: 200,
+    });
+    return {
+      videos: rows.map((v) => ({
+        id: v.id,
+        url: cfg ? mediaUrl(cfg.cloud, "video", v.publicId, v.format) : null,
+        captions: v.captions ?? "",
+        transcript: v.transcript ?? "",
+        audioDescription: v.audioDescription,
+        visualDescription: v.visualDescription ?? "",
+      })),
+    };
+  });
+
+  // Captions, transcript and the visual description of one video.
+  app.post("/courses/:courseId/media/:assetId/details", { preHandler: staff }, async (req, reply) => {
+    const p = req.params as { courseId?: string; assetId?: string };
+    const course = await findManageableCourse(req.auth!.user, p.courseId);
+    const assetId = parseId(p.assetId);
+    if (!course || !assetId) return reply.code(404).send(NOT_FOUND);
+    const asset = await db.mediaAsset.findFirst({
+      where: { id: assetId, courseId: course.id, kind: "video", status: "ready" },
+    });
+    if (!asset) return reply.code(404).send(NOT_FOUND);
+    const body = detailsBody.safeParse(req.body);
+    if (!body.success) return reply.code(400).send({ error: "validation_failed" });
+
+    const d = body.data;
+    if (d.captions && d.captions.trim() !== "") {
+      const v = validateVtt(d.captions);
+      if (!v.ok) return reply.code(400).send({ error: "validation_failed", fields: { captions: [v.reason] } });
+    }
+    if (d.audioDescription === "text_alternative" && (d.visualDescription ?? asset.visualDescription ?? "").trim() === "") {
+      return reply.code(400).send({
+        error: "validation_failed",
+        fields: { visualDescription: ["Describe what the video shows that is not spoken."] },
+      });
+    }
+    await db.mediaAsset.update({
+      where: { id: asset.id },
+      data: {
+        ...(d.captions !== undefined ? { captions: d.captions.trim() === "" ? null : d.captions } : {}),
+        ...(d.transcript !== undefined ? { transcript: d.transcript.trim() === "" ? null : d.transcript } : {}),
+        ...(d.audioDescription !== undefined ? { audioDescription: d.audioDescription } : {}),
+        ...(d.visualDescription !== undefined
+          ? { visualDescription: d.visualDescription.trim() === "" ? null : d.visualDescription }
+          : {}),
+      },
+    });
+    return { ok: true };
+  });
+
+  // Captions for the player. Same origin, so the <track> element and the CSP accept them.
+  app.get("/courses/:courseId/videos/:assetId/captions.vtt", { preHandler: requireAuth }, async (req, reply) => {
+    const p = req.params as { courseId?: string; assetId?: string };
+    const user = req.auth!.user;
+    const courseId = parseId(p.courseId);
+    const assetId = parseId(p.assetId);
+    if (!courseId || !assetId) return reply.code(404).send(NOT_FOUND);
+
+    const isStaff = user.roles.includes("instructor") || user.roles.includes("admin");
+    const allowed =
+      (isStaff && (await findManageableCourse(user, courseId))) ||
+      (await db.course.findFirst({
+        where: { id: courseId, state: "published", enrollments: { some: { userId: user.id, status: "active" } } },
+      }));
+    if (!allowed) return reply.code(404).send(NOT_FOUND);
+
+    const asset = await db.mediaAsset.findFirst({
+      where: { id: assetId, courseId, kind: "video", status: "ready" },
+      select: { captions: true },
+    });
+    if (!asset?.captions) return reply.code(404).send(NOT_FOUND);
+    return reply
+      .header("content-type", "text/vtt; charset=utf-8")
+      .header("cache-control", "private, no-store")
+      .header("x-content-type-options", "nosniff")
+      .send(asset.captions);
+  });
+const signBody = z.object({ kind: z.enum(["image", "video"]) });
+const confirmBody = z.object({ publicId: z.string().min(1).max(200) });
+
+function configured() {
+  const { CLOUDINARY_CLOUD_NAME: c, CLOUDINARY_API_KEY: k, CLOUDINARY_API_SECRET: s } = env;
+  return c && k && s ? { cloud: c, key: k, secret: s } : null;
+}
+
 }

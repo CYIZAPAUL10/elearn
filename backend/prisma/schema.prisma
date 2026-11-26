@@ -58,6 +58,10 @@ model User {
   progress           LessonProgress[]    @relation("ProgressUser")
   displayPreference  DisplayPreference?  @relation("PrefsUser")
   mediaUploaded      MediaAsset[]        @relation("MediaUploader")
+  captions           String?             @db.Text
+  transcript         String?             @db.Text
+  audioDescription   String?             @map("audio_description")
+  visualDescription  String?             @map("visual_description") @db.Text
 
   @@index([organizationId])
   @@map("user")
@@ -344,7 +348,10 @@ model MediaAsset {
   height     Int?
   status     String   @default("pending") // pending | ready
   createdAt  DateTime @default(now()) @map("created_at")
-
+  captions          String? @db.Text
+  transcript        String? @db.Text
+  audioDescription  String? @map("audio_description")
+  visualDescription String? @map("visual_description") @db.Text
   course   Course @relation(fields: [courseId], references: [id], onDelete: Cascade)
   uploader User   @relation("MediaUploader", fields: [uploadedBy], references: [id])
 

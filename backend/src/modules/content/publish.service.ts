@@ -1,13 +1,17 @@
-import { canPublish, checkDocument, type Issue } from "./checker";
 import { validateDocument, type Doc } from "./schema";
-
+import { canPublish, checkDocument, type Issue, type VideoInfo } from "./checker";
 export type PublishLesson = { id: string; title: string; moduleTitle: string; body: unknown };
-export type PublishInput = { learningOutcome: string; lessons: PublishLesson[] };
+
+export type PublishInput = {
+  learningOutcome: string;
+  lessons: PublishLesson[];
+  videos?: Record<string, VideoInfo | undefined>;
+};
 export type LessonReport = {
   lessonId: string;
   lessonTitle: string;
   moduleTitle: string;
-  issues: Issue[];
+  issues: Issue[];  
 };
 export type PublishReport = {
   courseIssues: Issue[];
@@ -57,7 +61,7 @@ export function evaluateCourse(input: PublishInput): PublishReport {
       ];
     } else {
       docs[l.id] = parsed.doc;
-      issues = checkDocument(parsed.doc);
+      issues = checkDocument(parsed.doc, { videos: input.videos ?? {} });
       if (parsed.doc.content.length === 0) {
         issues.unshift(
           error("LESSON_EMPTY", "This lesson is empty.", "Write the lesson, or delete it."),

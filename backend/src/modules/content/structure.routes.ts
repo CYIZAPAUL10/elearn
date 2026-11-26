@@ -8,6 +8,7 @@ import { NOT_FOUND, findLesson, findManageableCourse, findModule } from "./acces
 import { canPublish, checkDocument, type Issue } from "./checker";
 import { POSITION_STEP, planMove, positionBetween } from "./position";
 import { validateDocument } from "./schema";
+import { loadVideoInfo } from "../media/video";
 
 export const staff = requireRole("instructor", "admin");
 const MAX_REVISIONS = 50;
@@ -323,7 +324,7 @@ export async function structureRoutes(app: FastifyInstance) {
 
     const parsed = validateDocument(lesson.body);
     const issues: Issue[] = parsed.ok
-      ? checkDocument(parsed.doc)
+        ? checkDocument(parsed.doc, { videos: await loadVideoInfo(db, course.id) })
       : [{
           rule: "BODY_INVALID",
           severity: "error",
