@@ -14,9 +14,9 @@ function withShortcut(label: string, shortcutId: string | undefined, platform: P
 }
 const nameOf = (cmd: RibbonCommand, platform: Platform) => withShortcut(cmd.label, cmd.shortcutId, platform);
 
-type Props = { editor: Editor; onOpenLink: () => void; onOpenHelp: () => void; onOpenImage: () => void };
+type Props = { editor: Editor; onOpenLink: () => void; onOpenHelp: () => void; onOpenImage: () => void; onOpenVideo: () => void  };
 
-export default function Ribbon({ editor, onOpenLink, onOpenHelp, onOpenImage }: Props) {
+export default function Ribbon({ editor, onOpenLink, onOpenHelp, onOpenImage, onOpenVideo }: Props) {
   const [, refresh] = useReducer((n: number) => n + 1, 0);
   const platform: Platform = useMemo(() => detectPlatform(navigator.platform), []);
 
@@ -79,6 +79,9 @@ export default function Ribbon({ editor, onOpenLink, onOpenHelp, onOpenImage }: 
             ) : null}
               <Button className={styles.button} onPress={onOpenImage}>
                 Insert image
+              </Button>
+              <Button className={styles.button} onPress={onOpenVideo}>
+                Insert video
               </Button>
           </Group>
         ))}

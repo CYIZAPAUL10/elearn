@@ -148,3 +148,30 @@ test("a file over 5 MB is refused before anything is uploaded", async ({ page })
   await expect(dialog.locator("[data-error-summary]")).toContainText("5 MB");
   expect(uploads).toBe(0);
 });
+
+test("the video dialog asks for everything before it uploads anything", async ({ page }) => {
+  await openNewLesson(page, "dialog video");
+  let uploads = 0;
+  page.on("request", (r) => {
+    if (r.url().includes("/media/sign") || r.url().includes("api.cloudinary.com")) uploads += 1;
+  });
+  await page.getByRole("button", { name: "Insert video" }).click();
+  const dialog = page.getByRole("dialog", { name: "Insert a video" });
+  await expect(dialog).toBeVisible(SLOW);
+  await dialog.getByRole("button", { name: "Insert video" }).click();
+  const summary = dialog.locator("[data-error-summary]");
+  await expect(summary).toBeFocused(SLOW);
+  for (const text of ["Choose a video file.", "Choose the caption file", "Add the transcript", "Say whether the video"]) {
+    await expect(summary).toContainText(text);
+  }
+  expect(uploads).toBe(0);
+
+  await dialog.getByLabel("Yes, and I will describe it").check();
+  await dialog.getByRole("button", { name: "Insert video" }).click();
+  await expect(summary).toContainText("Describe what the video shows");
+
+  const axe = await new AxeBuilder({ page }).withTags(tags).analyze();
+  expect(axe.violations).toEqual([]);
+  await page.keyboard.press("Escape");
+  await expect(dialog).toBeHidden();
+});

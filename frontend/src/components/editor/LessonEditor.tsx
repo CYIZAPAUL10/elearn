@@ -29,6 +29,7 @@ import ShortcutsDialog from "./ShortcutsDialog";
 import FindPanel from "./FindPanel";
 import ImageDialog from "./ImageDialog";
 import { fetchImageUrls } from "@/lib/editor/save-client";
+import VideoDialog from "./VideoDialog";
 
 type Initial = { version: number; title: string; body: unknown };
 type Props = { courseId: string; lessonId: string; csrfToken: string; initial: Initial; nonce?: string };
@@ -69,7 +70,8 @@ export default function LessonEditor({ courseId, lessonId, csrfToken, initial, n
   const [liveText, setLiveText] = useState("");
   const [linkOpen, setLinkOpen] = useState(false);
   const [helpOpen, setHelpOpen] = useState(false);
-    const [imageOpen, setImageOpen] = useState(false);
+  const [imageOpen, setImageOpen] = useState(false);
+  const [videoOpen, setVideoOpen] = useState(false);
   const [platform, setPlatform] = useState<Platform>("windows");
 
   const [outline, setOutline] = useState<OutlineItem[]>([]);
@@ -551,11 +553,12 @@ export default function LessonEditor({ courseId, lessonId, csrfToken, initial, n
               onOpenLink={() => setLinkOpen(true)}
               onOpenHelp={() => setHelpOpen(true)}
               onOpenImage={() => setImageOpen(true)}
+              onOpenVideo={() => setVideoOpen(true)}
             />
             <EditorContent editor={editor} />
             <LinkDialog editor={editor} open={linkOpen} onClose={() => setLinkOpen(false)} />
             <ShortcutsDialog open={helpOpen} onClose={() => setHelpOpen(false)} platform={platform} />
-                          <ImageDialog
+             <ImageDialog
               editor={editor}
               open={imageOpen}
               onClose={() => setImageOpen(false)}
@@ -564,7 +567,16 @@ export default function LessonEditor({ courseId, lessonId, csrfToken, initial, n
               onUploaded={() => undefined}
               onAnnounce={setLiveText}
             />
+              <VideoDialog
+              editor={editor}
+              open={videoOpen}
+              onClose={() => setVideoOpen(false)}
+              courseId={courseId}
+              csrfToken={csrfToken}
+              onAnnounce={setLiveText}
+            />
           </>
+          
         ) : (
           <p>Loading the editor…</p>
         )}
