@@ -10,6 +10,7 @@ import { FONT_STEPS, HEADING_LEVELS } from "./format";
 import { LessonShortcuts } from "./keymap";
 import { FindHighlight } from "./find-highlight";
 import { ImageBlock } from "./image-node";
+import { VideoBlock } from "./video-node";
 
 // Text size and alignment are shown through data attributes and CSS classes,
 // never inline styles, which the page's security policy blocks.
@@ -80,6 +81,7 @@ export function lessonExtensions() {
     FontSize,
     Callout,
     ImageBlock,
+    VideoBlock,
     Link.configure({
       openOnClick: false,
       autolink: false, // a bare web address as link text is a publish-blocking error
