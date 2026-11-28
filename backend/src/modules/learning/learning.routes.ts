@@ -181,6 +181,38 @@ export async function learningRoutes(app: FastifyInstance) {
     if (env.CLOUDINARY_CLOUD_NAME) {
       for (const a of assets) images[a.id] = mediaUrl(env.CLOUDINARY_CLOUD_NAME, "image", a.publicId, a.format);
     }
+    // Videos used by this lesson: address, transcript and visual description. Only ready videos of this course.
+    const videoIds = new Set<string>();
+    const walkVideos = (n: unknown) => {
+      if (Array.isArray(n)) return n.forEach(walkVideos);
+      if (n && typeof n === "object") {
+        const o = n as Record<string, unknown>;
+        const vid = (o.attrs as Record<string, unknown> | undefined)?.videoId;
+        if (o.type === "video" && typeof vid === "string") videoIds.add(vid);
+        Object.values(o).forEach(walkVideos);
+      }
+    };
+    walkVideos(lesson.publishedBody);
+    const videoRows = videoIds.size
+      ? await db.mediaAsset.findMany({
+          where: { id: { in: [...videoIds] }, courseId: course.id, kind: "video", status: "ready" },
+        })
+      : [];
+    const videos: Record<
+      string,
+      { url: string; hasCaptions: boolean; transcript: string; visualDescription: string }
+    > = {};
+    if (env.CLOUDINARY_CLOUD_NAME) {
+      for (const v of videoRows) {
+        videos[v.id] = {
+          url: mediaUrl(env.CLOUDINARY_CLOUD_NAME, "video", v.publicId, v.format),
+          hasCaptions: (v.captions ?? "").trim() !== "",
+          transcript: v.transcript ?? "",
+          visualDescription: v.audioDescription === "text_alternative" ? (v.visualDescription ?? "") : "",
+        };
+      }
+    }
+
     const prev = flat[index - 1];
     const next = flat[index + 1];
     return {
@@ -194,6 +226,7 @@ export async function learningRoutes(app: FastifyInstance) {
       },
       modules: publicModules(mods),
       images,
+      videos,
       position: { number: index + 1, total: flat.length },
       previous: prev ? { id: prev.id, title: prev.title } : null,
       next: next ? { id: next.id, title: next.title } : null,
