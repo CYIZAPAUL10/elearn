@@ -220,3 +220,17 @@
   padding-block: var(--space-2);
 }
 
+.lesson-transcript {
+  white-space: pre-wrap;
+}
+
+.lesson-video-details {
+  margin-block: var(--space-3);
+}
+
+.lesson-video-details summary {
+  min-height: var(--target-min);
+  padding-block: var(--space-2);
+  font-weight: 700;
+  cursor: pointer;
+}

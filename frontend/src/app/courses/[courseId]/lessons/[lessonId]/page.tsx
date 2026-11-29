@@ -10,6 +10,7 @@ import SubmitButton from "@/components/ui/SubmitButton";
 import UrlNotice from "@/components/ui/UrlNotice";
 import { getLessonView, isUuid } from "@/lib/learning";
 import { renderLesson } from "@/lib/lesson/render";
+import VideoPlayer from "@/components/player/VideoPlayer";
 
 type Props = {
   params: Promise<{ courseId: string; lessonId: string }>;
@@ -64,7 +65,22 @@ export default async function LessonPage({ params, searchParams }: Props) {
         <CourseOutline courseId={course.id} modules={modules} currentLessonId={lesson.id} />
       ) : null}
 
-      <div className="lesson-content">{renderLesson(lesson.body, { imageUrl: (id) => lessonResult.data.images[id] ?? null })}</div>
+      <div className="lesson-content">{renderLesson(lesson.body, {
+  imageUrl: (id) => lessonResult.data.images[id] ?? null,
+  renderVideo: (id) => {
+    const v = lessonResult.data.videos[id];
+    if (!v) return null;
+    return (
+      <VideoPlayer
+        src={v.url}
+        captionsSrc={v.hasCaptions ? `/api/courses/${course.id}/videos/${id}/captions.vtt` : null}
+        transcript={v.transcript}
+        visualDescription={v.visualDescription}
+        label={`Video in ${lesson.title}`}
+      />
+    );
+  },
+})}</div>
 
       <section aria-labelledby="progress-heading" className="lesson-complete">
         <h2 id="progress-heading">Your progress</h2>

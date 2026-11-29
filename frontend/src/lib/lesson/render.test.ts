@@ -126,6 +126,12 @@ describe("lesson renderer: structure", () => {
     const out = html(doc({ type: "video", attrs: { videoId: ID } }));
     expect(out).toContain("lesson-media-note");
   });
+
+    it("shows the player supplied for a video, and a note when none is available", () => {
+    const d = doc({ type: "video", attrs: { videoId: ID } });
+    expect(html(d, { renderVideo: () => createElement("p", null, "PLAYER") })).toContain("PLAYER");
+    expect(html(d, { renderVideo: () => null })).toContain("lesson-media-note");
+  });
 });
 
 describe("lesson renderer: links", () => {

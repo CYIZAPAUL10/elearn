@@ -9,6 +9,8 @@ import { createElement as h, Fragment, type ReactNode } from "react";
 export type RenderOptions = {
   // Turns an uploaded image id into an address, or null when it is not available.
   imageUrl?: (assetId: string) => string | null;
+    // Supplies the player for a video id, or null when it is not available.
+  renderVideo?: (videoId: string) => ReactNode | null;
 };
 
 type Obj = Record<string, unknown>;
@@ -234,8 +236,12 @@ function image(node: Obj, ctx: Ctx, key: number): ReactNode {
   return h("p", { key, className: "lesson-media-note" }, `Image: ${alt}`);
 }
 
-function video(ctx: Ctx, key: number): ReactNode {
+function video(node: Obj, ctx: Ctx, key: number): ReactNode {
   if (!take(ctx)) return null;
+  const attrs = isObj(node.attrs) ? node.attrs : {};
+  const id = typeof attrs.videoId === "string" && UUID.test(attrs.videoId) ? attrs.videoId : null;
+  const player = id && ctx.options.renderVideo ? ctx.options.renderVideo(id) : null;
+  if (player) return h("div", { key, className: "lesson-video" }, player);
   return h("p", { key, className: "lesson-media-note" }, "This lesson has a video that cannot be shown yet.");
 }
 
@@ -257,7 +263,7 @@ function block(node: unknown, ctx: Ctx, key: number): ReactNode {
     case "image":
       return image(node, ctx, key);
     case "video":
-      return video(ctx, key);
+      return video(node, ctx, key);
     default:
       return null;
   }
@@ -278,3 +284,4 @@ export function renderLesson(doc: unknown, options: RenderOptions = {}): ReactNo
   }
   return out;
 }
+

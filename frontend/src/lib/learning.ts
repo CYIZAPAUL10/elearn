@@ -35,6 +35,7 @@ export type LessonView = {
   previous: { id: string; title: string } | null;
   next: { id: string; title: string } | null;
   images: Record<string, string>;
+  videos: Record<string, { url: string; hasCaptions: boolean; transcript: string; visualDescription: string }>;
 };
 
 export type Fetched<T> = { ok: true; data: T } | { ok: false; status: number };
