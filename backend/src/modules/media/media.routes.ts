@@ -11,6 +11,7 @@ import { requireAuth } from "../auth/auth.plugin";
 import { MAX_DESCRIPTION_CHARS, MAX_TRANSCRIPT_CHARS, validateVtt } from "./video";
 import { formatMatches, headBytes, sniff } from "./sniff";
 import { checkQuota } from "./quota";
+import { discardRefused } from "./cleanup-db";
 
   const detailsBody = z.object({
     captions: z.string().max(500_000).optional(),
@@ -94,7 +95,7 @@ export async function mediaRoutes(app: FastifyInstance) {
 
     const verdict = checkUploaded(asset.kind as Kind, info);
     if (!verdict.ok) {
-      await db.mediaAsset.delete({ where: { id: asset.id } });
+            await discardRefused(asset);
       return reply.code(422).send({ error: "file_refused", message: verdict.reason });
     }
         // Trust the bytes, not the name or the reported type.
@@ -103,7 +104,7 @@ export async function mediaRoutes(app: FastifyInstance) {
       return reply.code(422).send({ error: "upload_not_checked", message: "We could not check the file. Please try again." });
     }
     if (!formatMatches(String(info.format), sniff(head))) {
-      await db.mediaAsset.delete({ where: { id: asset.id } });
+            await discardRefused(asset);
       return reply.code(422).send({ error: "file_refused", message: "The contents of this file do not match its type, so it was refused." });
     }
     const ready = await db.mediaAsset.update({

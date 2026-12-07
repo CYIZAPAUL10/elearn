@@ -22,6 +22,9 @@ describe("which media is removed", () => {
   it("ignores unknown statuses", () => {
     expect(shouldRemove(asset({ status: "other", createdAt: hoursAgo(5000) }), false, NOW)).toBe(false);
   });
+    it("removes refused uploads at once", () => {
+    expect(shouldRemove(asset({ status: "refused", createdAt: hoursAgo(0) }), false, NOW)).toBe(true);
+  });
 });
 
 function deps(assets: Asset[], used: string[], destroyOk: (a: Asset) => boolean = () => true) {

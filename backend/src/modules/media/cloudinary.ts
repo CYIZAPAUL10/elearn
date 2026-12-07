@@ -34,3 +34,26 @@ export function checkUploaded(kind: Kind, info: { format?: unknown; bytes?: unkn
 export function mediaUrl(cloud: string, kind: Kind, publicId: string, format: string): string {
   return `https://res.cloudinary.com/${cloud}/${kind}/upload/${publicId}.${format}`;
 }
+
+// Deletes a stored file. True when it is gone, including when it was already gone.
+export async function destroyAsset(
+  cfg: { cloud: string; key: string; secret: string },
+  kind: Kind,
+  publicId: string,
+): Promise<boolean> {
+  const params = { invalidate: "true", public_id: publicId, timestamp: Math.floor(Date.now() / 1000) };
+    const form = new URLSearchParams({
+    invalidate: params.invalidate,
+    public_id: params.public_id,
+    timestamp: String(params.timestamp),
+    api_key: cfg.key,
+    signature: signParams(params, cfg.secret),
+  });
+  const res = await fetch(`https://api.cloudinary.com/v1_1/${cfg.cloud}/${kind}/destroy`, {
+    method: "POST",
+    body: form,
+  }).catch(() => null);
+  if (!res || !res.ok) return false;
+  const out = (await res.json().catch(() => null)) as { result?: string } | null;
+  return out?.result === "ok" || out?.result === "not found";
+}

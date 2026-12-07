@@ -28,6 +28,7 @@ export function shouldRemove(asset: Asset, referenced: boolean, now: Date): bool
   const age = now.getTime() - asset.createdAt.getTime();
   if (asset.status === "pending") return age >= PENDING_GRACE_MS;
   if (asset.status === "ready") return !referenced && age >= READY_GRACE_MS;
+  if (asset.status === "refused") return true;
   return false;
 }
 
