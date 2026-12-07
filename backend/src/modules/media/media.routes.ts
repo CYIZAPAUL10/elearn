@@ -9,6 +9,8 @@ import { LIMITS, checkUploaded, mediaUrl, signParams, type Kind } from "./cloudi
 import { staff } from "../content/structure.routes";
 import { requireAuth } from "../auth/auth.plugin";
 import { MAX_DESCRIPTION_CHARS, MAX_TRANSCRIPT_CHARS, validateVtt } from "./video";
+import { formatMatches, headBytes, sniff } from "./sniff";
+import { checkQuota } from "./quota";
 
   const detailsBody = z.object({
     captions: z.string().max(500_000).optional(),
@@ -21,7 +23,7 @@ import { MAX_DESCRIPTION_CHARS, MAX_TRANSCRIPT_CHARS, validateVtt } from "./vide
   
 export async function mediaRoutes(app: FastifyInstance) {
     // Addresses of the ready images of a course, so the editor can show images already in a lesson.
-  app.get("/courses/:courseId/media/images", { preHandler: staff }, async (req, reply) => {
+  app.get("/courses/:courseId/media/images", { preHandler: staff, config: { rateLimit: { max: 20, timeWindow: "1 minute" } } }, async (req, reply) => {
     const cfg = configured();
     if (!cfg) return { images: {} };
     const course = await findManageableCourse(req.auth!.user, (req.params as { courseId?: string }).courseId);
@@ -34,28 +36,42 @@ export async function mediaRoutes(app: FastifyInstance) {
     for (const a of assets) images[a.id] = mediaUrl(cfg.cloud, "image", a.publicId, a.format);
     return { images };
   });
-  app.post("/courses/:courseId/media/sign", { preHandler: staff }, async (req, reply) => {
-    const cfg = configured();
-    if (!cfg) return reply.code(503).send({ error: "media_unavailable" });
-    const course = await findManageableCourse(req.auth!.user, (req.params as { courseId?: string }).courseId);
-    if (!course) return reply.code(404).send(NOT_FOUND);
-    const body = signBody.safeParse(req.body);
-    if (!body.success) return reply.code(400).send({ error: "validation_failed" });
+  
+  app.post(
+    "/courses/:courseId/media/sign",
+    { preHandler: staff, config: { rateLimit: { max: 20, timeWindow: "1 minute" } } },
+    async (req, reply) => {
+      const cfg = configured();
+      if (!cfg) return reply.code(503).send({ error: "media_unavailable" });
+      const course = await findManageableCourse(req.auth!.user, (req.params as { courseId?: string }).courseId);
+      if (!course) return reply.code(404).send(NOT_FOUND);
+      const body = signBody.safeParse(req.body);
+      if (!body.success) return reply.code(400).send({ error: "validation_failed" });
 
-    const kind: Kind = body.data.kind;
-    const publicId = `elearn/${course.id}/${randomUUID()}`;
-    const params = {
-      allowed_formats: LIMITS[kind].formats.join(","),
-      public_id: publicId,
-      timestamp: Math.floor(Date.now() / 1000),
-    };
-    await db.mediaAsset.create({ data: { courseId: course.id, uploadedBy: req.auth!.user.id, kind, publicId } });
-    return {
-      uploadUrl: `https://api.cloudinary.com/v1_1/${cfg.cloud}/${kind}/upload`,
-      fields: { ...params, api_key: cfg.key, signature: signParams(params, cfg.secret) },
-      maxBytes: LIMITS[kind].maxBytes,
-    };
-  });
+      const [uploadsLastHour, used] = await Promise.all([
+        db.mediaAsset.count({
+          where: { uploadedBy: req.auth!.user.id, createdAt: { gte: new Date(Date.now() - 3_600_000) } },
+        }),
+        db.mediaAsset.aggregate({ where: { courseId: course.id, status: "ready" }, _sum: { bytes: true } }),
+      ]);
+      const quota = checkQuota({ uploadsLastHour, courseBytes: used._sum.bytes ?? 0 });
+      if (!quota.ok) return reply.code(429).send({ error: "quota_exceeded", message: quota.reason });
+
+      const kind: Kind = body.data.kind;
+      const publicId = `elearn/${course.id}/${randomUUID()}`;
+      const params = {
+        allowed_formats: LIMITS[kind].formats.join(","),
+        public_id: publicId,
+        timestamp: Math.floor(Date.now() / 1000),
+      };
+      await db.mediaAsset.create({ data: { courseId: course.id, uploadedBy: req.auth!.user.id, kind, publicId } });
+      return {
+        uploadUrl: `https://api.cloudinary.com/v1_1/${cfg.cloud}/${kind}/upload`,
+        fields: { ...params, api_key: cfg.key, signature: signParams(params, cfg.secret) },
+        maxBytes: LIMITS[kind].maxBytes,
+      };
+    },
+  );
 
   app.post("/courses/:courseId/media/confirm", { preHandler: staff }, async (req, reply) => {
     const cfg = configured();
@@ -80,6 +96,15 @@ export async function mediaRoutes(app: FastifyInstance) {
     if (!verdict.ok) {
       await db.mediaAsset.delete({ where: { id: asset.id } });
       return reply.code(422).send({ error: "file_refused", message: verdict.reason });
+    }
+        // Trust the bytes, not the name or the reported type.
+    const head = await headBytes(mediaUrl(cfg.cloud, asset.kind as Kind, asset.publicId, String(info.format).toLowerCase()));
+    if (!head) {
+      return reply.code(422).send({ error: "upload_not_checked", message: "We could not check the file. Please try again." });
+    }
+    if (!formatMatches(String(info.format), sniff(head))) {
+      await db.mediaAsset.delete({ where: { id: asset.id } });
+      return reply.code(422).send({ error: "file_refused", message: "The contents of this file do not match its type, so it was refused." });
     }
     const ready = await db.mediaAsset.update({
       where: { id: asset.id },

@@ -26,7 +26,10 @@ export async function uploadImage(args: { courseId: string; csrfToken: string; f
     return { ok: false, message: "We could not reach the server. Please try again." };
   }
   if (sign.status === 503) return { ok: false, message: "Image upload is not set up yet." };
-  if (!sign.ok) return { ok: false, message: "The upload could not be started." };
+   if (!sign.ok) {
+    const e = (await sign.json().catch(() => ({}))) as { message?: string };
+    return { ok: false, message: e.message ?? "The upload could not be started." };
+  }
   const s = (await sign.json()) as { uploadUrl: string; fields: Record<string, string | number> };
 
   const form = new FormData();
