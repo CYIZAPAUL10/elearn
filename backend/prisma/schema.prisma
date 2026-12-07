@@ -337,23 +337,24 @@ model DisplayPreference {
 }
 
 model MediaAsset {
-  id         String   @id @default(uuid()) @db.Uuid
-  courseId   String   @map("course_id") @db.Uuid
-  uploadedBy String   @map("uploaded_by") @db.Uuid
-  kind       String // image | video
-  publicId   String   @unique @map("public_id")
-  format     String   @default("")
-  bytes      Int      @default(0)
-  width      Int?
-  height     Int?
-  status     String   @default("pending") // pending | ready
-  createdAt  DateTime @default(now()) @map("created_at")
-  captions          String? @db.Text
-  transcript        String? @db.Text
-  audioDescription  String? @map("audio_description")
-  visualDescription String? @map("visual_description") @db.Text
-  course   Course @relation(fields: [courseId], references: [id], onDelete: Cascade)
-  uploader User   @relation("MediaUploader", fields: [uploadedBy], references: [id])
+  id                String   @id @default(uuid()) @db.Uuid
+  courseId          String   @map("course_id") @db.Uuid
+  uploadedBy        String   @map("uploaded_by") @db.Uuid
+  kind              String // image | video
+  publicId          String   @unique @map("public_id")
+  format            String   @default("")
+  bytes             Int      @default(0)
+  width             Int?
+  height            Int?
+  duration          Float?
+  status            String   @default("pending") // pending | ready
+  createdAt         DateTime @default(now()) @map("created_at")
+  captions          String?  @db.Text
+  transcript        String?  @db.Text
+  audioDescription  String?  @map("audio_description")
+  visualDescription String?  @map("visual_description") @db.Text
+  course            Course   @relation(fields: [courseId], references: [id], onDelete: Cascade)
+  uploader          User     @relation("MediaUploader", fields: [uploadedBy], references: [id])
 
   @@index([courseId])
   @@map("media_asset")

@@ -77,6 +77,11 @@ export default async function LessonPage({ params, searchParams }: Props) {
         transcript={v.transcript}
         visualDescription={v.visualDescription}
         label={`Video in ${lesson.title}`}
+        autoComplete={
+          lesson.status !== "complete" && Object.keys(lessonResult.data.videos).length === 1
+            ? { courseId: course.id, lessonId: lesson.id }
+            : null
+        }
       />
     );
   },

@@ -233,7 +233,8 @@ export async function learningRoutes(app: FastifyInstance) {
     };
   });
 
-  // Manual completion. Idempotent: pressing it twice changes nothing.
+    // Completion. Idempotent: pressing it twice changes nothing.
+  // { auto: true } is the 90% rule, accepted only for a lesson with exactly one video.
   app.post("/me/courses/:courseId/lessons/:lessonId/complete", { preHandler: requireAuth }, async (req, reply) => {
     const user = req.auth!.user;
     const p = req.params as Params;
@@ -248,20 +249,36 @@ export async function learningRoutes(app: FastifyInstance) {
         publishedAt: { not: null },
         module: { courseId: course.id, deletedAt: null },
       },
-      select: { id: true },
+      select: { id: true, publishedBody: true },
     });
     if (!lesson) return reply.code(404).send(NOT_FOUND);
 
+    const auto = (req.body as { auto?: unknown } | null | undefined)?.auto === true;
+    if (auto) {
+      let videos = 0;
+      const count = (n: unknown): void => {
+        if (Array.isArray(n)) return n.forEach(count);
+        if (n && typeof n === "object") {
+          const o = n as Record<string, unknown>;
+          if (o.type === "video") videos += 1;
+          Object.values(o).forEach(count);
+        }
+      };
+      count(lesson.publishedBody);
+      if (videos !== 1) return reply.code(400).send({ error: "no_single_video" });
+    }
+
+    const method = auto ? "auto" : "manual";
     const now = new Date();
     const row = await db.lessonProgress.upsert({
       where: { userId_lessonId: { userId: user.id, lessonId } },
-      create: { userId: user.id, lessonId, status: "complete", completedAt: now, completionMethod: "manual" },
+      create: { userId: user.id, lessonId, status: "complete", completedAt: now, completionMethod: method },
       update: {},
     });
     if (row.status !== "complete") {
       await db.lessonProgress.update({
         where: { id: row.id },
-        data: { status: "complete", completedAt: now, completionMethod: "manual" },
+        data: { status: "complete", completedAt: now, completionMethod: method },
       });
     }
     return { status: "complete" };

@@ -1,6 +1,9 @@
 "use client";
 
+import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
+import { getEditorCsrfToken } from "@/app/actions/editor";
+import { reachedThreshold } from "@/lib/lesson/completion";
 import styles from "./VideoPlayer.module.css";
 
 type Props = {
@@ -9,6 +12,8 @@ type Props = {
   transcript: string;
   visualDescription: string;
   label: string;
+  // Set only when the lesson has exactly one video and is not complete yet.
+  autoComplete?: { courseId: string; lessonId: string } | null;
 };
 
 const fmt = (t: number) => `${Math.floor(t / 60)}:${String(Math.floor(t % 60)).padStart(2, "0")}`;
@@ -18,8 +23,10 @@ function speak(t: number) {
   return `${m ? `${m} ${m === 1 ? "minute" : "minutes"} ` : ""}${s} ${s === 1 ? "second" : "seconds"}`;
 }
 
-export default function VideoPlayer({ src, captionsSrc, transcript, visualDescription, label }: Props) {
+export default function VideoPlayer({ src, captionsSrc, transcript, visualDescription, label, autoComplete }: Props) {
+  const router = useRouter();
   const ref = useRef<HTMLVideoElement>(null);
+  const sent = useRef(false);
   const [playing, setPlaying] = useState(false);
   const [current, setCurrent] = useState(0);
   const [duration, setDuration] = useState(0);
@@ -27,11 +34,37 @@ export default function VideoPlayer({ src, captionsSrc, transcript, visualDescri
   const [volume, setVolume] = useState(1);
   const [captionsOn, setCaptionsOn] = useState(true);
   const [error, setError] = useState(false);
+  const [done, setDone] = useState("");
 
   useEffect(() => {
     const track = ref.current?.textTracks[0];
     if (track) track.mode = captionsOn ? "showing" : "hidden";
   }, [captionsOn]);
+
+  // At 90% of the runtime the lesson is marked complete, once. The manual button stays available.
+  async function complete() {
+    if (!autoComplete || sent.current) return;
+    sent.current = true;
+    try {
+      const token = await getEditorCsrfToken();
+      if (!token) return;
+      const res = await fetch(
+        `/api/me/courses/${autoComplete.courseId}/lessons/${autoComplete.lessonId}/complete`,
+        {
+          method: "POST",
+          credentials: "same-origin",
+          headers: { "content-type": "application/json", "x-csrf-token": token },
+          body: JSON.stringify({ auto: true }),
+        },
+      );
+      if (res.ok) {
+        setDone("You have watched most of this video, so the lesson was marked as complete.");
+        router.refresh();
+      } else sent.current = false;
+    } catch {
+      sent.current = false;
+    }
+  }
 
   async function toggle() {
     const v = ref.current;
@@ -57,7 +90,11 @@ export default function VideoPlayer({ src, captionsSrc, transcript, visualDescri
           setDuration(e.currentTarget.duration);
           setError(false);
         }}
-        onTimeUpdate={(e) => setCurrent(e.currentTarget.currentTime)}
+        onTimeUpdate={(e) => {
+          const t = e.currentTarget.currentTime;
+          setCurrent(t);
+          if (reachedThreshold(t, e.currentTarget.duration)) void complete();
+        }}
         onPlay={() => setPlaying(true)}
         onPause={() => setPlaying(false)}
         onEnded={() => setPlaying(false)}
@@ -74,6 +111,8 @@ export default function VideoPlayer({ src, captionsSrc, transcript, visualDescri
           </button>
         </div>
       ) : null}
+
+      <p role="status">{done}</p>
 
       <div role="group" aria-label="Video controls" className={styles.controls}>
         <button type="button" className={styles.btn} onClick={toggle}>
@@ -150,13 +189,13 @@ export default function VideoPlayer({ src, captionsSrc, transcript, visualDescri
       {visualDescription ? (
         <details className="lesson-video-details">
           <summary>What the video shows</summary>
-          <p>{visualDescription}</p>
+          <p className="lesson-transcript">{visualDescription}</p>
         </details>
       ) : null}
       {transcript ? (
         <details className="lesson-video-details">
           <summary>Transcript</summary>
-          <p style={undefined} className="lesson-transcript">{transcript}</p>
+          <p className="lesson-transcript">{transcript}</p>
         </details>
       ) : null}
     </div>

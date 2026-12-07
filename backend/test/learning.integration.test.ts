@@ -164,4 +164,30 @@ describe.skipIf(!process.env.AUTHZ_MATRIX)("learner access and progress (real da
     expect((await call("newcomer", "POST", `/me/courses/${courseId}/lessons/${l1}/complete`)).statusCode).toBe(404);
     expect(await db.lessonProgress.count({ where: { userId: ids.newcomer } })).toBe(0);
   }, 60_000);
+    it("completes a lesson with one video automatically, and refuses it for other lessons", async () => {
+    const org = (await db.user.findUnique({ where: { id: ids.admin } }))!.organizationId!;
+    const course = await db.course.create({
+      data: {
+        organizationId: org, title: `${PREFIX} video`, learningOutcome: "Outcome",
+        createdBy: ids.instructor, state: "published", publishedAt: new Date(),
+      },
+    });
+    const mod = await db.module.create({ data: { courseId: course.id, title: "Module", position: 1024 } });
+    const video = { type: "doc", content: [{ type: "video", attrs: { videoId: "22222222-2222-4222-8222-222222222222" } }] };
+    const mk = (title: string, position: number, body: unknown) =>
+      db.lesson.create({
+        data: { moduleId: mod.id, title, position, body: body as object, publishedBody: body as object, publishedVersion: 1, publishedAt: new Date() },
+      });
+    const withVideo = await mk("Video", 1024, video);
+    const plain = await mk("Plain", 2048, doc("Just text"));
+    await db.enrollment.create({ data: { userId: ids.learner, courseId: course.id, enrolledBy: ids.admin } });
+
+    const url = (l: string) => `/me/courses/${course.id}/lessons/${l}/complete`;
+    expect((await call("learner", "POST", url(plain.id), { auto: true })).statusCode).toBe(400);
+    expect((await call("learner", "POST", url(withVideo.id), { auto: true })).statusCode).toBe(200);
+    const row = await db.lessonProgress.findFirst({ where: { userId: ids.learner, lessonId: withVideo.id } });
+    expect(row?.status).toBe("complete");
+    expect(row?.completionMethod).toBe("auto");
+    expect(await db.lessonProgress.count({ where: { userId: ids.learner, lessonId: plain.id } })).toBe(0);
+  }, 60_000);
 });

@@ -114,6 +114,7 @@ export async function mediaRoutes(app: FastifyInstance) {
         bytes: Number(info.bytes),
         width: typeof info.width === "number" ? info.width : null,
         height: typeof info.height === "number" ? info.height : null,
+        duration: asset.kind === "video" && typeof info.duration === "number" ? info.duration : null,
       },
     });
     return { asset: { id: ready.id, kind: ready.kind, url: mediaUrl(cfg.cloud, ready.kind as Kind, ready.publicId, ready.format) } };
