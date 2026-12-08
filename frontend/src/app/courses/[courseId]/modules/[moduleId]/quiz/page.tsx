@@ -13,6 +13,7 @@ import SubmitButton from "@/components/ui/SubmitButton";
 import { formatDate } from "@/lib/format";
 import { getCourseView, isUuid } from "@/lib/learning";
 import { getAttempt, getQuizInfo } from "@/lib/quiz";
+import QuizTimer from "@/components/learner/QuizTimer";
 
 type Props = {
   params: Promise<{ courseId: string; moduleId: string }>;
@@ -78,6 +79,18 @@ export default async function QuizPage({ params, searchParams }: Props) {
             Attempt {view.current.number}. Answer the questions, then choose Submit answers at the end.
             {quiz.instructions ? ` ${quiz.instructions}` : ""}
           </p>
+                    {view.current.deadline && view.current.timeLimitMinutes ? (
+            <QuizTimer
+              courseId={courseId}
+              moduleId={moduleId}
+              attemptId={view.current.id}
+              csrfToken={csrfToken!}
+              deadline={view.current.deadline}
+              serverNow={view.current.serverNow}
+              extended={view.current.extended}
+              limitMinutes={view.current.timeLimitMinutes}
+            />
+          ) : null}
           <QuizAutosave courseId={courseId} moduleId={moduleId} attemptId={view.current.id} csrfToken={csrfToken!} />
           <QuizForm courseId={courseId} moduleId={moduleId} attempt={view.current} />
         </>
@@ -93,6 +106,12 @@ export default async function QuizPage({ params, searchParams }: Props) {
           <ul>
             <li>{quiz.questionCount} {quiz.questionCount === 1 ? "question" : "questions"}, {quiz.totalPoints} {quiz.totalPoints === 1 ? "point" : "points"} in all.</li>
             <li>Pass mark: {quiz.passMark}%.</li>
+                {quiz.timeLimitMinutes ? (
+              <li>
+                Time limit: {quiz.timeLimitMinutes} {quiz.timeLimitMinutes === 1 ? "minute" : "minutes"}, starting when you start the
+                quiz. You can ask for double the time at any moment before it ends. You do not need anyone&apos;s approval.
+              </li>
+            ) : null}
             <li>
               {quiz.maxAttempts === null
                 ? "You can take this quiz as many times as you like."

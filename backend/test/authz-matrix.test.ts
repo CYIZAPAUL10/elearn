@@ -96,6 +96,7 @@ export const ENDPOINTS: Endpoint[] = [
   { method: "GET", route: "/api/me/courses/:courseId/modules/:moduleId/quiz/attempts/:attemptId", url: `/api/me/courses/${UUID}/modules/${UUID}/quiz/attempts/${UUID}`, expect: [401, 404, 404, 404, 404] },
   { method: "PUT", route: "/api/me/courses/:courseId/modules/:moduleId/quiz/attempts/:attemptId/answers", url: `/api/me/courses/${UUID}/modules/${UUID}/quiz/attempts/${UUID}/answers`, body: { questionId: UUID, answer: "a" }, expect: [401, 404, 404, 404, 404] },
   { method: "POST", route: "/api/me/courses/:courseId/modules/:moduleId/quiz/attempts/:attemptId/submit", url: `/api/me/courses/${UUID}/modules/${UUID}/quiz/attempts/${UUID}/submit`, body: {}, expect: [401, 404, 404, 404, 404] },
+  { method: "POST", route: "/api/me/courses/:courseId/modules/:moduleId/quiz/attempts/:attemptId/extend", url: `/api/me/courses/${UUID}/modules/${UUID}/quiz/attempts/${UUID}/extend`, body: {}, expect: [401, 404, 404, 404, 404] },
 ];
 
 // Runs everywhere, including CI: every registered route needs a row above.

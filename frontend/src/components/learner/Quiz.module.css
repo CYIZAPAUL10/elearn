@@ -39,3 +39,14 @@
 .saveNote {
   color: var(--color-text-muted);
 }
+
+.timer {
+  margin-block: var(--space-4);
+  padding: var(--space-4);
+  border: 0.125rem solid var(--color-border);
+  border-radius: 0.25rem;
+}
+
+.timer h2 {
+  margin-top: 0;
+}

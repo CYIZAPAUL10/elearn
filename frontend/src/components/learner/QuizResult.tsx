@@ -16,6 +16,10 @@ export default function QuizResult({ courseId, moduleId, result }: Props) {
       <FocusById id="result-heading" />
       <section aria-labelledby="result-heading" className={styles.result}>
         <h2 id="result-heading" tabIndex={-1}>Your result</h2>
+        {result.timedOut ? (
+          <p>Time ran out, so the answers you had saved were submitted.</p>
+        ) : null}
+        {result.late ? <p>You submitted after the time limit had ended.</p> : null}
         <p role="status">
           Result: <strong>{attempt.passed ? "Passed" : "Not passed"}</strong>. You scored {attempt.scorePct}% ({result.earned} of{" "}
           {result.total} {result.total === 1 ? "point" : "points"}). The pass mark is {result.passMark}%. You answered {right} of{" "}

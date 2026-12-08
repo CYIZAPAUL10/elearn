@@ -28,7 +28,7 @@ describe.skipIf(!process.env.AUTHZ_MATRIX)("learner quiz routes (real database)"
   const app = buildApp();
   const sessions = {} as Record<Who, string>;
   const ids = {} as Record<Who, string>;
-  let courseId = "", mainModule = "", limitedModule = "", draftModule = "", unlimitedModule = "";
+  let courseId = "", mainModule = "", limitedModule = "", draftModule = "", unlimitedModule = "", timedModule = "";
 
   async function call(who: Who, method: "GET" | "PUT" | "POST", path: string, body?: unknown) {
     const token = sessions[who];
@@ -41,10 +41,11 @@ describe.skipIf(!process.env.AUTHZ_MATRIX)("learner quiz routes (real database)"
   }
   const q = (m: string) => `/me/courses/${courseId}/modules/${m}/quiz`;
 
-  async function makeQuiz(moduleId: string, over: { maxAttempts?: number | null; published?: boolean }) {
+    async function makeQuiz(moduleId: string, over: { maxAttempts?: number | null; published?: boolean; timeLimitMinutes?: number }) {
     await db.quiz.create({
       data: {
         moduleId, title: "Quiz", passMark: 60, maxAttempts: over.maxAttempts ?? null,
+        timeLimitMinutes: over.timeLimitMinutes ?? null,
         publishedAt: over.published === false ? null : new Date(),
         questions: { create: rows },
       },
@@ -83,6 +84,8 @@ describe.skipIf(!process.env.AUTHZ_MATRIX)("learner quiz routes (real database)"
     await makeQuiz(limitedModule, { maxAttempts: 1 });
     await makeQuiz(draftModule, { published: false });
     await makeQuiz(unlimitedModule, {});
+    timedModule = await mk("Timed", 5120);
+    await makeQuiz(timedModule, { timeLimitMinutes: 30 });
   });
 
   afterAll(async () => {
@@ -187,5 +190,83 @@ describe.skipIf(!process.env.AUTHZ_MATRIX)("learner quiz routes (real database)"
     // an unpublished quiz is not shown, and a module with nothing for learners is left out
     expect(out.modules.find((x: { id: string }) => x.id === draftModule)).toBeUndefined();
     expect(JSON.stringify(out)).not.toContain("secretanswer");
+  });
+    it("gives a timed attempt a deadline from the server, and doubles it once on request", async () => {
+    const { current } = await start("learner", timedModule);
+    const url = `${q(timedModule)}/attempts/${current.id}`;
+    const view = (await call("learner", "GET", url)).json().current;
+    expect(view.timeLimitMinutes).toBe(30);
+    expect(view.extended).toBe(false);
+    expect((Date.parse(view.deadline) - Date.parse(view.startedAt)) / 60_000).toBeCloseTo(30, 1);
+    expect(Date.parse(view.serverNow)).toBeGreaterThan(Date.parse(view.startedAt) - 1);
+
+    const ext = await call("learner", "POST", `${url}/extend`, {});
+    expect(ext.statusCode).toBe(200);
+    const e = ext.json().current;
+    expect(e.extended).toBe(true);
+    expect((Date.parse(e.deadline) - Date.parse(e.startedAt)) / 60_000).toBeCloseTo(60, 1);
+    const again = await call("learner", "POST", `${url}/extend`, {});
+    expect(again.json().current.deadline).toBe(e.deadline);
+    expect((await call("instructor", "POST", `${url}/extend`, {})).statusCode).toBe(404);
+    await call("learner", "POST", `${url}/submit`, {});
+  });
+
+  it("submits the saved answers when time runs out, and ignores what arrives later", async () => {
+    const { current } = await start("learner", timedModule);
+    const q1 = current.questions[0]!.id;
+    const url = `${q(timedModule)}/attempts/${current.id}`;
+    await call("learner", "PUT", `${url}/answers`, { questionId: q1, answer: "a" });
+
+    await db.quizAttempt.update({ where: { id: current.id }, data: { deadline: new Date(Date.now() - 5 * 60_000) } });
+    const late = await call("learner", "PUT", `${url}/answers`, { questionId: q1, answer: "b" });
+    expect(late.statusCode).toBe(409);
+    expect(late.json().error).toBe("time_up");
+
+    const view = (await call("learner", "GET", url)).json();
+    expect(view.status).toBe("submitted");
+    expect(view.result.timedOut).toBe(true);
+    expect(view.result.items[0].correct).toBe(true); // the saved "a", not the late "b"
+
+    const sent = await call("learner", "POST", `${url}/submit`, { answers: { [q1!]: "b" } });
+    expect(sent.json().result.items[0].correct).toBe(true);
+
+    const next = await start("learner", timedModule); // time-outs do not block a new attempt
+    expect(next.res.statusCode).toBe(201);
+    await call("learner", "POST", `${q(timedModule)}/attempts/${next.current.id}/submit`, {});
+  });
+
+  it("still accepts the last save and submit inside the grace period", async () => {
+    const { current } = await start("learner", timedModule);
+    const q1 = current.questions[0]!.id;
+    const url = `${q(timedModule)}/attempts/${current.id}`;
+    await db.quizAttempt.update({ where: { id: current.id }, data: { deadline: new Date(Date.now() - 1000) } });
+    expect((await call("learner", "PUT", `${url}/answers`, { questionId: q1, answer: "a" })).statusCode).toBe(200);
+    const done = await call("learner", "POST", `${url}/submit`, { answers: { [q1!]: "a" } });
+    expect(done.statusCode).toBe(200);
+    expect(done.json().result.timedOut).toBe(false);
+    expect(done.json().result.items[0].correct).toBe(true);
+  });
+
+  it("never closes an extended attempt by the clock, and marks a very late submission", async () => {
+    const { current } = await start("learner", timedModule);
+    const q1 = current.questions[0]!.id;
+    const url = `${q(timedModule)}/attempts/${current.id}`;
+    await call("learner", "POST", `${url}/extend`, {});
+    await db.quizAttempt.update({ where: { id: current.id }, data: { deadline: new Date(Date.now() - 60 * 60_000) } });
+
+    expect((await call("learner", "GET", url)).json().status).toBe("in_progress");
+    expect((await call("learner", "PUT", `${url}/answers`, { questionId: q1, answer: "a" })).statusCode).toBe(200);
+    const done = await call("learner", "POST", `${url}/submit`, {});
+    expect(done.json().result).toMatchObject({ timedOut: false, late: true });
+  });
+
+  it("refuses more time once the time is up", async () => {
+    const { current } = await start("learner", timedModule);
+    const url = `${q(timedModule)}/attempts/${current.id}`;
+    await db.quizAttempt.update({ where: { id: current.id }, data: { deadline: new Date(Date.now() - 5 * 60_000) } });
+    const r = await call("learner", "POST", `${url}/extend`, {});
+    expect(r.statusCode).toBe(409);
+    expect(r.json().error).toBe("time_up");
+    expect((await call("learner", "GET", url)).json().status).toBe("submitted");
   });
 });

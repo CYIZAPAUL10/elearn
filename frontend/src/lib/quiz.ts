@@ -37,6 +37,11 @@ export type LearnerQuestion =
 export type CurrentAttempt = {
   id: string;
   number: number;
+  startedAt: string;
+  deadline: string | null;
+  extended: boolean;
+  timeLimitMinutes: number | null;
+  serverNow: string;
   answers: Record<string, string | string[] | boolean>;
   questions: LearnerQuestion[];
 };
@@ -46,6 +51,8 @@ export type ResultView = {
   passMark: number;
   earned: number;
   total: number;
+  timedOut: boolean;
+  late: boolean;
   attemptsLeft: number | null;
   items: { questionId: string; prompt: string; correct: boolean; explanation: string }[];
 };
