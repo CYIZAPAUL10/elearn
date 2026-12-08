@@ -135,6 +135,9 @@ export default async function StudioCoursePage({ params, searchParams }: Props) 
               <Link href={`/studio/courses/${course.id}/delete?module=${m.id}`} prefetch={false}>
                 Delete<span className="visually-hidden"> module {m.title}</span>
               </Link>
+              <Link href={`/studio/courses/${course.id}/modules/${m.id}/quiz`} prefetch={false}>
+                Edit quiz<span className="visually-hidden"> for module {m.title}</span>
+              </Link>
             </div>
 
             <details className={styles.details}>
