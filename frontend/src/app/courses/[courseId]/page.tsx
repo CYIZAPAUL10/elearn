@@ -5,6 +5,7 @@ import Breadcrumb from "@/components/learner/Breadcrumb";
 import LoadError from "@/components/learner/LoadError";
 import ProgressSummary from "@/components/learner/ProgressSummary";
 import { getCourseView, isUuid, statusLabel } from "@/lib/learning";
+import { QUIZ_STATUS_LABEL } from "@/lib/quiz/labels";
 
 type Props = { params: Promise<{ courseId: string }> };
 
@@ -68,22 +69,35 @@ export default async function CoursePage({ params }: Props) {
 
       <section aria-labelledby="lessons-heading">
         <h2 id="lessons-heading">Lessons</h2>
-        {modules.map((m) => (
+               {modules.map((m) => (
           <section key={m.id} aria-labelledby={`module-${m.id}`}>
             <h3 id={`module-${m.id}`}>{m.title}</h3>
-            <ol className="lesson-list">
-              {m.lessons.map((l) => (
-                <li key={l.id}>
-                  <Link href={`/courses/${course.id}/lessons/${l.id}`} prefetch={false}>
-                    {l.title}
-                  </Link>{" "}
-                  <span className="lesson-status">
-                    ({statusLabel(l.status)}
-                    {l.required ? "" : ", optional"})
-                  </span>
-                </li>
-              ))}
-            </ol>
+            {m.lessons.length > 0 ? (
+              <ol className="lesson-list">
+                {m.lessons.map((l) => (
+                  <li key={l.id}>
+                    <Link href={`/courses/${course.id}/lessons/${l.id}`} prefetch={false}>
+                      {l.title}
+                    </Link>{" "}
+                    <span className="lesson-status">
+                      ({statusLabel(l.status)}
+                      {l.required ? "" : ", optional"})
+                    </span>
+                  </li>
+                ))}
+              </ol>
+            ) : null}
+            {m.quiz ? (
+              <p>
+                <Link href={`/courses/${course.id}/modules/${m.id}/quiz`} prefetch={false}>
+                  Quiz: {m.quiz.title}
+                </Link>{" "}
+                <span className="lesson-status">
+                  ({QUIZ_STATUS_LABEL[m.quiz.status]}
+                  {m.quiz.required ? "" : ", optional"})
+                </span>
+              </p>
+            ) : null}
           </section>
         ))}
       </section>

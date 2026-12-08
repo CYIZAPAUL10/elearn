@@ -1,6 +1,7 @@
 import "server-only";
 import { cache } from "react";
 import { apiFetch } from "./api";
+import type { QuizStatus } from "./quiz/labels";
 
 export type LessonStatus = "not_started" | "in_progress" | "complete";
 
@@ -21,7 +22,8 @@ export type OutlineLesson = {
   estimatedMinutes: number | null;
   status: LessonStatus;
 };
-export type OutlineModule = { id: string; title: string; lessons: OutlineLesson[] };
+export type OutlineQuiz = { title: string; required: boolean; status: QuizStatus };
+export type OutlineModule = { id: string; title: string; lessons: OutlineLesson[]; quiz: OutlineQuiz | null };
 export type CourseView = {
   course: { id: string; title: string; description: string; learningOutcome: string; estimatedMinutes: number | null };
   modules: OutlineModule[];

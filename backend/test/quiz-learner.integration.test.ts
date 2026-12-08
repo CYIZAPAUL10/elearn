@@ -178,4 +178,14 @@ describe.skipIf(!process.env.AUTHZ_MATRIX)("learner quiz routes (real database)"
     const attempts = await db.quizAttempt.findMany({ where: { userId: ids.learner, quiz: { moduleId: unlimitedModule } }, orderBy: { number: "asc" } });
     expect(attempts.map((a) => a.number)).toEqual([1, 2]);
   });
+    it("shows the quiz in the course outline with the learner's own status", async () => {
+    const out = (await call("learner", "GET", `/me/courses/${courseId}`)).json();
+    const quizOf = (m: string) => out.modules.find((x: { id: string }) => x.id === m)?.quiz;
+    expect(quizOf(mainModule)).toMatchObject({ title: "Quiz", required: true, status: "passed" });
+    expect(quizOf(limitedModule)).toMatchObject({ status: "not_passed" });
+    expect(quizOf(unlimitedModule)).toMatchObject({ status: "in_progress" });
+    // an unpublished quiz is not shown, and a module with nothing for learners is left out
+    expect(out.modules.find((x: { id: string }) => x.id === draftModule)).toBeUndefined();
+    expect(JSON.stringify(out)).not.toContain("secretanswer");
+  });
 });

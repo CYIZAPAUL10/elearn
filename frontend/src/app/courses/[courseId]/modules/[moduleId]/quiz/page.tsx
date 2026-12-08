@@ -1,0 +1,136 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import { notFound, redirect } from "next/navigation";
+import { getEditorCsrfToken } from "@/app/actions/editor";
+import { startQuizAction } from "@/app/actions/learning";
+import PageNotice from "@/components/auth/PageNotice";
+import Breadcrumb from "@/components/learner/Breadcrumb";
+import LoadError from "@/components/learner/LoadError";
+import QuizAutosave from "@/components/learner/QuizAutosave";
+import QuizForm from "@/components/learner/QuizForm";
+import QuizResult from "@/components/learner/QuizResult";
+import SubmitButton from "@/components/ui/SubmitButton";
+import { formatDate } from "@/lib/format";
+import { getCourseView, isUuid } from "@/lib/learning";
+import { getAttempt, getQuizInfo } from "@/lib/quiz";
+
+type Props = {
+  params: Promise<{ courseId: string; moduleId: string }>;
+  searchParams: Promise<{ attempt?: string; notice?: string }>;
+};
+
+const NOTICES: Record<string, string> = {
+  start_failed: "We could not start the quiz. Please try again.",
+  no_attempts: "You have used all the attempts allowed for this quiz.",
+  submit_failed: "We could not submit your answers. They are saved. Please try again.",
+};
+
+export async function generateMetadata({ params }: Props): Promise<Metadata> {
+  const { courseId, moduleId } = await params;
+  if (!isUuid(courseId) || !isUuid(moduleId)) return { title: "Quiz not found" };
+  const result = await getQuizInfo(courseId, moduleId);
+  return { title: result.ok ? `${result.data.quiz.title} | Quiz` : "Quiz" };
+}
+
+export default async function QuizPage({ params, searchParams }: Props) {
+  const { courseId, moduleId } = await params;
+  const { attempt, notice } = await searchParams;
+  if (!isUuid(courseId) || !isUuid(moduleId)) notFound();
+
+  const [infoResult, courseResult] = await Promise.all([getQuizInfo(courseId, moduleId), getCourseView(courseId)]);
+  if (!infoResult.ok) {
+    if (infoResult.status === 401) redirect("/login");
+    if (infoResult.status === 404) notFound();
+    return <LoadError />;
+  }
+  const { quiz, attempts, inProgressAttemptId, attemptsLeft } = infoResult.data;
+  const courseTitle = courseResult.ok ? courseResult.data.course.title : "Course";
+  const flash = notice && Object.hasOwn(NOTICES, notice) ? NOTICES[notice] : null;
+
+  let view = null;
+  if (attempt && isUuid(attempt)) {
+    const r = await getAttempt(courseId, moduleId, attempt);
+    if (!r.ok) {
+      if (r.status === 401) redirect("/login");
+      if (r.status === 404) notFound();
+      return <LoadError />;
+    }
+    view = r.data;
+  }
+  const csrfToken = view?.status === "in_progress" ? await getEditorCsrfToken() : null;
+  if (view?.status === "in_progress" && !csrfToken) redirect("/login");
+
+  const crumbs = [
+    { label: "Dashboard", href: "/dashboard" },
+    { label: courseTitle, href: `/courses/${courseId}` },
+    { label: quiz.title },
+  ];
+
+  return (
+    <>
+      {flash ? <PageNotice message={flash} /> : null}
+      <Breadcrumb items={crumbs} />
+      <h1>{quiz.title}</h1>
+
+      {view?.status === "in_progress" ? (
+        <>
+          <p>
+            Attempt {view.current.number}. Answer the questions, then choose Submit answers at the end.
+            {quiz.instructions ? ` ${quiz.instructions}` : ""}
+          </p>
+          <QuizAutosave courseId={courseId} moduleId={moduleId} attemptId={view.current.id} csrfToken={csrfToken!} />
+          <QuizForm courseId={courseId} moduleId={moduleId} attempt={view.current} />
+        </>
+      ) : null}
+
+      {view?.status === "submitted" ? (
+        <QuizResult courseId={courseId} moduleId={moduleId} result={view.result} />
+      ) : null}
+
+      {!view ? (
+        <>
+          {quiz.instructions ? <p>{quiz.instructions}</p> : null}
+          <ul>
+            <li>{quiz.questionCount} {quiz.questionCount === 1 ? "question" : "questions"}, {quiz.totalPoints} {quiz.totalPoints === 1 ? "point" : "points"} in all.</li>
+            <li>Pass mark: {quiz.passMark}%.</li>
+            <li>
+              {quiz.maxAttempts === null
+                ? "You can take this quiz as many times as you like."
+                : `Attempts allowed: ${quiz.maxAttempts}. Attempts left: ${attemptsLeft ?? 0}.`}
+            </li>
+            {quiz.required ? <li>You must pass this quiz to complete the course.</li> : <li>This quiz is optional.</li>}
+          </ul>
+
+          {attempts.length > 0 ? (
+            <section aria-labelledby="past-heading">
+              <h2 id="past-heading">Your earlier attempts</h2>
+              <ul>
+                {attempts.map((a) => (
+                  <li key={a.id}>
+                    Attempt {a.number}: {a.scorePct}%, {a.passed ? "passed" : "not passed"}
+                    {a.submittedAt ? ` on ${formatDate(a.submittedAt)}` : ""}.{" "}
+                    <Link href={`/courses/${courseId}/modules/${moduleId}/quiz?attempt=${a.id}`} prefetch={false}>
+                      View the result of attempt {a.number}
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          ) : null}
+
+          {inProgressAttemptId || attemptsLeft === null || attemptsLeft > 0 ? (
+            <form action={startQuizAction}>
+              <input type="hidden" name="courseId" value={courseId} />
+              <input type="hidden" name="moduleId" value={moduleId} />
+              <SubmitButton>
+                {inProgressAttemptId ? "Resume quiz" : attempts.length > 0 ? "Try again" : "Start quiz"}
+              </SubmitButton>
+            </form>
+          ) : (
+            <p>You have used all the attempts allowed for this quiz.</p>
+          )}
+        </>
+      ) : null}
+    </>
+  );
+}

@@ -1,0 +1,41 @@
+.question {
+  margin-block: var(--space-4);
+  padding: var(--space-4);
+  border: 0.125rem solid var(--color-border);
+  border-radius: 0.25rem;
+}
+
+.points {
+  font-weight: 400;
+  color: var(--color-text-muted);
+}
+
+.choice {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-height: var(--target-min);
+}
+
+/* A thick border and a text verdict: the result never relies on colour */
+.result {
+  margin-block: var(--space-4);
+  padding: var(--space-4);
+  border: 0.3125rem solid var(--color-border);
+}
+
+.result h2 {
+  margin-top: 0;
+}
+
+.items {
+  padding-inline-start: var(--space-6);
+}
+
+.item {
+  margin-block: var(--space-3);
+}
+
+.saveNote {
+  color: var(--color-text-muted);
+}
