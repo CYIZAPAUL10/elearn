@@ -28,6 +28,7 @@ export type CourseView = {
   course: { id: string; title: string; description: string; learningOutcome: string; estimatedMinutes: number | null };
   modules: OutlineModule[];
   progress: { requiredLessons: number; completedRequired: number; percent: number };
+  completion: { complete: boolean; certificateId: string | null };
 };
 export type LessonView = {
   course: { id: string; title: string };

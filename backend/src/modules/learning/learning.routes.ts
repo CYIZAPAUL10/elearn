@@ -5,6 +5,7 @@ import { NOT_FOUND, parseId } from "../content/access";
 import { env } from "../../config/env";
 import { mediaUrl } from "../media/cloudinary";
 import { queueCertificateIfComplete } from "../certificates/issue";
+import { loadCompletion } from "../certificates/completion";
 
 type Params = { courseId?: string; lessonId?: string };
 type Status = "not_started" | "in_progress" | "complete";
@@ -157,7 +158,14 @@ export async function learningRoutes(app: FastifyInstance) {
     if (!course) return reply.code(404).send(NOT_FOUND);
 
     const mods = (await outlines([course.id], user.id)).get(course.id) ?? [];
-    const s = summarize(mods);
+        const s = summarize(mods);
+    const [done, cert] = await Promise.all([
+      loadCompletion(user.id, course.id),
+      db.certificate.findFirst({
+        where: { userId: user.id, courseId: course.id, supersededAt: null },
+        select: { id: true },
+      }),
+    ]);
     return {
       course: {
         id: course.id,
@@ -168,6 +176,7 @@ export async function learningRoutes(app: FastifyInstance) {
       },
       modules: publicModules(mods),
       progress: { requiredLessons: s.requiredLessons, completedRequired: s.completedRequired, percent: s.percent },
+      completion: { complete: done.complete, certificateId: cert?.id ?? null },
     };
   });
 

@@ -27,7 +27,7 @@ export default async function CoursePage({ params }: Props) {
     return <LoadError />;
   }
 
-  const { course, modules, progress } = result.data;
+  const { course, modules, progress, completion } = result.data;
   const lessons = modules.flatMap((m) => m.lessons);
   const upNext =
     lessons.find((l) => l.status === "in_progress") ??
@@ -54,17 +54,29 @@ export default async function CoursePage({ params }: Props) {
           required={progress.requiredLessons}
           percent={progress.percent}
         />
-        {upNext ? (
+                {upNext ? (
           <p>
             <Link href={`/courses/${course.id}/lessons/${upNext.id}`} prefetch={false}>
               Continue with {upNext.title}
             </Link>
           </p>
-        ) : lessons.length > 0 ? (
-          <p>You have completed this course.</p>
-        ) : (
+        ) : null}
+        {completion.complete ? (
+          <p>
+            You have completed this course.{" "}
+            {completion.certificateId ? (
+              <Link href={`/certificates/${completion.certificateId}`} prefetch={false}>
+                View your certificate
+              </Link>
+            ) : (
+              "Your certificate is being prepared. Reload this page in a minute to see it."
+            )}
+          </p>
+        ) : lessons.length === 0 ? (
           <p>This course has no lessons yet.</p>
-        )}
+        ) : !upNext ? (
+          <p>You have finished all the lessons. Pass the required quizzes to complete the course.</p>
+        ) : null}
       </section>
 
       <section aria-labelledby="lessons-heading">

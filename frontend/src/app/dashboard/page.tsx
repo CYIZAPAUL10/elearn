@@ -75,7 +75,9 @@ export default async function DashboardPage({
           </ul>
         )}
       </section>
-
+      <p>
+        <Link href="/certificates">Your certificates</Link>
+      </p>
       {!org ? (
         <section aria-labelledby="join-heading">
           <h2 id="join-heading">Join your organisation</h2>

@@ -162,4 +162,10 @@ describe.skipIf(!process.env.AUTHZ_MATRIX)("completion and certificates (real da
     const fresh = await call(null, "GET", `/verify/${active[0]!.code}`);
     expect(fresh.json()).toMatchObject({ valid: true, name: "Renamed Learner" });
   });
+    it("tells the course page whether the course is complete and which certificate to show", async () => {
+    const view = (await call("learner", "GET", `/me/courses/${courseId}`)).json();
+    const active = await db.certificate.findFirstOrThrow({ where: { enrollmentId, supersededAt: null } });
+    expect(view.completion).toEqual({ complete: true, certificateId: active.id });
+    expect((await call("newcomer", "GET", `/me/courses/${courseId}`)).statusCode).toBe(404);
+  });
 });
