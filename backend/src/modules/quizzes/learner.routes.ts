@@ -9,6 +9,7 @@ import { mergeAnswers, parseAnswer } from "./answers";
 import { scoreQuiz, toLearnerQuestion, type Question } from "./grading";
 import { rowToDraft, toQuestion } from "./model";
 import { GRACE_MS, extendedDeadline, isLate, isTimedOut, phaseOf } from "./timing";
+import { queueCertificateIfComplete } from "../certificates/issue";
 
 type Params = { courseId?: string; moduleId?: string; attemptId?: string };
 
@@ -30,7 +31,7 @@ async function loadQuiz(req: FastifyRequest) {
   });
   if (!quiz || quiz.questions.length === 0) return null;
   const questions: Question[] = quiz.questions.map((r) => toQuestion(rowToDraft(r), r.id));
-  return { user, quiz, questions };
+    return { user, course, quiz, questions };
 }
 type Loaded = NonNullable<Awaited<ReturnType<typeof loadQuiz>>>;
 
@@ -56,6 +57,7 @@ async function settle(a: QuizAttempt, l: Loaded): Promise<QuizAttempt> {
       passed: score.passed,
     },
   });
+    if (score.passed) void queueCertificateIfComplete(l.user.id, l.course.id);
   return (await db.quizAttempt.findUnique({ where: { id: a.id } })) ?? a;
 }
 
@@ -312,6 +314,7 @@ export async function learnerQuizRoutes(app: FastifyInstance) {
         const fresh = await db.quizAttempt.findUnique({ where: { id: a.id } });
         if (!fresh || fresh.status !== "submitted") return reply.code(409).send({ error: "submit_failed" });
         a = fresh;
+        if (a.passed) void queueCertificateIfComplete(l.user.id, l.course.id);
       }
       return { status: "submitted", result: await resultView(a, l) };
     },

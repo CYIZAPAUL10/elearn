@@ -4,6 +4,7 @@ import { requireAuth } from "../auth/auth.plugin";
 import { NOT_FOUND, parseId } from "../content/access";
 import { env } from "../../config/env";
 import { mediaUrl } from "../media/cloudinary";
+import { queueCertificateIfComplete } from "../certificates/issue";
 
 type Params = { courseId?: string; lessonId?: string };
 type Status = "not_started" | "in_progress" | "complete";
@@ -319,6 +320,7 @@ export async function learningRoutes(app: FastifyInstance) {
         data: { status: "complete", completedAt: now, completionMethod: method },
       });
     }
+    void queueCertificateIfComplete(user.id, course.id);
     return { status: "complete" };
   });
 }

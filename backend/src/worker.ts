@@ -1,5 +1,6 @@
 import { env } from "./config/env";
-import { BULK_IMPORT_QUEUE, getBoss } from "./lib/queue";
+import { BULK_IMPORT_QUEUE, CERTIFICATE_QUEUE, getBoss } from "./lib/queue";
+import { issueCertificate } from "./modules/certificates/issue";
 import { MEDIA_CLEANUP_QUEUE, runMediaCleanup } from "./modules/media/cleanup-db";
 import { processBulkImport } from "./modules/orgs/bulk-import.service";
 
@@ -7,6 +8,11 @@ async function main() {
   const boss = await getBoss();
   await boss.work<{ importId: string }>(BULK_IMPORT_QUEUE, async ([job]) => {
     await processBulkImport(job.data.importId);
+  });
+
+  await boss.work<{ enrollmentId: string }>(CERTIFICATE_QUEUE, async ([job]) => {
+    const result = await issueCertificate(job.data.enrollmentId);
+    console.log(`Certificate for enrollment ${job.data.enrollmentId}: ${result}.`);
   });
 
   // Removes abandoned and unused media from Cloudinary: nightly, and once at startup.
@@ -18,7 +24,9 @@ async function main() {
   await boss.schedule(MEDIA_CLEANUP_QUEUE, "17 3 * * *");
   await boss.send(MEDIA_CLEANUP_QUEUE, {});
 
-  console.log(`Worker started (${env.NODE_ENV}). Waiting for jobs on "${BULK_IMPORT_QUEUE}" and "${MEDIA_CLEANUP_QUEUE}".`);
+  console.log(
+    `Worker started (${env.NODE_ENV}). Waiting for jobs on "${BULK_IMPORT_QUEUE}", "${CERTIFICATE_QUEUE}" and "${MEDIA_CLEANUP_QUEUE}".`,
+  );
 }
 
 main().catch((err) => {

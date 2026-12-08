@@ -97,6 +97,10 @@ export const ENDPOINTS: Endpoint[] = [
   { method: "PUT", route: "/api/me/courses/:courseId/modules/:moduleId/quiz/attempts/:attemptId/answers", url: `/api/me/courses/${UUID}/modules/${UUID}/quiz/attempts/${UUID}/answers`, body: { questionId: UUID, answer: "a" }, expect: [401, 404, 404, 404, 404] },
   { method: "POST", route: "/api/me/courses/:courseId/modules/:moduleId/quiz/attempts/:attemptId/submit", url: `/api/me/courses/${UUID}/modules/${UUID}/quiz/attempts/${UUID}/submit`, body: {}, expect: [401, 404, 404, 404, 404] },
   { method: "POST", route: "/api/me/courses/:courseId/modules/:moduleId/quiz/attempts/:attemptId/extend", url: `/api/me/courses/${UUID}/modules/${UUID}/quiz/attempts/${UUID}/extend`, body: {}, expect: [401, 404, 404, 404, 404] },
+  { method: "GET", route: "/api/me/certificates", url: "/api/me/certificates", expect: [401, 200, 200, 200, 200] },
+  { method: "GET", route: "/api/me/certificates/:id", url: `/api/me/certificates/${UUID}`, expect: [401, 404, 404, 404, 404] },
+  { method: "POST", route: "/api/me/certificates/:id/verification", url: `/api/me/certificates/${UUID}/verification`, body: { enabled: true }, expect: [401, 404, 404, 404, 404] },
+  { method: "GET", route: "/api/verify/:code", url: `/api/verify/${"A".repeat(32)}`, expect: ALL(404) },
 ];
 
 // Runs everywhere, including CI: every registered route needs a row above.

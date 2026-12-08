@@ -21,16 +21,17 @@ enum AuthProvider {
 }
 
 model Organization {
-  id           String       @id @default(uuid()) @db.Uuid
+  id           String        @id @default(uuid()) @db.Uuid
   name         String
-  contactEmail String?      @map("contact_email")
-  createdAt    DateTime     @default(now()) @map("created_at")
+  contactEmail String?       @map("contact_email")
+  createdAt    DateTime      @default(now()) @map("created_at")
   users        User[]
   invitations  Invitation[]
   joinCodes    JoinCode[]
   bulkImports  BulkImport[]
-  autoJoin     Boolean      @default(true) @map("auto_join")
+  autoJoin     Boolean       @default(true) @map("auto_join")
   courses      Course[]
+  certificates Certificate[]
 
   @@map("organization")
 }
@@ -58,11 +59,8 @@ model User {
   progress           LessonProgress[]    @relation("ProgressUser")
   displayPreference  DisplayPreference?  @relation("PrefsUser")
   mediaUploaded      MediaAsset[]        @relation("MediaUploader")
-  captions           String?             @db.Text
-  transcript         String?             @db.Text
-  audioDescription   String?             @map("audio_description")
-  visualDescription  String?             @map("visual_description") @db.Text
   quizAttempts       QuizAttempt[]
+  certificates       Certificate[]
 
   @@index([organizationId])
   @@map("user")
@@ -223,11 +221,12 @@ model Course {
   createdAt        DateTime    @default(now()) @map("created_at")
   updatedAt        DateTime    @updatedAt @map("updated_at")
 
-  organization Organization @relation(fields: [organizationId], references: [id])
-  creator      User         @relation("CourseCreator", fields: [createdBy], references: [id])
+  organization Organization  @relation(fields: [organizationId], references: [id])
+  creator      User          @relation("CourseCreator", fields: [createdBy], references: [id])
   modules      Module[]
   enrollments  Enrollment[]
   mediaAssets  MediaAsset[]
+  certificates Certificate[]
 
   @@index([organizationId, state])
   @@index([createdBy])
@@ -296,8 +295,9 @@ model Enrollment {
   enrolledAt DateTime @default(now()) @map("enrolled_at")
   status     String   @default("active")
 
-  user   User   @relation("EnrollmentUser", fields: [userId], references: [id], onDelete: Cascade)
-  course Course @relation(fields: [courseId], references: [id], onDelete: Cascade)
+  user         User          @relation("EnrollmentUser", fields: [userId], references: [id], onDelete: Cascade)
+  course       Course        @relation(fields: [courseId], references: [id], onDelete: Cascade)
+  certificates Certificate[]
 
   @@unique([userId, courseId])
   @@index([courseId])
@@ -416,4 +416,29 @@ model QuizAttempt {
   @@unique([quizId, userId, number])
   @@index([userId])
   @@map("quiz_attempt")
+}
+
+model Certificate {
+  id                  String    @id @default(uuid()) @db.Uuid
+  enrollmentId        String    @map("enrollment_id") @db.Uuid
+  userId              String    @map("user_id") @db.Uuid
+  courseId            String    @map("course_id") @db.Uuid
+  organizationId      String    @map("organization_id") @db.Uuid
+  code                String    @unique
+  recipientName       String    @map("recipient_name")
+  courseTitle         String    @map("course_title")
+  organizationName    String    @map("organization_name")
+  issuedAt            DateTime  @map("issued_at")
+  supersededAt        DateTime? @map("superseded_at")
+  verificationEnabled Boolean   @default(true) @map("verification_enabled")
+  createdAt           DateTime  @default(now()) @map("created_at")
+
+  enrollment   Enrollment   @relation(fields: [enrollmentId], references: [id], onDelete: Cascade)
+  user         User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+  course       Course       @relation(fields: [courseId], references: [id], onDelete: NoAction)
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: NoAction)
+
+  @@index([enrollmentId])
+  @@index([userId])
+  @@map("certificate")
 }
