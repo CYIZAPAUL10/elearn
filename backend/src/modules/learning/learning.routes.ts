@@ -12,7 +12,7 @@ type OutlineModule = { id: string; courseId: string; title: string; lessons: Out
 
 // A learner can open a course only when it is published AND they are
 // enrolled in it. Anything else is "not found", so nothing leaks.
-async function findEnrolledCourse(userId: string, courseId: unknown) {
+export async function findEnrolledCourse(userId: string, courseId: unknown) {
   const id = parseId(courseId);
   if (!id) return null;
   return db.course.findFirst({

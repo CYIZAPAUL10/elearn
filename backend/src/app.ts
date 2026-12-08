@@ -16,6 +16,7 @@ import { learningRoutes } from "./modules/learning/learning.routes";
 import { preferenceRoutes } from "./modules/preferences/preferences.routes";
 import { mediaRoutes } from "./modules/media/media.routes";
 import { quizRoutes } from "./modules/quizzes/quiz.routes";
+import { learnerQuizRoutes } from "./modules/quizzes/learner.routes";
 
 type HttpError = { statusCode?: number; code?: string; message?: string };
 
@@ -67,5 +68,6 @@ export function buildApp() {
   app.register(preferenceRoutes, { prefix: "/api" });
   app.register(mediaRoutes, { prefix: "/api" });
   app.register(quizRoutes, { prefix: "/api" });
+  app.register(learnerQuizRoutes, { prefix: "/api" });
   return app;
 }

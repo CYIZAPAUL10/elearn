@@ -91,6 +91,11 @@ export const ENDPOINTS: Endpoint[] = [
   { method: "PUT", route: "/api/courses/:courseId/modules/:moduleId/quiz", url: `/api/courses/${UUID}/modules/${UUID}/quiz`, body: { title: "x", passMark: 70, questions: [] }, expect: STAFF(404) },
   { method: "POST", route: "/api/courses/:courseId/modules/:moduleId/quiz/publish", url: `/api/courses/${UUID}/modules/${UUID}/quiz/publish`, body: {}, expect: STAFF(404) },
   { method: "POST", route: "/api/courses/:courseId/modules/:moduleId/quiz/unpublish", url: `/api/courses/${UUID}/modules/${UUID}/quiz/unpublish`, body: {}, expect: STAFF(404) },
+  { method: "GET", route: "/api/me/courses/:courseId/modules/:moduleId/quiz", url: `/api/me/courses/${UUID}/modules/${UUID}/quiz`, expect: [401, 404, 404, 404, 404] },
+  { method: "POST", route: "/api/me/courses/:courseId/modules/:moduleId/quiz/attempts", url: `/api/me/courses/${UUID}/modules/${UUID}/quiz/attempts`, body: {}, expect: [401, 404, 404, 404, 404] },
+  { method: "GET", route: "/api/me/courses/:courseId/modules/:moduleId/quiz/attempts/:attemptId", url: `/api/me/courses/${UUID}/modules/${UUID}/quiz/attempts/${UUID}`, expect: [401, 404, 404, 404, 404] },
+  { method: "PUT", route: "/api/me/courses/:courseId/modules/:moduleId/quiz/attempts/:attemptId/answers", url: `/api/me/courses/${UUID}/modules/${UUID}/quiz/attempts/${UUID}/answers`, body: { questionId: UUID, answer: "a" }, expect: [401, 404, 404, 404, 404] },
+  { method: "POST", route: "/api/me/courses/:courseId/modules/:moduleId/quiz/attempts/:attemptId/submit", url: `/api/me/courses/${UUID}/modules/${UUID}/quiz/attempts/${UUID}/submit`, body: {}, expect: [401, 404, 404, 404, 404] },
 ];
 
 // Runs everywhere, including CI: every registered route needs a row above.
