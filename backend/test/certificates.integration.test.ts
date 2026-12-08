@@ -18,7 +18,13 @@ type Who = keyof typeof emails;
 vi.setConfig({ testTimeout: 60_000, hookTimeout: 60_000 });
 
 const doc = (text: string) => ({ type: "doc", content: [{ type: "paragraph", content: [{ type: "text", text }] }] });
-
+async function wipeTestCourses() {
+  const old = await db.course.findMany({ where: { title: { startsWith: PREFIX } }, select: { id: true } });
+  const courseIds = old.map((c) => c.id);
+  if (courseIds.length === 0) return;
+  await db.certificate.deleteMany({ where: { courseId: { in: courseIds } } });
+  await db.course.deleteMany({ where: { id: { in: courseIds } } });
+}
 describe.skipIf(!process.env.AUTHZ_MATRIX)("completion and certificates (real database)", () => {
   const app = buildApp();
   const sessions = {} as Record<Who, string>;
@@ -40,7 +46,7 @@ describe.skipIf(!process.env.AUTHZ_MATRIX)("completion and certificates (real da
 
   beforeAll(async () => {
     await app.ready();
-    await db.course.deleteMany({ where: { title: { startsWith: PREFIX } } });
+    await wipeTestCourses();
     for (const who of Object.keys(emails) as Who[]) {
       const u = await db.user.findUnique({ where: { email: emails[who] } });
       if (!u) throw new Error(`${emails[who]} is missing. Run: npm run seed:e2e`);
@@ -79,9 +85,9 @@ describe.skipIf(!process.env.AUTHZ_MATRIX)("completion and certificates (real da
     enrollmentId = (await db.enrollment.create({ data: { userId: ids.learner, courseId, enrolledBy: ids.admin } })).id;
   });
 
-  afterAll(async () => {
+    afterAll(async () => {
     await db.user.update({ where: { id: ids.learner }, data: { displayName: originalName } });
-    await db.course.deleteMany({ where: { title: { startsWith: PREFIX } } });
+    await wipeTestCourses();
     for (const who of Object.keys(sessions) as Who[]) await revokeSession(sessions[who]);
     await app.close();
   });
