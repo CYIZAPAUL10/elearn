@@ -168,4 +168,18 @@ describe.skipIf(!process.env.AUTHZ_MATRIX)("completion and certificates (real da
     expect(view.completion).toEqual({ complete: true, certificateId: active.id });
     expect((await call("newcomer", "GET", `/me/courses/${courseId}`)).statusCode).toBe(404);
   });
+    it("gives the owner an accessible PDF, and nobody else", async () => {
+    const active = await db.certificate.findFirstOrThrow({ where: { enrollmentId, supersededAt: null } });
+    const mine = await call("learner", "GET", `/me/certificates/${active.id}/pdf`);
+    expect(mine.statusCode).toBe(200);
+    expect(mine.headers["content-type"]).toContain("application/pdf");
+    expect(mine.headers["content-disposition"]).toContain("attachment");
+    expect(mine.rawPayload.subarray(0, 5).toString()).toBe("%PDF-");
+
+    expect((await call("newcomer", "GET", `/me/certificates/${active.id}/pdf`)).statusCode).toBe(404);
+    expect((await call(null, "GET", `/me/certificates/${active.id}/pdf`)).statusCode).toBe(401);
+
+    const old = await db.certificate.findFirstOrThrow({ where: { enrollmentId, supersededAt: { not: null } } });
+    expect((await call("learner", "GET", `/me/certificates/${old.id}/pdf`)).statusCode).toBe(404);
+  });
 });

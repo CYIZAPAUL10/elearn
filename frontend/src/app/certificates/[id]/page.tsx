@@ -100,6 +100,14 @@ export default async function CertificatePage({ params, searchParams }: Props) {
             </button>
           </form>
         </section>
+              {c.superseded ? null : (
+        <section aria-labelledby="download-heading">
+          <h2 id="download-heading">Download</h2>
+          <p>
+            <a href={`/certificates/${c.id}/pdf`}>Download your certificate as an accessible PDF (one page)</a>
+          </p>
+        </section>
+      )}
       )}
     </>
   );

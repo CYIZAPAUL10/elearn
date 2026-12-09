@@ -101,6 +101,7 @@ export const ENDPOINTS: Endpoint[] = [
   { method: "GET", route: "/api/me/certificates/:id", url: `/api/me/certificates/${UUID}`, expect: [401, 404, 404, 404, 404] },
   { method: "POST", route: "/api/me/certificates/:id/verification", url: `/api/me/certificates/${UUID}/verification`, body: { enabled: true }, expect: [401, 404, 404, 404, 404] },
   { method: "GET", route: "/api/verify/:code", url: `/api/verify/${"A".repeat(32)}`, expect: ALL(404) },
+  { method: "GET", route: "/api/me/certificates/:id/pdf", url: `/api/me/certificates/${UUID}/pdf`, expect: [401, 404, 404, 404, 404] },
 ];
 
 // Runs everywhere, including CI: every registered route needs a row above.

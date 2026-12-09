@@ -1,9 +1,11 @@
 import type { Certificate } from "@prisma/client";
 import type { FastifyInstance } from "fastify";
 import { z } from "zod";
+import { env } from "../../config/env";
 import { db } from "../../lib/db";
 import { requireAuth } from "../auth/auth.plugin";
 import { NOT_FOUND, parseId } from "../content/access";
+import { fileSlug, renderCertificatePdf } from "./pdf";
 
 const mine = (c: Certificate) => ({
   id: c.id,
@@ -50,6 +52,28 @@ export async function certificateRoutes(app: FastifyInstance) {
     if (changed.count === 0) return reply.code(404).send(NOT_FOUND);
     const c = await db.certificate.findUnique({ where: { id } });
     return { certificate: c ? mine(c) : null };
+  });
+
+  // The PDF copy of the certificate page. Only the owner, and only the current certificate.
+  app.get("/me/certificates/:id/pdf", { preHandler: requireAuth }, async (req, reply) => {
+    const id = parseId((req.params as { id?: string }).id);
+    if (!id) return reply.code(404).send(NOT_FOUND);
+    const c = await db.certificate.findFirst({
+      where: { id, userId: req.auth!.user.id, supersededAt: null },
+    });
+    if (!c) return reply.code(404).send(NOT_FOUND);
+    const pdf = await renderCertificatePdf({
+      recipientName: c.recipientName,
+      courseTitle: c.courseTitle,
+      organizationName: c.organizationName,
+      issuedAt: c.issuedAt,
+      verifyUrl: c.verificationEnabled ? `${env.WEB_ORIGIN.replace(/\/+$/, "")}/verify/${c.code}` : null,
+    });
+    return reply
+      .header("content-type", "application/pdf")
+      .header("content-disposition", `attachment; filename="certificate-${fileSlug(c.courseTitle)}.pdf"`)
+      .header("cache-control", "private, no-store")
+      .send(pdf);
   });
 
   // Public. Shows only whether the certificate is valid, the name, the course, the organisation and the date.
