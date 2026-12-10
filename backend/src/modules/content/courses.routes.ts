@@ -7,6 +7,7 @@ import { requireRole } from "../auth/policy";
 import { NOT_FOUND, findManageableCourse, parseId } from "./access";
 import { evaluateCourse } from "./publish.service";
 import { loadVideoInfo } from "../media/video";
+import { enrollUsers } from "./enrollment.service";
 
 const staff = requireRole("instructor", "admin");
 const adminOnly = requireRole("admin");
@@ -236,29 +237,21 @@ export async function courseRoutes(app: FastifyInstance) {
     if (!parsed.success) {
       return reply.code(400).send({ error: "validation_failed", fields: z.flattenError(parsed.error).fieldErrors });
     }
-    const member = await db.user.findFirst({
-      where: { id: parsed.data.userId, organizationId: course.organizationId, status: "active" },
-      select: { id: true },
-    });
-    if (!member) {
+        if (course.state === "archived") {
+      return reply.code(409).send({
+        error: "course_archived",
+        message: "This course is archived, so people cannot be enrolled in it.",
+      });
+    }
+    const result = await enrollUsers(user.id, course, [parsed.data.userId]);
+    if (result.notMembers > 0) {
       return reply.code(404).send({ error: "not_found", message: "That person is not a member of your organisation." });
     }
-    const existing = await db.enrollment.findUnique({
-      where: { userId_courseId: { userId: member.id, courseId: course.id } },
+    const enrollment = await db.enrollment.findUnique({
+      where: { userId_courseId: { userId: parsed.data.userId, courseId: course.id } },
+      select: { id: true, status: true },
     });
-    if (existing) return reply.code(200).send({ enrollment: { id: existing.id, status: existing.status } });
-
-    const created = await db.enrollment.create({
-      data: { userId: member.id, courseId: course.id, enrolledBy: user.id },
-    });
-    await audit({
-      actorId: user.id,
-      action: "enrollment.created",
-      entityType: "course",
-      entityId: course.id,
-      metadata: { userId: member.id },
-    });
-    return reply.code(201).send({ enrollment: { id: created.id, status: created.status } });
+    return reply.code(result.enrolled > 0 ? 201 : 200).send({ enrollment });
   });
 
   app.get("/courses/:courseId/enrollments", { preHandler: adminOnly }, async (req, reply) => {
