@@ -73,41 +73,42 @@ export default async function CertificatePage({ params, searchParams }: Props) {
       </article>
 
       {c.superseded ? null : (
-        <section aria-labelledby="verify-heading">
-          <h2 id="verify-heading">Public verification</h2>
-          {c.verificationEnabled ? (
-            <>
-              <p>
-                Public verification is on. Anyone with this address can check that your certificate is
-                real. They see only your name, the course, the organisation and the date.
-              </p>
-              <p>
-                Verification address: <a href={link}>{link}</a>
-              </p>
-              <p>Certificate code: {c.code}</p>
-            </>
-          ) : (
+        <>
+          <section aria-labelledby="download-heading">
+            <h2 id="download-heading">Download</h2>
             <p>
-              Public verification is off. Nobody can check this certificate with its address until you
-              turn it back on.
+              <a href={`/certificates/${c.id}/pdf`}>Download your certificate as an accessible PDF (one page)</a>
             </p>
-          )}
-          <form action={setVerificationAction}>
-            <input type="hidden" name="id" value={c.id} />
-            <input type="hidden" name="enabled" value={c.verificationEnabled ? "false" : "true"} />
-            <button type="submit">
-              {c.verificationEnabled ? "Turn off public verification" : "Turn on public verification"}
-            </button>
-          </form>
-        </section>
-              {c.superseded ? null : (
-        <section aria-labelledby="download-heading">
-          <h2 id="download-heading">Download</h2>
-          <p>
-            <a href={`/certificates/${c.id}/pdf`}>Download your certificate as an accessible PDF (one page)</a>
-          </p>
-        </section>
-      )}
+          </section>
+
+          <section aria-labelledby="verify-heading">
+            <h2 id="verify-heading">Public verification</h2>
+            {c.verificationEnabled ? (
+              <>
+                <p>
+                  Public verification is on. Anyone with this address can check that your certificate
+                  is real. They see only your name, the course, the organisation and the date.
+                </p>
+                <p>
+                  Verification address: <a href={link}>{link}</a>
+                </p>
+                <p>Certificate code: {c.code}</p>
+              </>
+            ) : (
+              <p>
+                Public verification is off. Nobody can check this certificate with its address until
+                you turn it back on.
+              </p>
+            )}
+            <form action={setVerificationAction}>
+              <input type="hidden" name="id" value={c.id} />
+              <input type="hidden" name="enabled" value={c.verificationEnabled ? "false" : "true"} />
+              <button type="submit">
+                {c.verificationEnabled ? "Turn off public verification" : "Turn on public verification"}
+              </button>
+            </form>
+          </section>
+        </>
       )}
     </>
   );

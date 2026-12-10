@@ -54,7 +54,7 @@ export function renderCertificatePdf(input: CertificatePdfInput): Promise<Buffer
           Author: input.organizationName,
           Subject: "Certificate of completion",
         },
-      } as ConstructorParameters<typeof PDFDocument>[0]);
+      } as unknown as ConstructorParameters<typeof PDFDocument>[0]);
       const t = doc as unknown as Tagged;
       const chunks: Buffer[] = [];
       doc.on("data", (c: Buffer) => chunks.push(c));
