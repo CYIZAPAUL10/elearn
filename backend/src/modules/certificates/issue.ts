@@ -110,3 +110,42 @@ export async function reissueForNameChange(userId: string): Promise<number> {
   }
   return reissued;
 }
+// A safety net for lost or failed jobs: finds active enrolments that have no current certificate
+// and issues one wherever the course is in fact complete. Safe to run at any time and any number of times.
+export async function issueMissingCertificates(opts: { courseId?: string } = {}) {
+  let checked = 0;
+  let issued = 0;
+  let after = "";
+  for (;;) {
+    const batch = await db.enrollment.findMany({
+      where: {
+        status: "active",
+        ...(opts.courseId ? { courseId: opts.courseId } : {}),
+        ...(after ? { id: { gt: after } } : {}),
+      },
+      orderBy: { id: "asc" },
+      take: 200,
+      select: { id: true },
+    });
+    if (batch.length === 0) break;
+    after = batch[batch.length - 1]!.id;
+    const have = new Set(
+      (
+        await db.certificate.findMany({
+          where: { enrollmentId: { in: batch.map((b) => b.id) }, supersededAt: null },
+          select: { enrollmentId: true },
+        })
+      ).map((c) => c.enrollmentId),
+    );
+    for (const e of batch) {
+      checked += 1;
+      if (have.has(e.id)) continue;
+      try {
+        if ((await issueCertificate(e.id)) === "issued") issued += 1;
+      } catch (err) {
+        console.error(`Certificate sweep failed for enrollment ${e.id}`, err);
+      }
+    }
+  }
+  return { checked, issued };
+}

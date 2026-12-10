@@ -5,7 +5,7 @@ import { csrfTokenFor } from "../src/lib/csrf";
 import { db } from "../src/lib/db";
 import { createSession, revokeSession } from "../src/modules/auth/session.service";
 import { loadCompletion } from "../src/modules/certificates/completion";
-import { issueCertificate, reissueForNameChange } from "../src/modules/certificates/issue";
+import { issueCertificate, reissueForNameChange, issueMissingCertificates } from "../src/modules/certificates/issue";
 
 const PREFIX = "E2E certificates";
 const emails = {
@@ -181,5 +181,12 @@ describe.skipIf(!process.env.AUTHZ_MATRIX)("completion and certificates (real da
 
     const old = await db.certificate.findFirstOrThrow({ where: { enrollmentId, supersededAt: { not: null } } });
     expect((await call("learner", "GET", `/me/certificates/${old.id}/pdf`)).statusCode).toBe(404);
+  });
+    it("the nightly sweep issues a certificate that was missed, and does nothing the second time", async () => {
+    await db.certificate.deleteMany({ where: { enrollmentId } }); // as if the job had been lost
+    const first = await issueMissingCertificates({ courseId });
+    expect(first.issued).toBe(1);
+    expect(await db.certificate.count({ where: { enrollmentId, supersededAt: null } })).toBe(1);
+    expect((await issueMissingCertificates({ courseId })).issued).toBe(0);
   });
 });

@@ -1,6 +1,6 @@
 import { env } from "./config/env";
 import { BULK_IMPORT_QUEUE, CERTIFICATE_QUEUE, getBoss } from "./lib/queue";
-import { issueCertificate } from "./modules/certificates/issue";
+import { issueCertificate, issueMissingCertificates } from "./modules/certificates/issue";
 import { MEDIA_CLEANUP_QUEUE, runMediaCleanup } from "./modules/media/cleanup-db";
 import { processBulkImport } from "./modules/orgs/bulk-import.service";
 
@@ -15,6 +15,15 @@ async function main() {
     console.log(`Certificate for enrollment ${job.data.enrollmentId}: ${result}.`);
   });
 
+    // Nightly safety net for certificates whose job was lost, and once at startup.
+  const CERTIFICATE_SWEEP_QUEUE = "certificate-sweep";
+  await boss.createQueue(CERTIFICATE_SWEEP_QUEUE);
+  await boss.work(CERTIFICATE_SWEEP_QUEUE, async () => {
+    const r = await issueMissingCertificates();
+    console.log(`Certificate sweep: checked ${r.checked}, issued ${r.issued}.`);
+  });
+  await boss.schedule(CERTIFICATE_SWEEP_QUEUE, "41 3 * * *");
+  await boss.send(CERTIFICATE_SWEEP_QUEUE, {});
   // Removes abandoned and unused media from Cloudinary: nightly, and once at startup.
   await boss.createQueue(MEDIA_CLEANUP_QUEUE);
   await boss.work(MEDIA_CLEANUP_QUEUE, async () => {
