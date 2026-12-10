@@ -24,7 +24,7 @@ export default function ResetCodeForm({
     <form action={formAction}>
       <input type="hidden" name="userId" value={userId} />
       <button type="submit" className={adminStyles.linkButton}>
-        {pending ? "Creating…" : "Create reset code"}
+      {pending ? "Creating\u2026" : "Create reset code"}
         <span className={adminStyles.visuallyHidden}> for {name}</span>
       </button>
       {state?.success ? (

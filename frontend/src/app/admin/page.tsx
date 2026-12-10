@@ -84,9 +84,11 @@ export default async function AdminPage({
       {flash && !flash.ok ? <PageNotice message={flash.text} /> : null}
 
       <p>
+        <Link href="/admin/enrolments">Enrol people in courses</Link>
+      </p>
+      <p>
         <Link href="/admin/import">Import invitations from a file</Link>
       </p>
-
       <section aria-labelledby="invite-heading" className={styles.section}>
         <h2 id="invite-heading">Invite people by email</h2>
         <InvitePeopleForm />
@@ -206,7 +208,7 @@ export default async function AdminPage({
                           <ResetCodeForm userId={m.id} name={m.displayName} />
                         ) : (
                           <>
-                            <span aria-hidden="true">—</span>
+                          <span aria-hidden="true">{"\u2014"}</span>
                             <span className={styles.visuallyHidden}>Not available</span>
                           </>
                         )}

@@ -52,3 +52,31 @@
   white-space: nowrap;
   border: 0;
 }
+
+.fieldset {
+  margin: var(--space-4) 0;
+  padding: 0;
+  border: 0;
+}
+
+.checkList {
+  max-height: 24rem;
+  margin-block: var(--space-4);
+  padding: var(--space-3);
+  overflow-y: auto;
+  border: 0.0625rem solid var(--color-border);
+}
+
+.checkRow {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-3);
+  min-height: var(--target-min);
+  padding-block: var(--space-2);
+}
+
+.checkRow input {
+  flex: none;
+  width: 1.5rem;
+  height: 1.5rem;
+}
