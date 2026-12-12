@@ -105,6 +105,7 @@ export const ENDPOINTS: Endpoint[] = [
   { method: "POST", route: "/api/courses/:courseId/enrollments/bulk", url: `/api/courses/${UUID}/enrollments/bulk`, body: { userIds: [UUID] }, expect: ADMIN_ONLY(404) },
   { method: "POST", route: "/api/courses/:courseId/enrollments/:userId/withdraw", url: `/api/courses/${UUID}/enrollments/${UUID}/withdraw`, expect: ADMIN_ONLY(404) },
   { method: "GET", route: "/api/courses/:courseId/report", url: `/api/courses/${UUID}/report`, expect: STAFF(404) },
+  { method: "GET", route: "/api/courses/:courseId/report.csv", url: `/api/courses/${UUID}/report.csv`, expect: ADMIN_ONLY(404) },
   { method: "GET", route: "/api/orgs/current/reports/courses", url: "/api/orgs/current/reports/courses", expect: ADMIN_ONLY(200) },
 ];
 
