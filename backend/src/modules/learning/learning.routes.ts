@@ -5,7 +5,7 @@ import { NOT_FOUND, parseId } from "../content/access";
 import { env } from "../../config/env";
 import { mediaUrl } from "../media/cloudinary";
 import { queueCertificateIfComplete } from "../certificates/issue";
-import { loadCompletion } from "../certificates/completion";
+import { isComplete, loadCompletion } from "../certificates/completion";
 
 type Params = { courseId?: string; lessonId?: string };
 type Status = "not_started" | "in_progress" | "complete";
@@ -110,11 +110,19 @@ function summarize(mods: OutlineModule[]) {
   const lessons = mods.flatMap((m) => m.lessons);
   const required = lessons.filter((l) => l.required);
   const completed = required.filter((l) => l.status === "complete").length;
+  const requiredQuizzes = mods.flatMap((m) => (m.quiz && m.quiz.required ? [m.quiz] : []));
+  const passedQuizzes = requiredQuizzes.filter((q) => q.status === "passed").length;
   return {
     lessons,
     requiredLessons: required.length,
     completedRequired: completed,
     percent: required.length === 0 ? 0 : Math.round((completed / required.length) * 100),
+    complete: isComplete({
+      requiredLessons: required.length,
+      completedLessons: completed,
+      requiredQuizzes: requiredQuizzes.length,
+      passedQuizzes,
+    }),
   };
 }
 
@@ -146,6 +154,7 @@ export async function learningRoutes(app: FastifyInstance) {
         requiredLessons: s.requiredLessons,
         completedRequired: s.completedRequired,
         percent: s.percent,
+        complete: s.complete,
         continueLessonId: next?.id ?? null,
       };
     });
