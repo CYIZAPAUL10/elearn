@@ -21,7 +21,6 @@ import UrlNotice from "@/components/ui/UrlNotice";
 import { formatDate } from "@/lib/format";
 import { isUuid } from "@/lib/learning";
 import { getCurrentUser } from "@/lib/session";
-import { getEnrollments, getMembers } from "@/lib/studio";
 import { STATE_LABEL, isStaff, lessonStatus } from "@/lib/studio-types";
 import styles from "../../studio.module.css";
 import { getStudioCourse } from "@/lib/studio";
