@@ -5,7 +5,6 @@ import {
   addLessonAction,
   addModuleAction,
   archiveCourseAction,
-  enrolAction,
   renameModuleAction,
 } from "@/app/actions/studio";
 import PageNotice from "@/components/auth/PageNotice";
@@ -17,15 +16,15 @@ import MoveButtons from "@/components/studio/MoveButtons";
 import NoAccess from "@/components/studio/NoAccess";
 import PublishPanel from "@/components/studio/PublishPanel";
 import SingleFieldForm from "@/components/studio/SingleFieldForm";
-import formStyles from "@/components/ui/Form.module.css";
 import SubmitButton from "@/components/ui/SubmitButton";
 import UrlNotice from "@/components/ui/UrlNotice";
 import { formatDate } from "@/lib/format";
 import { isUuid } from "@/lib/learning";
 import { getCurrentUser } from "@/lib/session";
-import { getEnrollments, getMembers, getStudioCourse } from "@/lib/studio";
+import { getEnrollments, getMembers } from "@/lib/studio";
 import { STATE_LABEL, isStaff, lessonStatus } from "@/lib/studio-types";
 import styles from "../../studio.module.css";
+import { getStudioCourse } from "@/lib/studio";
 
 type Props = {
   params: Promise<{ courseId: string }>;
@@ -88,12 +87,7 @@ export default async function StudioCoursePage({ params, searchParams }: Props) 
   const lessons = modules.flatMap((m) => m.lessons);
   const waiting = lessons.filter((l) => !l.publishedAt || l.hasUnpublishedChanges).length;
 
-  const [members, enrollments] = admin
-    ? await Promise.all([getMembers(), getEnrollments(course.id)])
-    : [null, null];
-  const enrolledIds = new Set(enrollments?.ok ? enrollments.data.enrollments.map((e) => e.user.id) : []);
-  const candidates = members?.ok ? members.data.members.filter((m) => !enrolledIds.has(m.id)) : [];
-
+ 
   return (
     <>
       {flash?.ok ? <UrlNotice message={flash.text} /> : null}
@@ -148,7 +142,7 @@ export default async function StudioCoursePage({ params, searchParams }: Props) 
                 action={renameModuleAction}
                 idPrefix={`rename-${m.id}`}
                 name="title"
-                label={`New title for the module “${m.title}”`}
+                label={'New title for the module "${m.title}"'}
                 buttonLabel="Rename module"
                 hidden={{ courseId: course.id, moduleId: m.id }}
                 defaultValue={m.title}
@@ -189,7 +183,7 @@ export default async function StudioCoursePage({ params, searchParams }: Props) 
               action={addLessonAction}
               idPrefix={`add-lesson-${m.id}`}
               name="title"
-              label={`Title of a new lesson in “${m.title}”`}
+              label={'Title of a new lesson in "${m.title}"'}
               buttonLabel="Add lesson"
               hidden={{ courseId: course.id, moduleId: m.id }}
             />
@@ -201,7 +195,7 @@ export default async function StudioCoursePage({ params, searchParams }: Props) 
           idPrefix="add-module"
           name="title"
           label="Title of a new module"
-          hint="A module groups lessons, for example “Getting started”."
+          hint={"A module groups lessons, for example \u201cGetting started\u201d."}
           buttonLabel="Add module"
           hidden={{ courseId: course.id }}
         />
@@ -222,48 +216,17 @@ export default async function StudioCoursePage({ params, searchParams }: Props) 
         />
       </section>
 
-      {admin ? (
-        <section aria-labelledby="enrol-heading">
-          <h2 id="enrol-heading">Enrolment</h2>
-          <p>Only enrolled people can see a published course.</p>
-          {enrollments && !enrollments.ok ? (
-            <p>We could not load the list of enrolled people. Please try again later.</p>
-          ) : enrollments && enrollments.data.enrollments.length === 0 ? (
-            <p>Nobody is enrolled yet.</p>
-          ) : (
-            <ul>
-              {enrollments?.data.enrollments.map((e) => (
-                <li key={e.id}>
-                  {e.user.displayName} ({e.user.email ?? e.user.username ?? "no sign-in name"})
-                </li>
-              ))}
-            </ul>
-          )}
-          {members && !members.ok ? (
-            <p>We could not load the members of your organisation.</p>
-          ) : candidates.length === 0 ? (
-            <p>Everyone in your organisation is already enrolled.</p>
-          ) : (
-            <form action={enrolAction}>
-              <input type="hidden" name="courseId" value={course.id} />
-              <div className={formStyles.field}>
-                <label htmlFor="enrol-user" className={formStyles.label}>
-                  Person to enrol
-                </label>
-                <select id="enrol-user" name="userId" className={formStyles.input} defaultValue="">
-                  <option value="">Choose a person</option>
-                  {candidates.map((m) => (
-                    <option key={m.id} value={m.id}>
-                      {m.displayName} ({m.email ?? m.username ?? "no sign-in name"})
-                    </option>
-                  ))}
-                </select>
-              </div>
-              <SubmitButton>Enrol this person</SubmitButton>
-            </form>
-          )}
-        </section>
-      ) : null}
+            <section aria-labelledby="people-heading">
+        <h2 id="people-heading">People and progress</h2>
+        <p>
+          <Link href={`/reports/${course.id}`}>View the progress and completion report</Link>
+        </p>
+        {admin ? (
+          <p>
+            <Link href={`/admin/enrolments/${course.id}`}>Enrol or withdraw people</Link>
+          </p>
+        ) : null}
+      </section>
 
       {course.state !== "archived" ? (
         <section aria-labelledby="archive-heading">
