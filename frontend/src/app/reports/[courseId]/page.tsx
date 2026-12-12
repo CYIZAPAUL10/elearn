@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import styles from "@/app/admin/admin.module.css";
+import PageNotice from "@/components/auth/PageNotice";
 import LearnerTable from "@/components/admin/LearnerTable";
 import Breadcrumb from "@/components/learner/Breadcrumb";
 import LoadError from "@/components/learner/LoadError";
@@ -12,8 +13,20 @@ import { STATE_LABEL, isStaff } from "@/lib/studio-types";
 
 export const metadata: Metadata = { title: "Course report", robots: { index: false } };
 
-export default async function CourseReportPage({ params }: { params: Promise<{ courseId: string }> }) {
+const EXPORT_NOTICES: Record<string, string> = {
+  too_many: "This course has too many people to export at once.",
+  busy: "You have exported several times in a row. Wait a minute and try again.",
+  failed: "The file could not be created. Please try again.",
+};
+
+type Props = {
+  params: Promise<{ courseId: string }>;
+  searchParams: Promise<{ export?: string }>;
+};
+
+export default async function CourseReportPage({ params, searchParams }: Props) {
   const { courseId } = await params;
+  const { export: exportCode } = await searchParams;
   if (!isUuid(courseId)) notFound();
   const user = await getCurrentUser();
   if (!user) redirect("/login");
@@ -34,9 +47,11 @@ export default async function CourseReportPage({ params }: { params: Promise<{ c
   }
   const { course, summary, learners, truncated } = result.data;
   const isAdmin = user.roles.includes("admin");
+  const exportMessage = exportCode && Object.hasOwn(EXPORT_NOTICES, exportCode) ? EXPORT_NOTICES[exportCode] : null;
 
   return (
     <>
+      {exportMessage ? <PageNotice message={exportMessage} /> : null}
       <Breadcrumb
         items={
           isAdmin
@@ -70,6 +85,12 @@ export default async function CourseReportPage({ params }: { params: Promise<{ c
           </p>
         ) : (
           <>
+            {isAdmin ? (
+              <p>
+                <a href={`/reports/${course.id}/export`}>Download this report as a CSV file</a>. It opens in
+                Excel and Google Sheets.
+              </p>
+            ) : null}
             {truncated ? <p>This course has more than 500 people enrolled. Only the first 500 are shown.</p> : null}
             <LearnerTable rows={learners} headingId="people-heading" />
           </>
