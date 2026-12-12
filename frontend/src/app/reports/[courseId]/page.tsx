@@ -1,0 +1,80 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import { notFound, redirect } from "next/navigation";
+import styles from "@/app/admin/admin.module.css";
+import LearnerTable from "@/components/admin/LearnerTable";
+import Breadcrumb from "@/components/learner/Breadcrumb";
+import LoadError from "@/components/learner/LoadError";
+import { isUuid } from "@/lib/learning";
+import { getCourseReport } from "@/lib/reports.server";
+import { getCurrentUser } from "@/lib/session";
+import { STATE_LABEL, isStaff } from "@/lib/studio-types";
+
+export const metadata: Metadata = { title: "Course report", robots: { index: false } };
+
+export default async function CourseReportPage({ params }: { params: Promise<{ courseId: string }> }) {
+  const { courseId } = await params;
+  if (!isUuid(courseId)) notFound();
+  const user = await getCurrentUser();
+  if (!user) redirect("/login");
+  if (!isStaff(user.roles)) {
+    return (
+      <>
+        <h1>You do not have access to this page</h1>
+        <p>This page is for instructors and organisation admins.</p>
+      </>
+    );
+  }
+
+  const result = await getCourseReport(courseId);
+  if (!result.ok) {
+    if (result.status === 401) redirect("/login");
+    if (result.status === 404) notFound();
+    return <LoadError />;
+  }
+  const { course, summary, learners, truncated } = result.data;
+  const isAdmin = user.roles.includes("admin");
+
+  return (
+    <>
+      <Breadcrumb
+        items={
+          isAdmin
+            ? [
+                { label: "Manage your organisation", href: "/admin" },
+                { label: "Reports", href: "/admin/reports" },
+                { label: course.title },
+              ]
+            : [{ label: "Course studio", href: "/studio" }, { label: course.title }]
+        }
+      />
+      <h1>Report: {course.title}</h1>
+      <p>Course state: {STATE_LABEL[course.state]}.</p>
+
+      <section aria-labelledby="summary-heading" className={styles.section}>
+        <h2 id="summary-heading">Summary</h2>
+        <dl className={styles.stats}>
+          <div className={styles.stat}><dt>Enrolled</dt><dd>{summary.enrolled}</dd></div>
+          <div className={styles.stat}><dt>Not started</dt><dd>{summary.notStarted}</dd></div>
+          <div className={styles.stat}><dt>In progress</dt><dd>{summary.inProgress}</dd></div>
+          <div className={styles.stat}><dt>Completed</dt><dd>{summary.completed}</dd></div>
+        </dl>
+      </section>
+
+      <section aria-labelledby="people-heading" className={styles.section}>
+        <h2 id="people-heading">People</h2>
+        {learners.length === 0 ? (
+          <p>
+            Nobody is enrolled in this course yet.{" "}
+            {isAdmin ? <Link href={`/admin/enrolments/${course.id}`}>Enrol people</Link> : null}
+          </p>
+        ) : (
+          <>
+            {truncated ? <p>This course has more than 500 people enrolled. Only the first 500 are shown.</p> : null}
+            <LearnerTable rows={learners} headingId="people-heading" />
+          </>
+        )}
+      </section>
+    </>
+  );
+}

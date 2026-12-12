@@ -89,6 +89,9 @@ export default async function AdminPage({
       <p>
         <Link href="/admin/import">Import invitations from a file</Link>
       </p>
+            <p>
+        <Link href="/admin/reports">Progress and completion reports</Link>
+      </p>
       <section aria-labelledby="invite-heading" className={styles.section}>
         <h2 id="invite-heading">Invite people by email</h2>
         <InvitePeopleForm />
