@@ -13,6 +13,7 @@ export type CourseSummary = {
   requiredLessons: number;
   completedRequired: number;
   percent: number;
+  complete: boolean;
   continueLessonId: string | null;
 };
 export type OutlineLesson = {

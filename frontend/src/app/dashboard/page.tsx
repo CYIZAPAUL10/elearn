@@ -61,14 +61,17 @@ export default async function DashboardPage({
                   required={c.requiredLessons}
                   percent={c.percent}
                 />
-                {c.continueLessonId ? (
+                 {c.continueLessonId ? (
                   <p>
                     <Link href={`/courses/${c.id}/lessons/${c.continueLessonId}`} prefetch={false}>
                       Continue<span className="visually-hidden"> {c.title}</span>
                     </Link>
                   </p>
-                ) : c.totalLessons > 0 ? (
+                ) : null}
+                {c.complete ? (
                   <p>You have completed this course.</p>
+                ) : !c.continueLessonId && c.totalLessons > 0 ? (
+                  <p>You have finished all the lessons. Pass the required quizzes to complete the course.</p>
                 ) : null}
               </li>
             ))}
