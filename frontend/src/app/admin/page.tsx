@@ -86,6 +86,9 @@ export default async function AdminPage({
       <p>
         <Link href="/admin/enrolments">Enrol people in courses</Link>
       </p>
+            <p>
+        <Link href="/admin/people">Manage people, roles and access</Link>
+      </p>
       <p>
         <Link href="/admin/import">Import invitations from a file</Link>
       </p>
