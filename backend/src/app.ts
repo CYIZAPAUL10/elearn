@@ -22,6 +22,7 @@ import { enrollmentRoutes } from "./modules/content/enrollments.routes";
 import { reportRoutes } from "./modules/reports/reports.routes";
 import { atRoutes } from "./modules/at/at.routes";
 import { accountRoutes } from "./modules/account/account.routes";
+import { serializeRequest } from "./lib/log-redact";
 
 type HttpError = { statusCode?: number; code?: string; message?: string };
 
@@ -29,7 +30,10 @@ export function buildApp() {
   // trustProxy: requests arrive through the Next.js proxy, so the client IP
   // comes from X-Forwarded-For. In production the API must not be reachable
   // from the internet directly, or this header could be spoofed.
-  const app = Fastify({ logger: true, trustProxy: true });
+  const app = Fastify({
+    logger: { serializers: { req: serializeRequest } },
+    trustProxy: true,
+  });
 
   // Accept POSTs with no body or an unknown content type (for example logout).
   app.addContentTypeParser("*", (_req, _payload, done) => done(null, undefined));

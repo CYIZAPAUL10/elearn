@@ -63,4 +63,8 @@ describe.skipIf(!process.env.AUTHZ_MATRIX)("response headers and error leakage",
     const res = await app.inject({ method: "GET", url: "/api/does-not-exist" });
     expect(res.headers["x-powered-by"]).toBeUndefined();
   });
+   it("answers an invitation link without failing", async () => {
+    const res = await app.inject({ method: "GET", url: "/api/invitations/SECRETTOKEN123" });
+    expect(res.statusCode).toBeLessThan(500);
+  }); 
 });
