@@ -16,7 +16,9 @@
     "admin:make": "tsx scripts/make-admin.ts",
     "seed:e2e": "tsx scripts/seed-e2e.ts",
     "seed:demo": "tsx scripts/seed-demo-course.ts",
-    "load": "tsx scripts/load-test.ts"
+    "load": "tsx scripts/load-test.ts",
+    "worker:start": "node dist/worker.js",
+    "db:deploy": "prisma migrate deploy"
   },
   "keywords": [],
   "author": "",

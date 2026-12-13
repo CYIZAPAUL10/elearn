@@ -23,6 +23,7 @@ import { reportRoutes } from "./modules/reports/reports.routes";
 import { atRoutes } from "./modules/at/at.routes";
 import { accountRoutes } from "./modules/account/account.routes";
 import { serializeRequest } from "./lib/log-redact";
+import { env } from "./config/env";
 
 type HttpError = { statusCode?: number; code?: string; message?: string };
 
@@ -30,9 +31,12 @@ export function buildApp(options: { logLevel?: string } = {}) {
   // trustProxy: requests arrive through the Next.js proxy, so the client IP
   // comes from X-Forwarded-For. In production the API must not be reachable
   // from the internet directly, or this header could be spoofed.
+  // trustProxy: requests arrive through the website's proxy, so the client IP comes
+  // from X-Forwarded-For. It trusts only TRUST_PROXY_HOPS proxies, counted from the
+  // API's own connection, so a visitor cannot invent their own address.
   const app = Fastify({
     logger: { level: options.logLevel ?? "info", serializers: { req: serializeRequest } },
-    trustProxy: true,
+        trustProxy: (_address: string, hop: number) => hop < env.TRUST_PROXY_HOPS,
   });
 
   // Accept POSTs with no body or an unknown content type (for example logout).
