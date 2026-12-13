@@ -61,6 +61,8 @@ export const ENDPOINTS: Endpoint[] = [
   { method: "POST", route: "/api/me/at-profile", url: "/api/me/at-profile", body: { selection: ["none"], agree: true }, expect: [401, 404, 404, 404, 404] },
   { method: "POST", route: "/api/me/at-profile/withdraw", url: "/api/me/at-profile/withdraw", expect: [401, 404, 404, 404, 404] },
   { method: "GET", route: "/api/orgs/current/at-summary", url: "/api/orgs/current/at-summary", expect: ADMIN_ONLY(404) },
+  // An empty name is sent on purpose: it is refused (400), so this test never renames anyone.
+  { method: "POST", route: "/api/me/display-name", url: "/api/me/display-name", body: { displayName: "" }, expect: [401, 400, 400, 400, 400] },
   { method: "POST", route: "/api/orgs/current/bulk-imports", url: "/api/orgs/current/bulk-imports", body: {}, expect: ADMIN_ONLY(400) },
   { method: "GET", route: "/api/orgs/current/bulk-imports", url: "/api/orgs/current/bulk-imports", expect: ADMIN_ONLY(200) },
   { method: "GET", route: "/api/orgs/current/bulk-imports/:id/errors.csv", url: `/api/orgs/current/bulk-imports/${UUID}/errors.csv`, expect: ADMIN_ONLY(404) },

@@ -80,6 +80,9 @@ export default async function DashboardPage({
           </ul>
         )}
       </section>
+            <p>
+        <Link href="/account">Your account</Link>
+      </p>
       <p>
         <Link href="/certificates">Your certificates</Link>
       </p>
