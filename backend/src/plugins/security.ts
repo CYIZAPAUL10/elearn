@@ -39,4 +39,9 @@ export default fp(async (app: FastifyInstance) => {
       });
     }
   });
+    // API answers are personal. No browser, proxy or CDN may keep a copy.
+  app.addHook("onSend", async (_req, reply, payload) => {
+    if (!reply.hasHeader("cache-control")) reply.header("cache-control", "no-store");
+    return payload;
+  });
 });
