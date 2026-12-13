@@ -10,6 +10,7 @@ import UrlNotice from "@/components/ui/UrlNotice";
 import { apiFetch } from "@/lib/api";
 import { getCurrentUser, getOrganization } from "@/lib/session";
 import styles from "./admin.module.css";
+import { getAtSummary } from "@/lib/at.server";
 
 export const metadata: Metadata = { title: "Manage your organisation" };
 
@@ -75,6 +76,7 @@ export default async function AdminPage({
     load<Member>("/orgs/current/members", "members"),
     searchParams,
   ]);
+  const at = await getAtSummary();
   const flash = notice && Object.hasOwn(NOTICES, notice) ? NOTICES[notice] : null;
 
   return (
@@ -95,6 +97,11 @@ export default async function AdminPage({
             <p>
         <Link href="/admin/reports">Progress and completion reports</Link>
       </p>
+            {at.ok ? (
+        <p>
+          <Link href="/admin/at">Assistive technology totals</Link>
+        </p>
+      ) : null}
       <section aria-labelledby="invite-heading" className={styles.section}>
         <h2 id="invite-heading">Invite people by email</h2>
         <InvitePeopleForm />

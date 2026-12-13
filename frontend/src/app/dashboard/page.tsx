@@ -6,6 +6,7 @@ import ProgressSummary from "@/components/learner/ProgressSummary";
 import UrlNotice from "@/components/ui/UrlNotice";
 import { getMyCourses } from "@/lib/learning";
 import { getCurrentUser, getOrganization } from "@/lib/session";
+import { getAtProfile } from "@/lib/at.server";
 
 export const metadata: Metadata = { title: "Dashboard" };
 
@@ -17,9 +18,10 @@ export default async function DashboardPage({
   const user = await getCurrentUser();
   if (!user) redirect("/login");
 
-  const [org, courses, { notice }] = await Promise.all([
+    const [org, courses, at, { notice }] = await Promise.all([
     getOrganization(),
     getMyCourses(),
+    getAtProfile(),
     searchParams,
   ]);
 
@@ -81,6 +83,11 @@ export default async function DashboardPage({
       <p>
         <Link href="/certificates">Your certificates</Link>
       </p>
+            {at.ok ? (
+        <p>
+          <Link href="/account/assistive-technology">Share how you use assistive technology (optional)</Link>
+        </p>
+      ) : null}
       {!org ? (
         <section aria-labelledby="join-heading">
           <h2 id="join-heading">Join your organisation</h2>
