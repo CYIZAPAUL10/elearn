@@ -1,6 +1,7 @@
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import { db } from "../src/lib/db";
 import { changeDisplayName } from "../src/modules/account/account.service";
+import { buildExport } from "../src/modules/account/export.service";
 
 vi.setConfig({ testTimeout: 120_000, hookTimeout: 120_000 });
 
@@ -11,7 +12,11 @@ describe.skipIf(!RUN)("account", () => {
 
   beforeAll(async () => {
     const u = await db.user.create({
-      data: { displayName: "Throwaway Person", email: `throwaway-${Date.now()}@example.test` },
+      data: {
+        displayName: "Throwaway Person",
+        email: `throwaway-${Date.now()}@example.test`,
+        passwordHash: "$argon2id$secret-hash-that-must-never-be-exported",
+      },
     });
     userId = u.id;
   });
@@ -31,5 +36,21 @@ describe.skipIf(!RUN)("account", () => {
 
   it("reports a missing person", async () => {
     expect(await changeDisplayName("00000000-0000-4000-8000-000000000000", "X")).toBeNull();
+  });
+
+  it("exports the person's data and never the password hash", async () => {
+    const data = await buildExport(userId, null);
+    expect(data).not.toBeNull();
+    expect(data!.account.displayName).toBe("New Name");
+    expect(data!.account.signInMethods).toEqual(["password"]);
+    expect(data!.enrolments).toEqual([]);
+    expect(data!.assistiveTechnology).toBeNull();
+    const text = JSON.stringify(data);
+    expect(text).not.toContain("argon2");
+    expect(text).not.toContain("passwordHash");
+  });
+
+  it("reports a missing person for an export", async () => {
+    expect(await buildExport("00000000-0000-4000-8000-000000000000", null)).toBeNull();
   });
 });
