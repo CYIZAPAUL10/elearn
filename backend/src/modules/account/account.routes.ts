@@ -1,15 +1,19 @@
 import type { FastifyInstance } from "fastify";
 import { env } from "../../config/env";
 import { audit } from "../../lib/audit";
+import { db } from "../../lib/db";
 import { parseKeys } from "../at/keys";
-import { requireAuth } from "../auth/auth.plugin";
+import { SESSION_COOKIE, requireAuth } from "../auth/auth.plugin";
+import { verifyPassword } from "../auth/password";
 import { NOT_FOUND } from "../content/access";
 import { changeDisplayName } from "./account.service";
+import { DELETE_PHRASE, eraseAccount, phraseMatches } from "./delete.service";
 import { cleanDisplayName } from "./display-name";
 import { buildExport } from "./export.service";
 
-// Tests run many exports from one address, so the hourly limit applies outside tests only.
+// Tests call these routes many times from one address, so the limits apply outside tests only.
 const EXPORT_LIMIT = process.env.VITEST ? 10_000 : 5;
+const DELETE_LIMIT = process.env.VITEST ? 10_000 : 5;
 
 export async function accountRoutes(app: FastifyInstance) {
   const atKeys = env.AT_OPT_IN_ENABLED ? parseKeys(env.AT_ENCRYPTION_KEYS) : null;
@@ -49,6 +53,58 @@ export async function accountRoutes(app: FastifyInstance) {
         .header("Content-Disposition", `attachment; filename="my-data-${data.exportedAt.slice(0, 10)}.json"`)
         .header("Cache-Control", "no-store")
         .send(JSON.stringify(data, null, 2));
+    },
+  );
+
+  // What the deletion page needs to know: may this person delete, and must they enter a password?
+  app.get("/me/delete-account", { preHandler: requireAuth }, async (req, reply) => {
+    const me = await db.user.findUnique({
+      where: { id: req.auth!.user.id },
+      select: { passwordHash: true, roles: { select: { role: true } } },
+    });
+    if (!me) return reply.code(404).send(NOT_FOUND);
+    return {
+      allowed: me.roles.length === 1 && me.roles[0]!.role === "learner",
+      needsPassword: me.passwordHash !== null,
+      phrase: DELETE_PHRASE,
+    };
+  });
+
+  // Erases the person's own account at once. The phrase is checked first, then the role, then the password.
+  app.post(
+    "/me/delete-account",
+    { preHandler: requireAuth, config: { rateLimit: { max: DELETE_LIMIT, timeWindow: "10 minutes" } } },
+    async (req, reply) => {
+      const user = req.auth!.user;
+      const body = (req.body ?? {}) as { confirm?: unknown; password?: unknown };
+      if (!phraseMatches(body.confirm)) {
+        return reply.code(400).send({
+          error: "invalid_request",
+          message: `Type the words \u201C${DELETE_PHRASE}\u201D exactly as shown.`,
+        });
+      }
+
+      const me = await db.user.findUnique({ where: { id: user.id }, include: { roles: true } });
+      if (!me) return reply.code(404).send(NOT_FOUND);
+      if (me.roles.length !== 1 || me.roles[0]!.role !== "learner") {
+        return reply.code(403).send({
+          error: "forbidden",
+          message: "Only learners can delete their own account here. Ask an admin for help.",
+        });
+      }
+      if (me.passwordHash) {
+        const ok = typeof body.password === "string" && (await verifyPassword(me.passwordHash, body.password));
+        if (!ok) {
+          return reply.code(403).send({ error: "wrong_password", message: "The password is not correct." });
+        }
+      }
+
+      const result = await eraseAccount(user.id);
+      if (result !== "deleted") return reply.code(403).send({ error: "forbidden", message: "This account cannot be deleted." });
+
+      await audit({ actorId: user.id, action: "account.deleted", entityType: "user", entityId: user.id });
+      reply.clearCookie(SESSION_COOKIE, { path: "/" });
+      return { deleted: true };
     },
   );
 }

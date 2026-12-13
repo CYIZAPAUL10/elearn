@@ -64,6 +64,9 @@ export const ENDPOINTS: Endpoint[] = [
   // An empty name is sent on purpose: it is refused (400), so this test never renames anyone.
   { method: "POST", route: "/api/me/display-name", url: "/api/me/display-name", body: { displayName: "" }, expect: [401, 400, 400, 400, 400] },
   { method: "GET", route: "/api/me/data-export", url: "/api/me/data-export", expect: [401, 200, 200, 200, 200] },
+  { method: "GET", route: "/api/me/delete-account", url: "/api/me/delete-account", expect: [401, 200, 200, 200, 200] },
+  // An empty phrase is sent on purpose: it is refused (400) before anything is erased.
+  { method: "POST", route: "/api/me/delete-account", url: "/api/me/delete-account", body: { confirm: "" }, expect: [401, 400, 400, 400, 400] },
   { method: "POST", route: "/api/orgs/current/bulk-imports", url: "/api/orgs/current/bulk-imports", body: {}, expect: ADMIN_ONLY(400) },
   { method: "GET", route: "/api/orgs/current/bulk-imports", url: "/api/orgs/current/bulk-imports", expect: ADMIN_ONLY(200) },
   { method: "GET", route: "/api/orgs/current/bulk-imports/:id/errors.csv", url: `/api/orgs/current/bulk-imports/${UUID}/errors.csv`, expect: ADMIN_ONLY(404) },
