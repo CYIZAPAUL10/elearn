@@ -56,6 +56,11 @@ export const ENDPOINTS: Endpoint[] = [
   { method: "POST", route: "/api/orgs/current/members/:id/roles", url: `/api/orgs/current/members/${UUID}/roles`, body: { roles: ["learner"] }, expect: ADMIN_ONLY(404) },
   { method: "POST", route: "/api/orgs/current/members/:id/disable", url: `/api/orgs/current/members/${UUID}/disable`, expect: ADMIN_ONLY(404) },
   { method: "POST", route: "/api/orgs/current/members/:id/enable", url: `/api/orgs/current/members/${UUID}/enable`, expect: ADMIN_ONLY(404) },
+  // The AT opt-in is off by default, so every signed-in person gets "not found".
+  { method: "GET", route: "/api/me/at-profile", url: "/api/me/at-profile", expect: [401, 404, 404, 404, 404] },
+  { method: "POST", route: "/api/me/at-profile", url: "/api/me/at-profile", body: { selection: ["none"], agree: true }, expect: [401, 404, 404, 404, 404] },
+  { method: "POST", route: "/api/me/at-profile/withdraw", url: "/api/me/at-profile/withdraw", expect: [401, 404, 404, 404, 404] },
+  { method: "GET", route: "/api/orgs/current/at-summary", url: "/api/orgs/current/at-summary", expect: ADMIN_ONLY(404) },
   { method: "POST", route: "/api/orgs/current/bulk-imports", url: "/api/orgs/current/bulk-imports", body: {}, expect: ADMIN_ONLY(400) },
   { method: "GET", route: "/api/orgs/current/bulk-imports", url: "/api/orgs/current/bulk-imports", expect: ADMIN_ONLY(200) },
   { method: "GET", route: "/api/orgs/current/bulk-imports/:id/errors.csv", url: `/api/orgs/current/bulk-imports/${UUID}/errors.csv`, expect: ADMIN_ONLY(404) },

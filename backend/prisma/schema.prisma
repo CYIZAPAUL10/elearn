@@ -61,6 +61,7 @@ model User {
   mediaUploaded      MediaAsset[]        @relation("MediaUploader")
   quizAttempts       QuizAttempt[]
   certificates       Certificate[]
+  atProfile          UserAtProfile?
 
   @@index([organizationId])
   @@map("user")
@@ -441,4 +442,15 @@ model Certificate {
   @@index([enrollmentId])
   @@index([userId])
   @@map("certificate")
+}
+
+model UserAtProfile {
+  userId             String   @id @map("user_id") @db.Uuid
+  selfReport         String   @map("self_report")
+  consentAt          DateTime @map("consent_at")
+  consentTextVersion String   @map("consent_text_version")
+  updatedAt          DateTime @updatedAt @map("updated_at")
+  user               User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("user_at_profile")
 }

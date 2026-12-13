@@ -20,6 +20,7 @@ import { learnerQuizRoutes } from "./modules/quizzes/learner.routes";
 import { certificateRoutes } from "./modules/certificates/certificates.routes";
 import { enrollmentRoutes } from "./modules/content/enrollments.routes";
 import { reportRoutes } from "./modules/reports/reports.routes";
+import { atRoutes } from "./modules/at/at.routes";
 
 type HttpError = { statusCode?: number; code?: string; message?: string };
 
@@ -75,5 +76,6 @@ export function buildApp() {
   app.register(certificateRoutes, { prefix: "/api" });
   app.register(enrollmentRoutes, { prefix: "/api" });
   app.register(reportRoutes, { prefix: "/api" });
+  app.register(atRoutes, { prefix: "/api" });
   return app;
 }
