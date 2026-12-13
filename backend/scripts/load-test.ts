@@ -159,15 +159,32 @@ async function main() {
       }
     }
 
-    console.log("Measuring one learner on their own (baseline)...");
-    const base95: number[] = [];
-    for (let k = 0; k < 20; k++) {
-      for (const a of actions.slice(0, 3)) base95.push((await call(learners[0], a.method, a.path())).ms);
+      console.log("Measuring the database round-trip time...");
+    const pings: number[] = [];
+    for (let k = 0; k < 15; k++) {
+      const t0 = performance.now();
+      await db.$queryRaw`SELECT 1`;
+      pings.push(performance.now() - t0);
     }
+    const rtt = Math.max(1, percentile(pings, 50));
+    console.log(`Database round trip: ${rtt.toFixed(0)} ms (from a Frankfurt host this is about 2 ms).`);
+
+    console.log("Measuring one learner on their own (baseline, after a warm-up)...");
+    const base95: number[] = [];
+    const perAction: Record<string, { p50_ms: number; roundTrips: number }> = {};
+    for (const a of actions) {
+      await call(learners[0], a.method, a.path());
+      await call(learners[0], a.method, a.path());
+      const times: number[] = [];
+      for (let k = 0; k < 10; k++) times.push((await call(learners[0], a.method, a.path())).ms);
+      base95.push(...times);
+      const p50 = percentile(times, 50);
+      perAction[a.name] = { p50_ms: Math.round(p50), roundTrips: Math.round(p50 / rtt) };
+    }
+    console.table(perAction);
     const baselineP95 = percentile(base95, 95);
     const limit = Math.max(MIN_P95_LIMIT_MS, 3 * baselineP95);
-    console.log(`Baseline: p50 ${percentile(base95, 50).toFixed(0)} ms, p95 ${baselineP95.toFixed(0)} ms. Pass limit under load: p95 <= ${limit.toFixed(0)} ms.\n`);
-
+    console.log(`Baseline p95 ${baselineP95.toFixed(0)} ms. Pass limit under load: p95 <= ${limit.toFixed(0)} ms.\n`);
     let allPassed = true;
     const phases = [
       { label: "Normal day (about 100 requests per second)", think: [3000, 7000] },
