@@ -168,10 +168,17 @@ async function main() {
     }
     const rtt = Math.max(1, percentile(pings, 50));
     console.log(`Database round trip: ${rtt.toFixed(0)} ms (from a Frankfurt host this is about 2 ms).`);
-
+    type QueryEvent = { query: string; duration: number };
+    let recording: QueryEvent[] | null = null;
+    const counting = process.env.QUERY_LOG === "1";
+    if (counting) {
+      (db as unknown as { $on(e: "query", cb: (ev: QueryEvent) => void): void }).$on("query", (ev) =>
+        recording?.push(ev),
+      );
+    }
     console.log("Measuring one learner on their own (baseline, after a warm-up)...");
     const base95: number[] = [];
-    const perAction: Record<string, { p50_ms: number; roundTrips: number }> = {};
+    const perAction: Record<string, { p50_ms: number; roundTrips: number; queries: number; dbMs: number }> = {};
     for (const a of actions) {
       await call(learners[0], a.method, a.path());
       await call(learners[0], a.method, a.path());
@@ -179,7 +186,23 @@ async function main() {
       for (let k = 0; k < 10; k++) times.push((await call(learners[0], a.method, a.path())).ms);
       base95.push(...times);
       const p50 = percentile(times, 50);
-      perAction[a.name] = { p50_ms: Math.round(p50), roundTrips: Math.round(p50 / rtt) };
+      let queries = 0;
+      let dbMs = 0;
+      if (counting) {
+        recording = [];
+        await call(learners[0], a.method, a.path());
+        const seen: QueryEvent[] = recording;
+        recording = null;
+        queries = seen.length;
+        dbMs = Math.round(seen.reduce((sum, q) => sum + q.duration, 0));
+        if (process.env.LOAD_SHOW_SQL === "1") {
+          console.log(`--- ${a.name}`);
+          for (const q of seen) {
+            console.log(`${String(Math.round(q.duration)).padStart(5)} ms  ${q.query.replace(/\s+/g, " ").slice(0, 110)}`);
+          }
+        }
+      }
+      perAction[a.name] = { p50_ms: Math.round(p50), roundTrips: Math.round(p50 / rtt), queries, dbMs };
     }
     console.table(perAction);
     const baselineP95 = percentile(base95, 95);
