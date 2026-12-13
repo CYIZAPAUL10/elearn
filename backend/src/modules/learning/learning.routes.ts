@@ -166,15 +166,15 @@ export async function learningRoutes(app: FastifyInstance) {
     const course = await findEnrolledCourse(user.id, (req.params as Params).courseId);
     if (!course) return reply.code(404).send(NOT_FOUND);
 
-    const mods = (await outlines([course.id], user.id)).get(course.id) ?? [];
-        const s = summarize(mods);
-    const [done, cert] = await Promise.all([
-      loadCompletion(user.id, course.id),
+    const [byCourse, cert] = await Promise.all([
+      outlines([course.id], user.id),
       db.certificate.findFirst({
         where: { userId: user.id, courseId: course.id, supersededAt: null },
         select: { id: true },
       }),
     ]);
+    const mods = byCourse.get(course.id) ?? [];
+    const s = summarize(mods);
     return {
       course: {
         id: course.id,
@@ -185,7 +185,7 @@ export async function learningRoutes(app: FastifyInstance) {
       },
       modules: publicModules(mods),
       progress: { requiredLessons: s.requiredLessons, completedRequired: s.completedRequired, percent: s.percent },
-      completion: { complete: done.complete, certificateId: cert?.id ?? null },
+      completion: { complete: s.complete, certificateId: cert?.id ?? null },
     };
   });
 
@@ -327,17 +327,15 @@ export async function learningRoutes(app: FastifyInstance) {
 
     const method = auto ? "auto" : "manual";
     const now = new Date();
-    const row = await db.lessonProgress.upsert({
-      where: { userId_lessonId: { userId: user.id, lessonId } },
-      create: { userId: user.id, lessonId, status: "complete", completedAt: now, completionMethod: method },
-      update: {},
+    // Two plain statements, no transaction: create if missing, then finish it if it is not finished.
+    await db.lessonProgress.createMany({
+      data: [{ userId: user.id, lessonId, status: "complete", completedAt: now, completionMethod: method }],
+      skipDuplicates: true,
     });
-    if (row.status !== "complete") {
-      await db.lessonProgress.update({
-        where: { id: row.id },
-        data: { status: "complete", completedAt: now, completionMethod: method },
-      });
-    }
+    await db.lessonProgress.updateMany({
+      where: { userId: user.id, lessonId, status: { not: "complete" } },
+      data: { status: "complete", completedAt: now, completionMethod: method },
+    });
     void queueCertificateIfComplete(user.id, course.id);
     return { status: "complete" };
   });
