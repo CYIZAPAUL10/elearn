@@ -46,7 +46,15 @@ export default async function AccountPage({ searchParams }: { searchParams: Prom
           <a href="/account/data-export">Download a copy of my data (JSON file)</a>
         </p>
       </section>
-
+      {user.roles.length === 1 && user.roles[0] === "learner" ? (
+        <section aria-labelledby="delete-heading" className={styles.section}>
+          <h2 id="delete-heading">Delete your account</h2>
+          <p>You can erase your account and your learning records. This cannot be undone.</p>
+          <p>
+            <Link href="/account/delete">Delete my account</Link>
+          </p>
+        </section>
+      ) : null}
       <section aria-labelledby="more-heading" className={styles.section}>
         <h2 id="more-heading">More</h2>
         <ul>
