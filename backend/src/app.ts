@@ -26,12 +26,12 @@ import { serializeRequest } from "./lib/log-redact";
 
 type HttpError = { statusCode?: number; code?: string; message?: string };
 
-export function buildApp() {
+export function buildApp(options: { logLevel?: string } = {}) {
   // trustProxy: requests arrive through the Next.js proxy, so the client IP
   // comes from X-Forwarded-For. In production the API must not be reachable
   // from the internet directly, or this header could be spoofed.
   const app = Fastify({
-    logger: { serializers: { req: serializeRequest } },
+    logger: { level: options.logLevel ?? "info", serializers: { req: serializeRequest } },
     trustProxy: true,
   });
 
