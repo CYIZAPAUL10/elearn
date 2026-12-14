@@ -1,0 +1,65 @@
+.layout {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-8);
+  align-items: flex-start;
+  margin-top: var(--space-8);
+}
+
+.courses {
+  flex: 999 1 36rem;
+  min-width: 0;
+}
+
+.side {
+  flex: 1 1 16rem;
+  min-width: 0;
+}
+
+.sectionTitle {
+  margin: 0 0 var(--space-5);
+}
+
+.links {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.link {
+  display: flex;
+  gap: var(--space-3);
+  align-items: center;
+  min-height: 3.75rem;
+  padding: var(--space-3) var(--space-4);
+  font-weight: 600;
+  text-decoration: none;
+  background: var(--color-surface);
+  border: 0.0625rem solid var(--color-border-soft);
+  border-radius: var(--radius-3);
+}
+
+.link:hover {
+  background: var(--color-hover);
+}
+
+.linkText {
+  flex: 1;
+}
+
+.join {
+  max-width: 40rem;
+  margin-top: var(--space-8);
+  padding: var(--space-6);
+  background: var(--color-surface);
+  border: 0.0625rem solid var(--color-border-soft);
+  border-radius: var(--radius-3);
+  box-shadow: var(--shadow-card);
+}
+
+.join h2 {
+  margin-top: 0;
+}

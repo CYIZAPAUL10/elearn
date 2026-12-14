@@ -1,0 +1,98 @@
+.hero {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-6) var(--space-8);
+  align-items: center;
+  padding: var(--space-8);
+  color: var(--header-text);
+  background: var(--header-bg);
+  border: 0.125rem solid var(--color-border-soft);
+  border-radius: var(--radius-4);
+}
+
+.main {
+  flex: 1 1 22rem;
+  min-width: 0;
+}
+
+.eyebrow {
+  margin: 0 0 var(--space-2);
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: var(--header-accent);
+}
+
+.title {
+  margin: 0 0 var(--space-3);
+}
+
+.lead {
+  max-width: 46ch;
+  margin: 0 0 var(--space-3);
+  color: var(--header-muted);
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+  margin-top: var(--space-5);
+}
+
+.primary,
+.ghost {
+  display: inline-flex;
+  gap: var(--space-2);
+  align-items: center;
+  min-height: 3rem;
+  padding: 0 var(--space-5);
+  font-weight: 700;
+  text-decoration: none;
+  border: 0.125rem solid var(--header-accent);
+  border-radius: var(--radius-2);
+}
+
+.primary {
+  color: var(--header-accent-text);
+  background: var(--header-accent);
+}
+
+.primary:hover {
+  filter: brightness(1.1);
+}
+
+.ghost {
+  color: var(--header-text);
+  border-color: var(--header-outline);
+}
+
+.ghost:hover {
+  background: var(--header-hover);
+}
+
+.resume {
+  flex: 1 1 18rem;
+  min-width: 0;
+  padding: var(--space-5);
+  background: rgb(255 255 255 / 8%);
+  border: 0.0625rem solid var(--header-outline);
+  border-radius: var(--radius-3);
+}
+
+.resumeLabel {
+  margin: 0 0 var(--space-1);
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--header-muted);
+}
+
+.resumeTitle {
+  margin: 0 0 var(--space-3);
+  font-size: var(--step-1);
+  font-weight: 700;
+}
+
+.hero a:focus-visible {
+  outline-color: var(--header-focus);
+  box-shadow: 0 0 0 0.3125rem var(--header-focus-outer);
+}
