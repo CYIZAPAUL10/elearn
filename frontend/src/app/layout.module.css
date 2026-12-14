@@ -17,6 +17,7 @@
   color: var(--header-text);
   background: var(--header-bg);
   border-bottom: 0.25rem solid var(--header-accent);
+  position: relative;
 }
 
 .headerInner {

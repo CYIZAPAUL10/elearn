@@ -1,0 +1,53 @@
+.toggle {
+  display: none;
+}
+
+@media (width <= 40rem) {
+  .toggle {
+    display: inline-flex;
+    gap: var(--space-2);
+    align-items: center;
+    min-height: var(--target-min);
+    padding: 0 var(--space-4);
+    font: inherit;
+    font-weight: 600;
+    color: var(--header-text);
+    cursor: pointer;
+    background: transparent;
+    border: 0.125rem solid var(--header-outline);
+    border-radius: var(--radius-2);
+  }
+
+  .toggle:hover {
+    background: var(--header-hover);
+  }
+
+  .toggle:focus-visible {
+    outline-color: var(--header-focus);
+    box-shadow: 0 0 0 0.3125rem var(--header-focus-outer);
+  }
+
+  .ready .panel {
+    position: absolute;
+    inset-inline: 0;
+    top: 100%;
+    z-index: 40;
+    padding: var(--space-3) var(--space-4) var(--space-4);
+    background: var(--header-bg);
+    border-bottom: 0.25rem solid var(--header-accent);
+    box-shadow: var(--shadow-pop);
+  }
+
+  .ready .closed {
+    display: none;
+  }
+
+  .ready .panel ul {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .ready .panel a {
+    width: 100%;
+  }
+}

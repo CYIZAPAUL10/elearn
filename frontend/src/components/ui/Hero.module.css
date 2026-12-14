@@ -45,6 +45,8 @@
   gap: var(--space-2);
   align-items: center;
   min-height: 3rem;
+  max-width: 100%;
+  overflow-wrap: anywhere;
   padding: 0 var(--space-5);
   font-weight: 700;
   text-decoration: none;
@@ -95,4 +97,10 @@
 .hero a:focus-visible {
   outline-color: var(--header-focus);
   box-shadow: 0 0 0 0.3125rem var(--header-focus-outer);
+}
+
+@media (width <= 40rem) {
+  .hero {
+    padding: var(--space-5);
+  }
 }

@@ -5,6 +5,7 @@ import "./globals.css";
 import styles from "./layout.module.css";
 import { logoutAction } from "./actions/auth";
 import { NavLink } from "@/components/ui/NavLink";
+import { PrimaryNav } from "@/components/ui/PrimaryNav";
 import { ThemeSwitch } from "@/components/ui/ThemeSwitch";
 import { UserMenu } from "@/components/ui/UserMenu";
 import { prefsToAttributes } from "@/lib/prefs";
@@ -64,7 +65,7 @@ export default async function RootLayout({
               </span>
             </Link>
             <div className={styles.actions}>
-              <nav aria-label="Primary" className={styles.nav}>
+              <nav aria-label="Primary" className={styles.nav}><PrimaryNav>
                 <ul>
                   {user ? (
                     <>
@@ -106,7 +107,7 @@ export default async function RootLayout({
                     </>
                   )}
                 </ul>
-              </nav>
+              </PrimaryNav></nav>
               <ThemeSwitch theme={prefs.theme} />
               {user ? <UserMenu signOutAction={logoutAction} /> : null}
             </div>

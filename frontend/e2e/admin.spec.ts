@@ -1,5 +1,6 @@
 import AxeBuilder from "@axe-core/playwright";
 import { test, expect } from "@playwright/test";
+import { hydrated } from "./helpers";
 
 test("the admin page sends signed-out visitors to sign in", async ({ page }) => {
   await page.goto("/admin");
@@ -32,6 +33,7 @@ test("the reset code page is accessible", async ({ page }) => {
 test("the reset code form reports missing fields", async ({ page }) => {
   await page.goto("/reset-password");
   await page.waitForLoadState("networkidle");
+  await hydrated(page);
   await page.getByRole("button", { name: "Change password" }).click();
   const summary = page.locator("[data-error-summary]");
   await expect(summary).toBeFocused();
