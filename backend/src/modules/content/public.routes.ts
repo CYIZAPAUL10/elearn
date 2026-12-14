@@ -6,7 +6,7 @@ import { NOT_FOUND, parseId } from "./access";
 const FEATURED = 3;
 const publishedLessons = () => ({ deletedAt: null, publishedAt: { not: null } });
 export async function publicCourseRoutes(app: FastifyInstance) {
-  app.get("/public/courses", async (_req, reply) => {
+  app.get("/public/courses", { config: { rateLimit: { max: 60, timeWindow: "1 minute" } } }, async (_req, reply) => {
     const courses = await db.course.findMany({
       where: { state: "published" },
       orderBy: { publishedAt: "desc" },
@@ -25,7 +25,7 @@ export async function publicCourseRoutes(app: FastifyInstance) {
     reply.header("cache-control", "public, max-age=60");
     return { courses: courses.map((c) => ({ ...c, lessonCount: totals.get(c.id) ?? 0 })) };
   });
-  app.get("/public/courses/:courseId", async (req, reply) => {
+  app.get("/public/courses/:courseId", { config: { rateLimit: { max: 60, timeWindow: "1 minute" } } }, async (req, reply) => {
     const id = parseId((req.params as { courseId?: string }).courseId);
     if (!id) return reply.code(404).send(NOT_FOUND);
     const course = await db.course.findFirst({

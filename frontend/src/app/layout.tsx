@@ -121,7 +121,7 @@ export default async function RootLayout({
                   <a className={styles.footerLink} href="#main">Back to top</a>
                 </li>
                 <li>
-                  <a className={styles.footerLink} href="mailto:accessibility@example.org">Report an accessibility problem</a>
+                  <a className={styles.footerLink} href="mailto:accessibility@rata.rw">Report an accessibility problem</a>
                 </li>
               </ul>
             </nav>
