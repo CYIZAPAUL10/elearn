@@ -1,9 +1,11 @@
 "use server";
 
 import { cookies } from "next/headers";
+import { revalidatePath } from "next/cache";
 import { apiPost } from "@/lib/api";
 import { DEFAULT_PREFS, parsePrefs, type Prefs } from "@/lib/prefs";
-import { clearCookiePrefs, setCookiePrefs } from "@/lib/prefs.server";
+import { clearCookiePrefs, resolvePrefs, setCookiePrefs } from "@/lib/prefs.server";
+import { getCurrentUser } from "@/lib/session";
 
 export type PrefsState = {
   prefs: Prefs;
@@ -37,4 +39,12 @@ export async function savePreferencesAction(
   await setCookiePrefs(prefs);
   const ok = signedIn ? await account("/me/preferences", prefs) : true;
   return { prefs, at, outcome: ok ? "saved" : "device_only" };
+}// The header switch. Changes only the colour theme and keeps every other choice.
+export async function setThemeAction(theme: string): Promise<void> {
+  if (theme !== "light" && theme !== "dark") return;
+  const user = await getCurrentUser();
+  const prefs: Prefs = { ...(await resolvePrefs(user)), theme };
+  await setCookiePrefs(prefs);
+  if (user) await account("/me/preferences", prefs);
+  revalidatePath("/", "layout");
 }

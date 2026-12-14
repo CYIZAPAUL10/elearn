@@ -1,0 +1,22 @@
+.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 2.75rem;
+  min-height: 2.75rem;
+  padding: 0 var(--space-2);
+  color: var(--header-text);
+  cursor: pointer;
+  background: transparent;
+  border: 0.125rem solid var(--header-outline);
+  border-radius: var(--radius-2);
+}
+
+.button:hover {
+  background: var(--header-hover);
+}
+
+.button:focus-visible {
+  outline: 0.1875rem solid var(--header-focus);
+  outline-offset: 0.125rem;
+}
