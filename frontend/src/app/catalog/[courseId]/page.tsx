@@ -2,15 +2,26 @@ import type { Metadata } from "next";
 import { ArrowRight, BookOpen, Building2, Clock } from "lucide-react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { enrolAction } from "@/app/actions/enrol";
 import Breadcrumb from "@/components/learner/Breadcrumb";
 import styles from "@/components/learner/CoursePage.module.css";
 import facts from "@/components/learner/QuizInfo.module.css";
 import Icon from "@/components/ui/Icon";
+import SubmitButton from "@/components/ui/SubmitButton";
+import UrlNotice from "@/components/ui/UrlNotice";
 import { getCourseView, isUuid } from "@/lib/learning";
 import { getPublicCourse } from "@/lib/public-courses";
 import { durationLabel, lessonsLabel } from "@/lib/public-courses-format";
 import { getCurrentUser } from "@/lib/session";
-type Props = { params: Promise<{ courseId: string }> };
+type Props = {
+  params: Promise<{ courseId: string }>;
+  searchParams: Promise<{ notice?: string }>;
+};
+const NOTICES: Record<string, string> = {
+  enrol_closed: "Your organisation ended your enrolment in this course. Ask them to enrol you again.",
+  enrol_failed: "We could not enrol you. Please try again.",
+  enrol_unavailable: "You cannot enrol in this course. Check that you have joined your organisation.",
+};
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { courseId } = await params;
   if (!isUuid(courseId)) return { title: "Course not found" };
@@ -18,8 +29,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   if (!result.ok) return { title: "Course" };
   return { title: result.data.course.title, description: result.data.course.description || undefined };
 }
-export default async function CatalogCoursePage({ params }: Props) {
-  const { courseId } = await params;
+export default async function CatalogCoursePage({ params, searchParams }: Props) {
+  const [{ courseId }, { notice }] = await Promise.all([params, searchParams]);
   if (!isUuid(courseId)) notFound();
   const result = await getPublicCourse(courseId);
   if (!result.ok) {
@@ -36,10 +47,14 @@ export default async function CatalogCoursePage({ params }: Props) {
   const user = await getCurrentUser();
   const mine = user ? await getCourseView(courseId) : null;
   const enrolled = mine?.ok === true;
+  const message = notice ? NOTICES[notice] : undefined;
   return (
     <div className="page-wide">
       <div className={styles.stack}>
-        <Breadcrumb items={[{ label: "Home", href: "/" }, { label: course.title }]} />
+        {message ? <UrlNotice message={message} /> : null}
+        <Breadcrumb
+          items={[{ label: "Home", href: "/" }, { label: "Courses", href: "/catalog" }, { label: course.title }]}
+        />
         <h1 className={styles.title}>{course.title}</h1>
         {course.description ? <p className={styles.description}>{course.description}</p> : null}
         <section className={styles.panel} aria-labelledby="facts-heading">
@@ -82,23 +97,26 @@ export default async function CatalogCoursePage({ params }: Props) {
           </section>
         ) : null}
         <section className={styles.panel} aria-labelledby="join-heading">
-          <h2 id="join-heading">{enrolled ? "You are enrolled" : "How to take this course"}</h2>
+          <h2 id="join-heading">{enrolled ? "You are enrolled" : "Take this course"}</h2>
           {enrolled ? (
             <Link className={styles.cta} href={`/courses/${course.id}`} prefetch={false}>
               Go to the course
               <Icon icon={ArrowRight} />
             </Link>
+          ) : user && user.organizationId ? (
+            <form action={enrolAction}>
+              <input type="hidden" name="courseId" value={course.id} />
+              <p>Enrol yourself to start learning. It is free and you can begin straight away.</p>
+              <SubmitButton>Enrol in this course</SubmitButton>
+            </form>
           ) : user ? (
             <p>
-              You are signed in, but you are not enrolled in this course yet. Your organisation enrols people
-              in courses. Ask them to add you.
+              To enrol, first join your organisation. You can do that from your{" "}
+              <Link href="/dashboard">dashboard</Link>.
             </p>
           ) : (
             <>
-              <p>
-                Create an account, then your organisation enrols you in the course. If you already have an
-                account, sign in.
-              </p>
+              <p>Create an account, then enrol yourself in this course. If you already have an account, sign in.</p>
               <Link className={styles.cta} href="/register" prefetch={false}>
                 Create an account
                 <Icon icon={ArrowRight} />

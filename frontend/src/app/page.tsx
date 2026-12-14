@@ -62,6 +62,9 @@ export default async function HomePage() {
       {featured.length > 0 ? (
         <section aria-labelledby="featured-heading" className={styles.featured}>
           <h2 id="featured-heading">Featured courses</h2>
+          <p>
+            <Link href="/catalog">See all courses</Link>
+          </p>
           <ul className={grid.grid}>
             {featured.map((c) => (
               <PublicCourseCard key={c.id} course={c} />

@@ -6,11 +6,12 @@ import { NOT_FOUND, parseId } from "./access";
 const FEATURED = 3;
 const publishedLessons = () => ({ deletedAt: null, publishedAt: { not: null } });
 export async function publicCourseRoutes(app: FastifyInstance) {
-  app.get("/public/courses", { config: { rateLimit: { max: 60, timeWindow: "1 minute" } } }, async (_req, reply) => {
+  app.get("/public/courses", { config: { rateLimit: { max: 60, timeWindow: "1 minute" } } }, async (req, reply) => {
+    const all = (req.query as { all?: string }).all === "true";
     const courses = await db.course.findMany({
       where: { state: "published" },
       orderBy: { publishedAt: "desc" },
-      take: FEATURED,
+      take: all ? 100 : FEATURED,
       select: { id: true, title: true, description: true, estimatedMinutes: true },
     });
     const modules =

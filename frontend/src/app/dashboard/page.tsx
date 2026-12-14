@@ -96,7 +96,7 @@ export default async function DashboardPage({
           {!courses.ok ? (
             <p>We could not load your courses. Please try again in a few minutes.</p>
           ) : courses.data.courses.length === 0 ? (
-            <EmptyState icon={BookOpen} title="No courses yet">You are not enrolled in any course yet. Your organisation enrols you in courses, and they will appear here.</EmptyState>
+            <EmptyState icon={BookOpen} title="No courses yet">You are not enrolled in any course yet. Browse the course list and enrol yourself, and your courses will appear here. <Link href="/catalog">Browse courses</Link></EmptyState>
           ) : (
             <ul className={grid.grid}>
               {courses.data.courses.map((c) => (

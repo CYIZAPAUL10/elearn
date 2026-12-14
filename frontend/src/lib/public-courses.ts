@@ -37,4 +37,7 @@ export async function getFeaturedCourses(): Promise<PublicCourse[]> {
 }
 export const getPublicCourse = cache((courseId: string) =>
   getPublic<PublicCourseDetail>(`/public/courses/${courseId}`),
-);
+);export async function getAllCourses(): Promise<PublicCourse[]> {
+  const result = await getPublic<{ courses: PublicCourse[] }>("/public/courses?all=true");
+  return result.ok ? result.data.courses : [];
+}

@@ -71,6 +71,9 @@ export default async function RootLayout({
                       <li>
                         <NavLink href="/dashboard">Dashboard</NavLink>
                       </li>
+                      <li>
+                        <NavLink href="/catalog">Courses</NavLink>
+                      </li>
                       {canStudio ? (
                         <li>
                           <NavLink href="/studio">Course studio</NavLink>
@@ -84,6 +87,9 @@ export default async function RootLayout({
                     </>
                   ) : (
                     <>
+                      <li>
+                        <NavLink href="/catalog">Courses</NavLink>
+                      </li>
                       <li>
                         <NavLink href="/login">Sign in</NavLink>
                       </li>

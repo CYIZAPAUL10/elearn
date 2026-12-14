@@ -2,6 +2,7 @@ import type { FastifyInstance } from "fastify";
 import { z } from "zod";
 import { audit } from "../../lib/audit";
 import { db } from "../../lib/db";
+import { requireAuth } from "../auth/auth.plugin";
 import { requireRole } from "../auth/policy";
 import { NOT_FOUND, findManageableCourse, parseId } from "./access";
 import { enrollUsers } from "./enrollment.service";
@@ -11,6 +12,35 @@ type Params = { courseId?: string; userId?: string };
 
 export async function enrollmentRoutes(app: FastifyInstance) {
   const adminOnly = requireRole("admin");
+  // A signed-in member of the organisation enrols THEMSELVES in a published course of that organisation.
+  // Anything else is "not found". A person an admin withdrew cannot come back on their own.
+  app.post(
+    "/me/courses/:courseId/enroll",
+    { preHandler: requireAuth, config: { rateLimit: { max: 20, timeWindow: "1 minute" } } },
+    async (req, reply) => {
+      const user = req.auth!.user;
+      const id = parseId((req.params as Params).courseId);
+      if (!id || !user.organizationId) return reply.code(404).send(NOT_FOUND);
+      const course = await db.course.findFirst({
+        where: { id, state: "published", organizationId: user.organizationId },
+        select: { id: true, organizationId: true },
+      });
+      if (!course) return reply.code(404).send(NOT_FOUND);
+      const existing = await db.enrollment.findUnique({
+        where: { userId_courseId: { userId: user.id, courseId: course.id } },
+        select: { status: true },
+      });
+      if (existing?.status === "active") return { status: "already_enrolled" };
+      if (existing) {
+        return reply.code(409).send({
+          error: "enrollment_closed",
+          message: "Your organisation ended your enrolment in this course. Ask them to enrol you again.",
+        });
+      }
+      await enrollUsers(user.id, course, [user.id]);
+      return { status: "enrolled" };
+    },
+  );
 
   // Enrol many people at once. Only counts come back, never who exists elsewhere.
   app.post(
