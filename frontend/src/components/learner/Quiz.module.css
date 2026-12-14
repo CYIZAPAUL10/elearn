@@ -1,8 +1,15 @@
 .question {
-  margin-block: var(--space-4);
-  padding: var(--space-4);
-  border: 0.125rem solid var(--color-border);
-  border-radius: 0.25rem;
+  margin-block: var(--space-5);
+  padding: var(--space-5);
+  background: var(--color-surface);
+  border: 0.0625rem solid var(--color-border);
+  border-radius: var(--radius-3);
+  box-shadow: var(--shadow-card);
+}
+
+.question legend {
+  padding-inline: var(--space-2);
+  font-weight: 700;
 }
 
 .points {
@@ -10,18 +17,50 @@
   color: var(--color-text-muted);
 }
 
+/* Each answer is one wide row, so the whole row is the target, not just the small circle */
 .choice {
   display: flex;
-  align-items: center;
   gap: var(--space-3);
+  align-items: center;
   min-height: var(--target-min);
+  margin-block: var(--space-2);
+  padding: 0 var(--space-4);
+  background: var(--color-bg);
+  border: 0.125rem solid var(--color-border-soft);
+  border-radius: var(--radius-2);
+}
+
+.choice:hover {
+  background: var(--color-hover);
+  border-color: var(--color-border);
+}
+
+.choice:focus-within {
+  outline: 0.1875rem solid var(--color-focus);
+  outline-offset: 0.125rem;
+}
+
+.choice input {
+  flex-shrink: 0;
+  width: 1.5rem;
+  height: 1.5rem;
+  accent-color: var(--color-primary);
+}
+
+.choice label {
+  flex: 1;
+  padding-block: var(--space-3);
+  cursor: pointer;
 }
 
 /* A thick border and a text verdict: the result never relies on colour */
 .result {
-  margin-block: var(--space-4);
-  padding: var(--space-4);
+  margin-block: var(--space-5);
+  padding: var(--space-6);
+  background: var(--color-surface);
   border: 0.3125rem solid var(--color-border);
+  border-radius: var(--radius-3);
+  box-shadow: var(--shadow-card);
 }
 
 .result h2 {
@@ -29,11 +68,25 @@
 }
 
 .items {
-  padding-inline-start: var(--space-6);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
 }
 
 .item {
-  margin-block: var(--space-3);
+  padding: var(--space-3) var(--space-4);
+  background: var(--color-bg);
+  border: 0.0625rem solid var(--color-border-soft);
+  border-inline-start: 0.375rem solid var(--color-border);
+  border-radius: var(--radius-2);
+}
+
+.item p {
+  margin-block: var(--space-2) 0;
+  color: var(--color-text-muted);
 }
 
 .saveNote {
@@ -41,12 +94,18 @@
 }
 
 .timer {
-  margin-block: var(--space-4);
-  padding: var(--space-4);
+  margin-block: var(--space-5);
+  padding: var(--space-5);
+  background: var(--color-surface);
   border: 0.125rem solid var(--color-border);
-  border-radius: 0.25rem;
+  border-radius: var(--radius-3);
+  box-shadow: var(--shadow-card);
 }
 
 .timer h2 {
   margin-top: 0;
+}
+
+.timer strong {
+  font-size: var(--step-1);
 }
