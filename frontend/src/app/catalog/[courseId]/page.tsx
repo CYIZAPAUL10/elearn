@@ -47,6 +47,7 @@ export default async function CatalogCoursePage({ params, searchParams }: Props)
   const user = await getCurrentUser();
   const mine = user ? await getCourseView(courseId) : null;
   const enrolled = mine?.ok === true;
+  const manages = user ? user.roles.includes("instructor") || user.roles.includes("admin") : false;
   const message = notice ? NOTICES[notice] : undefined;
   return (
     <div className="page-wide">
@@ -103,6 +104,11 @@ export default async function CatalogCoursePage({ params, searchParams }: Props)
               Go to the course
               <Icon icon={ArrowRight} />
             </Link>
+          ) : user && manages ? (
+            <p>
+              You manage courses, so you do not enrol in them. To change this course, open the{" "}
+              <Link href="/studio">course studio</Link>.
+            </p>
           ) : user && user.organizationId ? (
             <form action={enrolAction}>
               <input type="hidden" name="courseId" value={course.id} />
