@@ -1,4 +1,6 @@
 import type { Metadata } from "next";
+import { Accessibility, ClipboardList, FileUp, GraduationCap, Users } from "lucide-react";
+import type { LucideIcon } from "lucide-react";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { revokeJoinCodeAction } from "@/app/actions/admin";
@@ -6,14 +8,14 @@ import InvitePeopleForm from "@/components/admin/InvitePeopleForm";
 import JoinCodeForm from "@/components/admin/JoinCodeForm";
 import ResetCodeForm from "@/components/admin/ResetCodeForm";
 import PageNotice from "@/components/auth/PageNotice";
+import Icon from "@/components/ui/Icon";
 import UrlNotice from "@/components/ui/UrlNotice";
 import { apiFetch } from "@/lib/api";
 import { getCurrentUser, getOrganization } from "@/lib/session";
 import styles from "./admin.module.css";
+import tiles from "./tiles.module.css";
 import { getAtSummary } from "@/lib/at.server";
-
 export const metadata: Metadata = { title: "Manage your organisation" };
-
 type PendingInvitation = { id: string; email: string; roles: string[]; expiresAt: string };
 type JoinCode = { id: string; code: string; maxUses: number; usesCount: number; expiresAt: string };
 type Member = {
@@ -23,7 +25,6 @@ type Member = {
   username: string | null;
   roles: string[];
 };
-
 const NOTICES: Record<string, { text: string; ok: boolean }> = {
   code_revoked: { text: "The join code was revoked.", ok: true },
   code_revoke_failed: {
@@ -31,7 +32,6 @@ const NOTICES: Record<string, { text: string; ok: boolean }> = {
     ok: false,
   },
 };
-
 async function load<T>(path: string, key: string): Promise<T[] | null> {
   try {
     const res = await apiFetch(path);
@@ -42,7 +42,6 @@ async function load<T>(path: string, key: string): Promise<T[] | null> {
     return null;
   }
 }
-
 function formatDate(iso: string) {
   return new Date(iso).toLocaleDateString("en-GB", {
     day: "numeric",
@@ -51,7 +50,6 @@ function formatDate(iso: string) {
     timeZone: "UTC",
   });
 }
-
 export default async function AdminPage({
   searchParams,
 }: {
@@ -59,7 +57,6 @@ export default async function AdminPage({
 }) {
   const user = await getCurrentUser();
   if (!user) redirect("/login");
-
   if (!user.roles.includes("admin")) {
     return (
       <>
@@ -68,7 +65,6 @@ export default async function AdminPage({
       </>
     );
   }
-
   const [org, invitations, codes, members, { notice }] = await Promise.all([
     getOrganization(),
     load<PendingInvitation>("/orgs/current/invitations", "invitations"),
@@ -78,35 +74,38 @@ export default async function AdminPage({
   ]);
   const at = await getAtSummary();
   const flash = notice && Object.hasOwn(NOTICES, notice) ? NOTICES[notice] : null;
-
+  const tools: Array<{ href: string; label: string; icon: LucideIcon }> = [
+    { href: "/admin/enrolments", label: "Enrol people in courses", icon: GraduationCap },
+    { href: "/admin/people", label: "Manage people, roles and access", icon: Users },
+    { href: "/admin/import", label: "Import invitations from a file", icon: FileUp },
+    { href: "/admin/reports", label: "Progress and completion reports", icon: ClipboardList },
+  ];
+  if (at.ok) {
+    tools.push({ href: "/admin/at", label: "Assistive technology totals", icon: Accessibility });
+  }
   return (
-    <>
+    <div className="page-wide">
       <h1>Manage {org?.name ?? "your organisation"}</h1>
       {flash?.ok ? <UrlNotice message={flash.text} /> : null}
       {flash && !flash.ok ? <PageNotice message={flash.text} /> : null}
-
-      <p>
-        <Link href="/admin/enrolments">Enrol people in courses</Link>
-      </p>
-            <p>
-        <Link href="/admin/people">Manage people, roles and access</Link>
-      </p>
-      <p>
-        <Link href="/admin/import">Import invitations from a file</Link>
-      </p>
-            <p>
-        <Link href="/admin/reports">Progress and completion reports</Link>
-      </p>
-            {at.ok ? (
-        <p>
-          <Link href="/admin/at">Assistive technology totals</Link>
-        </p>
-      ) : null}
+      <nav aria-label="Organisation tools">
+        <ul className={tiles.tiles}>
+          {tools.map((t) => (
+            <li key={t.href}>
+              <Link className={tiles.tile} href={t.href}>
+                <span className={tiles.plate}>
+                  <Icon icon={t.icon} />
+                </span>
+                <span>{t.label}</span>
+              </Link>
+            </li>
+          ))}
+        </ul>
+      </nav>
       <section aria-labelledby="invite-heading" className={styles.section}>
         <h2 id="invite-heading">Invite people by email</h2>
         <InvitePeopleForm />
       </section>
-
       <section aria-labelledby="pending-heading" className={styles.section}>
         <h2 id="pending-heading">Pending invitations</h2>
         {invitations === null ? (
@@ -136,7 +135,6 @@ export default async function AdminPage({
           </div>
         )}
       </section>
-
       <section aria-labelledby="codes-heading" className={styles.section}>
         <h2 id="codes-heading">Join codes</h2>
         <p>
@@ -184,7 +182,6 @@ export default async function AdminPage({
           </div>
         )}
       </section>
-
       <section aria-labelledby="members-heading" className={styles.section}>
         <h2 id="members-heading">People in your organisation</h2>
         <p>
@@ -221,7 +218,7 @@ export default async function AdminPage({
                           <ResetCodeForm userId={m.id} name={m.displayName} />
                         ) : (
                           <>
-                          <span aria-hidden="true">{"\u2014"}</span>
+                            <span aria-hidden="true">{"\u2014"}</span>
                             <span className={styles.visuallyHidden}>Not available</span>
                           </>
                         )}
@@ -234,6 +231,6 @@ export default async function AdminPage({
           </div>
         )}
       </section>
-    </>
+    </div>
   );
 }

@@ -7,9 +7,7 @@ import Breadcrumb from "@/components/learner/Breadcrumb";
 import { accountStatusLabel, roleList } from "@/lib/people";
 import { getPeople } from "@/lib/people.server";
 import { getCurrentUser } from "@/lib/session";
-
 export const metadata: Metadata = { title: "People, roles and access" };
-
 export default async function PeoplePage({ searchParams }: { searchParams: Promise<{ notice?: string }> }) {
   const user = await getCurrentUser();
   if (!user) redirect("/login");
@@ -21,13 +19,11 @@ export default async function PeoplePage({ searchParams }: { searchParams: Promi
       </>
     );
   }
-
   const [{ notice }, result] = await Promise.all([searchParams, getPeople()]);
   if (!result.ok && result.status === 401) redirect("/login");
   const disabled = result.ok ? result.data.filter((m) => m.status === "disabled").length : 0;
-
   return (
-    <>
+    <div className="page-wide">
       {notice === "not_found" ? <PageNotice message="That person was not found." /> : null}
       <Breadcrumb items={[{ label: "Manage your organisation", href: "/admin" }, { label: "People" }]} />
       <h1>People, roles and access</h1>
@@ -40,7 +36,7 @@ export default async function PeoplePage({ searchParams }: { searchParams: Promi
       ) : result.data.length === 0 ? (
         <p>There is nobody in your organisation yet.</p>
       ) : (
-        <>
+        <div className={styles.section}>
           <p>
             {result.data.length} {result.data.length === 1 ? "person" : "people"}
             {disabled > 0 ? `, ${disabled} with a disabled account` : ""}.
@@ -78,8 +74,8 @@ export default async function PeoplePage({ searchParams }: { searchParams: Promi
               </tbody>
             </table>
           </div>
-        </>
+        </div>
       )}
-    </>
+    </div>
   );
 }

@@ -88,7 +88,7 @@ export default async function StudioCoursePage({ params, searchParams }: Props) 
 
  
   return (
-    <>
+    <div className="page-wide">
       {flash?.ok ? <UrlNotice message={flash.text} /> : null}
       {flash && !flash.ok ? <PageNotice message={flash.text} /> : null}
       {targets.length > 0 ? <FocusOnLoad targetIds={targets} /> : null}
@@ -104,7 +104,7 @@ export default async function StudioCoursePage({ params, searchParams }: Props) 
           : ". Not published yet."}
       </p>
 
-      <section aria-labelledby="details-heading">
+      <section aria-labelledby="details-heading" className={styles.panel}>
         <h2 id="details-heading">Course details</h2>
         <CourseDetailsForm course={course} />
       </section>
@@ -141,7 +141,7 @@ export default async function StudioCoursePage({ params, searchParams }: Props) 
                 action={renameModuleAction}
                 idPrefix={`rename-${m.id}`}
                 name="title"
-                label={'New title for the module "${m.title}"'}
+                label={`New title for the module "${m.title}"`}
                 buttonLabel="Rename module"
                 hidden={{ courseId: course.id, moduleId: m.id }}
                 defaultValue={m.title}
@@ -182,7 +182,7 @@ export default async function StudioCoursePage({ params, searchParams }: Props) 
               action={addLessonAction}
               idPrefix={`add-lesson-${m.id}`}
               name="title"
-              label={'Title of a new lesson in "${m.title}"'}
+              label={`Title of a new lesson in "${m.title}"`}
               buttonLabel="Add lesson"
               hidden={{ courseId: course.id, moduleId: m.id }}
             />
@@ -200,7 +200,7 @@ export default async function StudioCoursePage({ params, searchParams }: Props) 
         />
       </section>
 
-      <section aria-labelledby="publish-heading">
+      <section aria-labelledby="publish-heading" className={styles.panel}>
         <h2 id="publish-heading">Publish</h2>
         <p>
           Learners see only what you publish. Publishing checks every lesson and tells you in plain
@@ -215,7 +215,7 @@ export default async function StudioCoursePage({ params, searchParams }: Props) 
         />
       </section>
 
-            <section aria-labelledby="people-heading">
+            <section aria-labelledby="people-heading" className={styles.panel}>
         <h2 id="people-heading">People and progress</h2>
         <p>
           <Link href={`/reports/${course.id}`}>View the progress and completion report</Link>
@@ -228,7 +228,7 @@ export default async function StudioCoursePage({ params, searchParams }: Props) 
       </section>
 
       {course.state !== "archived" ? (
-        <section aria-labelledby="archive-heading">
+        <section aria-labelledby="archive-heading" className={styles.panel}>
           <h2 id="archive-heading">Archive</h2>
           <p>
             Archiving hides the course from learners. Nothing is deleted, and you can publish the
@@ -240,6 +240,6 @@ export default async function StudioCoursePage({ params, searchParams }: Props) 
           </form>
         </section>
       ) : null}
-    </>
+    </div>
   );
 }

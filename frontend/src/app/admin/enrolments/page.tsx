@@ -6,9 +6,7 @@ import { getCurrentUser } from "@/lib/session";
 import { getStudioCourses } from "@/lib/studio";
 import { STATE_LABEL } from "@/lib/studio-types";
 import styles from "../admin.module.css";
-
 export const metadata: Metadata = { title: "Enrol people in courses" };
-
 export default async function EnrolmentsPage() {
   const user = await getCurrentUser();
   if (!user) redirect("/login");
@@ -20,10 +18,9 @@ export default async function EnrolmentsPage() {
       </>
     );
   }
-
   const result = await getStudioCourses();
   return (
-    <>
+    <div className="page-wide">
       <Breadcrumb items={[{ label: "Manage your organisation", href: "/admin" }, { label: "Enrol people in courses" }]} />
       <h1>Enrol people in courses</h1>
       <p>Choose a course to enrol people in it, or to withdraw them. Withdrawing keeps a person&apos;s progress.</p>
@@ -32,32 +29,34 @@ export default async function EnrolmentsPage() {
       ) : result.data.courses.length === 0 ? (
         <p>Your organisation has no courses yet.</p>
       ) : (
-        <div role="region" aria-labelledby="courses-heading" tabIndex={0} className={styles.scroll}>
-          <h2 id="courses-heading" className={styles.visuallyHidden}>Courses</h2>
-          <table className={styles.table}>
-            <thead>
-              <tr>
-                <th scope="col">Course</th>
-                <th scope="col">State</th>
-                <th scope="col">Action</th>
-              </tr>
-            </thead>
-            <tbody>
-              {result.data.courses.map((c) => (
-                <tr key={c.id}>
-                  <td>{c.title}</td>
-                  <td>{STATE_LABEL[c.state]}</td>
-                  <td>
-                    <Link href={`/admin/enrolments/${c.id}`}>
-                      Manage enrolment<span className={styles.visuallyHidden}> for {c.title}</span>
-                    </Link>
-                  </td>
+        <div className={styles.section}>
+          <div role="region" aria-labelledby="courses-heading" tabIndex={0} className={styles.scroll}>
+            <h2 id="courses-heading" className={styles.visuallyHidden}>Courses</h2>
+            <table className={styles.table}>
+              <thead>
+                <tr>
+                  <th scope="col">Course</th>
+                  <th scope="col">State</th>
+                  <th scope="col">Action</th>
                 </tr>
-              ))}
-            </tbody>
-          </table>
+              </thead>
+              <tbody>
+                {result.data.courses.map((c) => (
+                  <tr key={c.id}>
+                    <td>{c.title}</td>
+                    <td>{STATE_LABEL[c.state]}</td>
+                    <td>
+                      <Link href={`/admin/enrolments/${c.id}`}>
+                        Manage enrolment<span className={styles.visuallyHidden}> for {c.title}</span>
+                      </Link>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
         </div>
       )}
-    </>
+    </div>
   );
 }

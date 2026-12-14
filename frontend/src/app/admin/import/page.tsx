@@ -1,14 +1,14 @@
 import type { Metadata } from "next";
+import { ArrowLeft, Download } from "lucide-react";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import ImportForm from "@/components/admin/ImportForm";
+import Icon from "@/components/ui/Icon";
 import UrlNotice from "@/components/ui/UrlNotice";
 import { apiFetch } from "@/lib/api";
 import { getCurrentUser } from "@/lib/session";
 import styles from "../admin.module.css";
-
 export const metadata: Metadata = { title: "Import invitations" };
-
 type ImportRecord = {
   id: string;
   status: string;
@@ -17,14 +17,12 @@ type ImportRecord = {
   errorCount: number;
   createdAt: string;
 };
-
 const STATUS: Record<string, string> = {
   queued: "Waiting to start",
   processing: "Sending invitations",
   done: "Finished",
   failed: "Failed",
 };
-
 function formatDateTime(iso: string) {
   return `${new Date(iso).toLocaleString("en-GB", {
     day: "numeric",
@@ -35,7 +33,6 @@ function formatDateTime(iso: string) {
     timeZone: "UTC",
   })} UTC`;
 }
-
 export default async function ImportPage({
   searchParams,
 }: {
@@ -43,7 +40,6 @@ export default async function ImportPage({
 }) {
   const user = await getCurrentUser();
   if (!user) redirect("/login");
-
   if (!user.roles.includes("admin")) {
     return (
       <>
@@ -52,9 +48,7 @@ export default async function ImportPage({
       </>
     );
   }
-
   const { notice } = await searchParams;
-
   let imports: ImportRecord[] | null = null;
   try {
     const res = await apiFetch("/orgs/current/bulk-imports");
@@ -62,25 +56,27 @@ export default async function ImportPage({
   } catch {
     imports = null;
   }
-
   return (
-    <>
+    <div className="page-wide">
       <h1>Import invitations from a file</h1>
       {notice === "import_started" ? (
         <UrlNotice message="Your file was received and the invitations are being sent. Reload this page in a minute to see the result." />
       ) : null}
-
       <p>
-        <Link href="/admin">Back to managing your organisation</Link>
+        <Link href="/admin">
+          <Icon icon={ArrowLeft} before />
+          Back to managing your organisation
+        </Link>
       </p>
       <p>
         <a href="/invite-template.csv" download>
+          <Icon icon={Download} before />
           Download a template file
         </a>
       </p>
-
-      <ImportForm />
-
+      <div className={styles.section}>
+        <ImportForm />
+      </div>
       <section aria-labelledby="history-heading" className={styles.section}>
         <h2 id="history-heading">Recent imports</h2>
         {imports === null ? (
@@ -119,7 +115,7 @@ export default async function ImportPage({
                         </a>
                       ) : (
                         <>
-                          <span aria-hidden="true">—</span>
+                          <span aria-hidden="true">{"\u2014"}</span>
                           <span className={styles.visuallyHidden}>No report</span>
                         </>
                       )}
@@ -131,6 +127,6 @@ export default async function ImportPage({
           </div>
         )}
       </section>
-    </>
+    </div>
   );
 }
