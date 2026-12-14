@@ -1,11 +1,12 @@
 import type { Metadata } from "next";
-import { Accessibility, ArrowRight, Award, Building2, ChevronRight, SquarePen, UserRound } from "lucide-react";
+import { Accessibility, ArrowRight, Award, BookOpen, Building2, ChevronRight, SquarePen, UserRound } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import JoinOrgForm from "@/components/auth/JoinOrgForm";
 import CourseCard from "@/components/learner/CourseCard";
 import grid from "@/components/ui/CardGrid.module.css";
+import EmptyState from "@/components/ui/EmptyState";
 import hero from "@/components/ui/Hero.module.css";
 import Icon from "@/components/ui/Icon";
 import ProgressBar from "@/components/ui/ProgressBar";
@@ -95,10 +96,7 @@ export default async function DashboardPage({
           {!courses.ok ? (
             <p>We could not load your courses. Please try again in a few minutes.</p>
           ) : courses.data.courses.length === 0 ? (
-            <p>
-              You are not enrolled in any course yet. Your organisation enrols you in courses, and
-              they will appear here.
-            </p>
+            <EmptyState icon={BookOpen} title="No courses yet">You are not enrolled in any course yet. Your organisation enrols you in courses, and they will appear here.</EmptyState>
           ) : (
             <ul className={grid.grid}>
               {courses.data.courses.map((c) => (

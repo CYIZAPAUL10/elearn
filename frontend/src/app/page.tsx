@@ -2,6 +2,7 @@ import { ArrowRight, Captions, Keyboard, Type } from "lucide-react";
 import Link from "next/link";
 import grid from "@/components/ui/CardGrid.module.css";
 import hero from "@/components/ui/Hero.module.css";
+import HeroArt from "@/components/ui/HeroArt";
 import Icon from "@/components/ui/Icon";
 import { getCurrentUser } from "@/lib/session";
 import styles from "./home.module.css";
@@ -54,6 +55,7 @@ export default async function HomePage() {
             )}
           </div>
         </div>
+        <HeroArt />
       </section>
       <ul className={`${grid.grid} ${styles.features}`}>
         {FEATURES.map((f) => (

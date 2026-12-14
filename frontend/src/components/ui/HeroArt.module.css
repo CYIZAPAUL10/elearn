@@ -1,0 +1,44 @@
+.art {
+  display: grid;
+  flex: 0 1 17rem;
+  grid-template-columns: repeat(3, 1fr);
+  gap: var(--space-3);
+  min-width: 0;
+}
+
+.tile {
+  display: grid;
+  place-items: center;
+  aspect-ratio: 1;
+  border-radius: var(--radius-3);
+}
+
+.tile svg {
+  width: 40%;
+  height: 40%;
+}
+
+.amber {
+  color: var(--header-accent-text);
+  background: var(--header-accent);
+}
+
+.light {
+  color: var(--header-text);
+  background: rgb(255 255 255 / 12%);
+}
+
+.outline {
+  color: var(--header-accent);
+  border: 0.125rem solid var(--header-outline);
+}
+
+.empty {
+  border: 0.125rem dashed var(--header-outline);
+}
+
+@media (width <= 48rem) {
+  .art {
+    display: none;
+  }
+}

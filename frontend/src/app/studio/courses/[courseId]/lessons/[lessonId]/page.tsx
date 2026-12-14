@@ -45,7 +45,7 @@ export default async function EditLessonPage({ params }: Props) {
   const courseTitle = courseResult.ok ? courseResult.data.course.title : "Course";
 
   return (
-    <>
+    <div className="page-wide">
       <Breadcrumb
         items={[
           { label: "Course studio", href: "/studio" },
@@ -61,6 +61,6 @@ export default async function EditLessonPage({ params }: Props) {
         initial={{ version: lesson.version, title: lesson.title, body: lesson.body }}
         nonce={nonce}
       />
-    </>
+    </div>
   );
 }

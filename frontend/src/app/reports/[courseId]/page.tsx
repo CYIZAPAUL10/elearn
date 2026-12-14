@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import AccessNotice from "@/components/ui/AccessNotice";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import styles from "@/app/admin/admin.module.css";
@@ -32,10 +33,7 @@ export default async function CourseReportPage({ params, searchParams }: Props) 
   if (!user) redirect("/login");
   if (!isStaff(user.roles)) {
     return (
-      <>
-        <h1>You do not have access to this page</h1>
-        <p>This page is for instructors and organisation admins.</p>
-      </>
+      <AccessNotice>This page is for instructors and organisation admins.</AccessNotice>
     );
   }
 
@@ -50,7 +48,7 @@ export default async function CourseReportPage({ params, searchParams }: Props) 
   const exportMessage = exportCode && Object.hasOwn(EXPORT_NOTICES, exportCode) ? EXPORT_NOTICES[exportCode] : null;
 
   return (
-    <>
+    <div className="page-wide">
       {exportMessage ? <PageNotice message={exportMessage} /> : null}
       <Breadcrumb
         items={
@@ -96,6 +94,6 @@ export default async function CourseReportPage({ params, searchParams }: Props) 
           </>
         )}
       </section>
-    </>
+    </div>
   );
 }

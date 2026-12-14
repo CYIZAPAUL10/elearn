@@ -1,27 +1,21 @@
 import type { Metadata } from "next";
+import { CircleAlert, Mail } from "lucide-react";
 import Link from "next/link";
 import InviteForm from "@/components/auth/InviteForm";
+import CenterCard from "@/components/ui/CenterCard";
 import { apiFetch } from "@/lib/api";
-
 export const metadata: Metadata = {
   title: "Accept your invitation",
   robots: { index: false },
 };
-
 type Invite = {
   organizationName: string;
   email: string;
   roles: string[];
   expiresAt: string;
 };
-
-export default async function InvitePage({
-  params,
-}: {
-  params: Promise<{ token: string }>;
-}) {
+export default async function InvitePage({ params }: { params: Promise<{ token: string }> }) {
   const { token } = await params;
-
   let invite: Invite | null = null;
   let unreachable = false;
   try {
@@ -30,15 +24,12 @@ export default async function InvitePage({
   } catch {
     unreachable = true;
   }
-
   if (!invite) {
     return (
-      <>
-        <h1>
-          {unreachable
-            ? "We could not check your invitation"
-            : "This invitation link cannot be used"}
-        </h1>
+      <CenterCard
+        icon={CircleAlert}
+        title={unreachable ? "We could not check your invitation" : "This invitation link cannot be used"}
+      >
         <p>
           {unreachable
             ? "Please try again in a few minutes."
@@ -47,18 +38,16 @@ export default async function InvitePage({
         <p>
           Already have an account? <Link href="/login">Sign in</Link>
         </p>
-      </>
+      </CenterCard>
     );
   }
-
   return (
-    <>
-      <h1>Join {invite.organizationName}</h1>
+    <CenterCard icon={Mail} title={`Join ${invite.organizationName}`}>
       <p>
-        You have been invited as: {invite.roles.join(", ")}. Your account will
-        use the email address {invite.email}.
+        You have been invited as: {invite.roles.join(", ")}. Your account will use the email address{" "}
+        {invite.email}.
       </p>
       <InviteForm token={token} />
-    </>
+    </CenterCard>
   );
 }

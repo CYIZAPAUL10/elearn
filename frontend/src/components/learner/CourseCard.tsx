@@ -1,4 +1,5 @@
-import { ArrowRight, ListChecks } from "lucide-react";
+import { ArrowRight, BookOpen, Brain, Compass, Globe, Lightbulb, ListChecks, Puzzle } from "lucide-react";
+import type { LucideIcon } from "lucide-react";
 import Link from "next/link";
 import Icon from "@/components/ui/Icon";
 import ProgressBar from "@/components/ui/ProgressBar";
@@ -16,6 +17,13 @@ export type CourseCardData = {
   complete: boolean;
   totalLessons: number;
 };
+const COVERS: LucideIcon[] = [BookOpen, Lightbulb, Compass, Puzzle, Brain, Globe];
+/** Same course, same cover icon every time. Purely decorative. */
+function coverFor(id: string): LucideIcon {
+  let h = 0;
+  for (const ch of id) h = (h * 31 + ch.charCodeAt(0)) >>> 0;
+  return COVERS[h % COVERS.length];
+}
 export default function CourseCard({ course: c }: { course: CourseCardData }) {
   const finishedLessons = !c.complete && !c.continueLessonId && c.totalLessons > 0;
   const caption =
@@ -24,6 +32,9 @@ export default function CourseCard({ course: c }: { course: CourseCardData }) {
       : "No required lessons";
   return (
     <li className={`${grid.card} ${styles.card}`}>
+      <div className={styles.cover} aria-hidden="true">
+        <Icon icon={coverFor(c.id)} />
+      </div>
       <div>
         {c.complete ? (
           <StatusChip tone="done">Complete</StatusChip>

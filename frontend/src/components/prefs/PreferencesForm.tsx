@@ -5,6 +5,7 @@ import { useActionState, useEffect, useRef } from "react";
 import { savePreferencesAction } from "@/app/actions/preferences";
 import PageNotice from "@/components/auth/PageNotice";
 import styles from "@/components/ui/Form.module.css";
+import layout from "./PreferencesForm.module.css";
 import SuccessMessage from "@/components/ui/SuccessMessage";
 import { parsePrefs, prefsToAttributes, type Prefs } from "@/lib/prefs";
 
@@ -66,7 +67,7 @@ export default function PreferencesForm({ initial, signedIn }: { initial: Prefs;
         />
       ) : null}
 
-      <section aria-labelledby="preview-heading">
+      <section aria-labelledby="preview-heading" className={layout.preview}>
         <h2 id="preview-heading">Preview</h2>
         <p>
           This is sample text. Read it while you choose. A{" "}
@@ -77,7 +78,7 @@ export default function PreferencesForm({ initial, signedIn }: { initial: Prefs;
         </p>
       </section>
 
-      <div key={state?.at ?? "initial"}>
+      <div key={state?.at ?? "initial"} className={layout.groups}>
         {FIELDS.map((f) => (
           <fieldset key={f.name} className={styles.fieldset}>
             <legend className={styles.label}>{f.legend}</legend>

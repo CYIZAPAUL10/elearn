@@ -43,3 +43,20 @@
 .cta:hover {
   filter: brightness(1.15);
 }
+
+.cover {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  height: 4.5rem;
+  margin: calc(var(--space-5) * -1) calc(var(--space-5) * -1) 0;
+  padding: 0 var(--space-5);
+  color: var(--header-accent);
+  background: var(--header-bg);
+  border-radius: calc(var(--radius-3) - 0.0625rem) calc(var(--radius-3) - 0.0625rem) 0 0;
+}
+
+.cover svg {
+  width: 2.5rem;
+  height: 2.5rem;
+}

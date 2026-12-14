@@ -4,6 +4,7 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import Breadcrumb from "@/components/learner/Breadcrumb";
 import grid from "@/components/ui/CardGrid.module.css";
+import EmptyState from "@/components/ui/EmptyState";
 import Icon from "@/components/ui/Icon";
 import { formatIssued } from "@/lib/certificates-format";
 import { getMyCertificates } from "@/lib/certificates";
@@ -21,10 +22,10 @@ export default async function CertificatesPage() {
       {!result.ok ? (
         <p>We could not load your certificates. Please try again in a few minutes.</p>
       ) : result.data.certificates.length === 0 ? (
-        <p>
+        <EmptyState icon={Award} title="No certificates yet">
           You do not have a certificate yet. When you complete every required lesson and quiz in a
           course, your certificate appears here.
-        </p>
+        </EmptyState>
       ) : (
         <ul className={grid.grid}>
           {result.data.certificates.map((c) => (

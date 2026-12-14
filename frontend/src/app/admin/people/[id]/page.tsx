@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import AccessNotice from "@/components/ui/AccessNotice";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { changeRolesAction, setAccessAction } from "@/app/actions/people";
@@ -45,10 +46,7 @@ export default async function ManagePersonPage({ params, searchParams }: Props) 
   if (!user) redirect("/login");
   if (!user.roles.includes("admin")) {
     return (
-      <>
-        <h1>You do not have access to this page</h1>
-        <p>This page is for organisation admins. Ask your organisation if you need access.</p>
-      </>
+      <AccessNotice>This page is for organisation admins. Ask your organisation if you need access.</AccessNotice>
     );
   }
 

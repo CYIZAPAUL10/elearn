@@ -1,0 +1,39 @@
+.box {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  align-items: flex-start;
+  max-width: 40rem;
+  padding: var(--space-6);
+  background: var(--color-surface);
+  border: 0.125rem dashed var(--color-border);
+  border-radius: var(--radius-3);
+}
+
+.plate {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 3rem;
+  height: 3rem;
+  color: var(--color-on-primary);
+  background: var(--color-primary);
+  border-radius: var(--radius-2);
+}
+
+.plate svg {
+  width: 1.5rem;
+  height: 1.5rem;
+}
+
+.title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: var(--step-1);
+  font-weight: 800;
+}
+
+.text {
+  margin: 0;
+  color: var(--color-text-muted);
+}

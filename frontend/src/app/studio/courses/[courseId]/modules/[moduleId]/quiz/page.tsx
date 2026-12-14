@@ -34,7 +34,7 @@ export default async function QuizPage({ params }: Props) {
   if (!mod) notFound();
 
   return (
-    <>
+    <div className="page-wide">
       <Breadcrumb
         items={[
           { label: "Course studio", href: "/studio" },
@@ -44,6 +44,6 @@ export default async function QuizPage({ params }: Props) {
       />
       <h1>Quiz for module: {mod.title}</h1>
       <QuizEditor courseId={courseId} moduleId={moduleId} csrfToken={csrfToken} />
-    </>
+    </div>
   );
 }

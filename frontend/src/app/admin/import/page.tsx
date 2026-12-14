@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import AccessNotice from "@/components/ui/AccessNotice";
 import { ArrowLeft, Download } from "lucide-react";
 import Link from "next/link";
 import { redirect } from "next/navigation";
@@ -42,10 +43,7 @@ export default async function ImportPage({
   if (!user) redirect("/login");
   if (!user.roles.includes("admin")) {
     return (
-      <>
-        <h1>You do not have access to this page</h1>
-        <p>This page is for organisation admins. Ask your organisation if you need access.</p>
-      </>
+      <AccessNotice>This page is for organisation admins. Ask your organisation if you need access.</AccessNotice>
     );
   }
   const { notice } = await searchParams;

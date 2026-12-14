@@ -10,7 +10,7 @@ export default async function PreferencesPage() {
   const initial = await resolvePrefs(user);
 
   return (
-    <>
+    <div className="page-wide">
       <h1>Display settings</h1>
       <p>
         Choose how pages look. Your choices show at once, and nothing is kept until you press Save.
@@ -19,6 +19,6 @@ export default async function PreferencesPage() {
           : " Without an account, settings are kept on this device."}
       </p>
       <PreferencesForm initial={initial} signedIn={Boolean(user)} />
-    </>
+    </div>
   );
 }

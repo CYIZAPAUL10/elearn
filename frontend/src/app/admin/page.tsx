@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import AccessNotice from "@/components/ui/AccessNotice";
 import { Accessibility, ClipboardList, FileUp, GraduationCap, Users } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 import Link from "next/link";
@@ -59,10 +60,7 @@ export default async function AdminPage({
   if (!user) redirect("/login");
   if (!user.roles.includes("admin")) {
     return (
-      <>
-        <h1>You do not have access to this page</h1>
-        <p>This page is for organisation admins. Ask your organisation if you need access.</p>
-      </>
+      <AccessNotice>This page is for organisation admins. Ask your organisation if you need access.</AccessNotice>
     );
   }
   const [org, invitations, codes, members, { notice }] = await Promise.all([
