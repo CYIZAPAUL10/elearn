@@ -1,5 +1,4 @@
 import styles from "./Form.module.css";
-
 export default function SubmitButton({
   children,
   pending,
@@ -9,7 +8,7 @@ export default function SubmitButton({
 }) {
   return (
     <button type="submit" className={styles.button}>
-      {pending ? "Please wait…" : children}
+      {pending ? "Please wait\u2026" : children}
     </button>
   );
 }

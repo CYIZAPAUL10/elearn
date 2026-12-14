@@ -1,0 +1,9 @@
+.icon {
+  display: inline-block;
+  flex: none;
+  vertical-align: -0.2em;
+}
+
+.before {
+  margin-inline-end: 0.35em;
+}

@@ -3,10 +3,9 @@ import Link from "next/link";
 import GoogleButton from "@/components/auth/GoogleButton";
 import LoginForm from "@/components/auth/LoginForm";
 import PageNotice from "@/components/auth/PageNotice";
+import AuthShell from "@/components/ui/AuthShell";
 import UrlNotice from "@/components/ui/UrlNotice";
-
 export const metadata: Metadata = { title: "Sign in" };
-
 const MESSAGES: Record<string, string> = {
   google_cancelled:
     "Google sign-in was cancelled. You can try again or sign in with your email.",
@@ -16,7 +15,6 @@ const MESSAGES: Record<string, string> = {
   google_email_exists:
     "An account with your Google email address already exists. Please sign in with your email and password instead.",
 };
-
 export default async function LoginPage({
   searchParams,
 }: {
@@ -25,10 +23,8 @@ export default async function LoginPage({
   const { error, notice } = await searchParams;
   const message =
     error && Object.hasOwn(MESSAGES, error) ? MESSAGES[error] : undefined;
-
   return (
-    <>
-      <h1>Sign in</h1>
+    <AuthShell title="Sign in">
       {notice === "password_changed" ? (
         <UrlNotice message="Your password was changed. Sign in with your new password." />
       ) : null}
@@ -39,6 +35,6 @@ export default async function LoginPage({
       <p>
         <Link href="/reset-password">I have a password reset code</Link>
       </p>
-    </>
+    </AuthShell>
   );
 }

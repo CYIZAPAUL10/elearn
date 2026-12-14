@@ -1,5 +1,6 @@
+import { CircleAlert } from "lucide-react";
+import Icon from "./Icon";
 import styles from "./Form.module.css";
-
 type Props = {
   id: string;
   name: string;
@@ -12,7 +13,6 @@ type Props = {
   required?: boolean;
   inputMode?: "numeric" | "text" | "email";
 };
-
 export default function FormField({
   id,
   name,
@@ -29,7 +29,6 @@ export default function FormField({
     [hint ? `${id}-hint` : null, error ? `${id}-error` : null]
       .filter(Boolean)
       .join(" ") || undefined;
-
   return (
     <div className={styles.field}>
       <label htmlFor={id} className={styles.label}>
@@ -43,6 +42,7 @@ export default function FormField({
       ) : null}
       {error ? (
         <p id={`${id}-error`} className={styles.error}>
+          <Icon icon={CircleAlert} before />
           <span>Error: </span>
           {error}
         </p>

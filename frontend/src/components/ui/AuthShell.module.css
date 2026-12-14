@@ -1,0 +1,85 @@
+.shell {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-6);
+  align-items: stretch;
+}
+
+.card {
+  flex: 1 1 22rem;
+  min-width: 0;
+  padding: var(--space-8);
+  background: var(--color-surface);
+  border: 0.0625rem solid var(--color-border-soft);
+  border-radius: var(--radius-4);
+  box-shadow: var(--shadow-card);
+}
+
+.card > h1 {
+  margin-top: 0;
+}
+
+.aside {
+  display: flex;
+  flex: 1 1 20rem;
+  flex-direction: column;
+  gap: var(--space-4);
+  justify-content: center;
+  min-width: 0;
+  padding: var(--space-8);
+  color: var(--header-text);
+  background: var(--header-bg);
+  border: 0.125rem solid var(--color-border-soft);
+  border-radius: var(--radius-4);
+  order: -1;
+}
+
+.eyebrow {
+  margin: 0;
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: var(--header-accent);
+}
+
+.tagline {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: var(--step-2);
+  font-weight: 800;
+  line-height: 1.2;
+}
+
+.lead {
+  max-width: 40ch;
+  margin: 0;
+  color: var(--header-muted);
+}
+
+.points {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  margin: var(--space-2) 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.points li {
+  display: flex;
+  gap: var(--space-3);
+  align-items: center;
+}
+
+.points svg {
+  color: var(--header-accent);
+}
+
+@media (width <= 48rem) {
+  .aside {
+    display: none;
+  }
+
+  .card {
+    padding: var(--space-6);
+  }
+}

@@ -65,6 +65,7 @@
 .item {
   display: flex;
   align-items: center;
+  gap: var(--space-3);
   width: 100%;
   min-height: var(--target-min);
   padding: 0 var(--space-3);
