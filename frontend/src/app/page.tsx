@@ -1,9 +1,11 @@
 import { ArrowRight, Captions, Keyboard, Type } from "lucide-react";
 import Link from "next/link";
+import PublicCourseCard from "@/components/learner/PublicCourseCard";
 import grid from "@/components/ui/CardGrid.module.css";
 import hero from "@/components/ui/Hero.module.css";
 import HeroArt from "@/components/ui/HeroArt";
 import Icon from "@/components/ui/Icon";
+import { getFeaturedCourses } from "@/lib/public-courses";
 import { getCurrentUser } from "@/lib/session";
 import styles from "./home.module.css";
 const FEATURES = [
@@ -24,7 +26,7 @@ const FEATURES = [
   },
 ];
 export default async function HomePage() {
-  const user = await getCurrentUser();
+  const [user, featured] = await Promise.all([getCurrentUser(), getFeaturedCourses()]);
   return (
     <div className="page-wide">
       <section className={hero.hero} aria-labelledby="home-heading">
@@ -57,6 +59,16 @@ export default async function HomePage() {
         </div>
         <HeroArt />
       </section>
+      {featured.length > 0 ? (
+        <section aria-labelledby="featured-heading" className={styles.featured}>
+          <h2 id="featured-heading">Featured courses</h2>
+          <ul className={grid.grid}>
+            {featured.map((c) => (
+              <PublicCourseCard key={c.id} course={c} />
+            ))}
+          </ul>
+        </section>
+      ) : null}
       <ul className={`${grid.grid} ${styles.features}`}>
         {FEATURES.map((f) => (
           <li key={f.title} className={grid.card}>

@@ -111,10 +111,20 @@ export default async function RootLayout({
         </main>
         <footer className={styles.footer}>
           <div className={styles.footerInner}>
-            <p>
-              <a className={styles.footerLink} href="mailto:accessibility@example.org">Report an accessibility problem</a>
-            </p>
-            <p className={styles.footerNote}>RATA Academy, Rwanda Assistive Technology Access</p>
+            <div className={styles.footerBrand}>
+              <p className={styles.footerName}>RATA Academy</p>
+              <p className={styles.footerNote}>Rwanda Assistive Technology Access. &copy; {new Date().getFullYear()}</p>
+            </div>
+            <nav aria-label="Footer" className={styles.footerNav}>
+              <ul>
+                <li>
+                  <a className={styles.footerLink} href="#main">Back to top</a>
+                </li>
+                <li>
+                  <a className={styles.footerLink} href="mailto:accessibility@example.org">Report an accessibility problem</a>
+                </li>
+              </ul>
+            </nav>
           </div>
         </footer>
       </body>

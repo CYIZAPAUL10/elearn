@@ -58,7 +58,7 @@ export default async function LessonPage({ params, searchParams }: Props) {
           { label: lesson.title },
         ]}
       />
-      <p className="lesson-position">
+      <p className="lesson-position lesson-chip">
         Lesson {position.number} of {position.total}. {lesson.moduleTitle}
       </p>
       <h1>{lesson.title}</h1>
@@ -67,7 +67,7 @@ export default async function LessonPage({ params, searchParams }: Props) {
         <CourseOutline courseId={course.id} modules={modules} currentLessonId={lesson.id} />
       ) : null}
 
-      <div className="lesson-content">{renderLesson(lesson.body, {
+      <div className="lesson-content lesson-card">{renderLesson(lesson.body, {
   imageUrl: (id) => lessonResult.data.images[id] ?? null,
   renderVideo: (id) => {
     const v = lessonResult.data.videos[id];

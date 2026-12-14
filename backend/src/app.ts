@@ -11,6 +11,7 @@ import { invitationRoutes } from "./modules/orgs/invitations.routes";
 import { membersRoutes } from "./modules/orgs/members.routes";
 import { membershipRoutes } from "./modules/orgs/membership.routes";
 import { courseRoutes } from "./modules/content/courses.routes";
+import { publicCourseRoutes } from "./modules/content/public.routes";
 import { structureRoutes } from "./modules/content/structure.routes";
 import { learningRoutes } from "./modules/learning/learning.routes";
 import { preferenceRoutes } from "./modules/preferences/preferences.routes";
@@ -76,6 +77,7 @@ export function buildApp(options: { logLevel?: string } = {}) {
   app.register(membersRoutes, { prefix: "/api" });
   app.register(bulkImportRoutes, { prefix: "/api" });
   app.register(courseRoutes, { prefix: "/api" });
+  app.register(publicCourseRoutes, { prefix: "/api" });
   app.register(structureRoutes, { prefix: "/api" });
   app.register(learningRoutes, { prefix: "/api" });
   app.register(preferenceRoutes, { prefix: "/api" });

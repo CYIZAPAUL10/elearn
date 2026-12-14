@@ -290,4 +290,102 @@
   padding-block: var(--space-2);
   font-weight: 700;
   cursor: pointer;
+}/* Lesson reading surface */
+.lesson-chip {
+  display: inline-flex;
+  padding: var(--space-1) var(--space-3);
+  font-size: 0.9rem;
+  background: var(--color-hover);
+  border-radius: 62rem;
+}
+
+.lesson-card {
+  max-width: var(--reading-width);
+  padding: var(--space-6);
+  background: var(--color-surface);
+  border: 0.0625rem solid var(--color-border-soft);
+  border-radius: var(--radius-3);
+  box-shadow: var(--shadow-card);
+}
+
+.lesson-card h2 {
+  margin-block: var(--space-8) var(--space-3);
+  padding-bottom: var(--space-2);
+  font-size: var(--step-2);
+  border-bottom: 0.1875rem solid var(--color-border-soft);
+}
+
+.lesson-card h3 {
+  margin-block: var(--space-6) var(--space-2);
+  font-size: var(--step-1);
+}
+
+.lesson-card h4 {
+  margin-block: var(--space-6) var(--space-2);
+  font-size: var(--step-0);
+  color: var(--color-text-muted);
+}
+
+.lesson-card > :first-child {
+  margin-top: 0;
+}
+
+.lesson-card > :last-child {
+  margin-bottom: 0;
+}
+
+.lesson-card li::marker {
+  font-weight: 700;
+  color: var(--color-link);
+}
+
+.lesson-card li {
+  margin-block: var(--space-1);
+}
+
+.lesson-card blockquote {
+  padding: var(--space-3) var(--space-5);
+  font-style: italic;
+  background: var(--color-hover);
+  border-radius: 0 var(--radius-2) var(--radius-2) 0;
+}
+
+.lesson-card code {
+  padding: 0.125rem 0.375rem;
+  background: var(--color-track);
+  border-radius: var(--radius-1);
+}
+
+.lesson-card .lesson-callout {
+  padding: var(--space-4) var(--space-5);
+  background: var(--color-hover);
+}
+
+.lesson-card .lesson-callout::before {
+  display: block;
+  margin-bottom: var(--space-1);
+  font-weight: 800;
+  content: "Note";
+}
+
+.lesson-card .lesson-table-scroll {
+  border: 0.0625rem solid var(--color-border-soft);
+  border-radius: var(--radius-2);
+}
+
+.lesson-card th {
+  color: var(--color-text);
+  background: var(--color-hover);
+}
+
+.lesson-card .lesson-figure {
+  margin-block: var(--space-5);
+}
+
+.lesson-card .lesson-figure img {
+  box-shadow: var(--shadow-card);
+}
+
+.lesson-video {
+  margin-block: var(--space-5);
 }

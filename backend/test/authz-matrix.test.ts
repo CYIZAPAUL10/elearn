@@ -115,6 +115,8 @@ export const ENDPOINTS: Endpoint[] = [
   { method: "GET", route: "/api/me/certificates/:id", url: `/api/me/certificates/${UUID}`, expect: [401, 404, 404, 404, 404] },
   { method: "POST", route: "/api/me/certificates/:id/verification", url: `/api/me/certificates/${UUID}/verification`, body: { enabled: true }, expect: [401, 404, 404, 404, 404] },
   { method: "GET", route: "/api/verify/:code", url: `/api/verify/${"A".repeat(32)}`, expect: ALL(404) },
+  { method: "GET", route: "/api/public/courses", url: "/api/public/courses", expect: ALL(200) },
+  { method: "GET", route: "/api/public/courses/:courseId", url: `/api/public/courses/${UUID}`, expect: ALL(404) },
   { method: "GET", route: "/api/me/certificates/:id/pdf", url: `/api/me/certificates/${UUID}/pdf`, expect: [401, 404, 404, 404, 404] },
   { method: "POST", route: "/api/courses/:courseId/enrollments/bulk", url: `/api/courses/${UUID}/enrollments/bulk`, body: { userIds: [UUID] }, expect: ADMIN_ONLY(404) },
   { method: "POST", route: "/api/courses/:courseId/enrollments/:userId/withdraw", url: `/api/courses/${UUID}/enrollments/${UUID}/withdraw`, expect: ADMIN_ONLY(404) },

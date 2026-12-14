@@ -27,3 +27,11 @@
   margin: 0;
   color: var(--color-text-muted);
 }
+
+.featured {
+  margin-top: var(--space-8);
+}
+
+.featured h2 {
+  margin-top: 0;
+}

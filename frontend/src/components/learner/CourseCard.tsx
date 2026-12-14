@@ -19,7 +19,7 @@ export type CourseCardData = {
 };
 const COVERS: LucideIcon[] = [BookOpen, Lightbulb, Compass, Puzzle, Brain, Globe];
 /** Same course, same cover icon every time. Purely decorative. */
-function coverFor(id: string): LucideIcon {
+export function coverFor(id: string): LucideIcon {
   let h = 0;
   for (const ch of id) h = (h * 31 + ch.charCodeAt(0)) >>> 0;
   return COVERS[h % COVERS.length];
