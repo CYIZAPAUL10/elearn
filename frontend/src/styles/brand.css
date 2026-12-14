@@ -1,0 +1,178 @@
+/* RATA Academy brand layer. Loaded after tokens.css and before prefs.css,
+   so the learner display preferences (font, size, spacing) still win. */
+:root {
+  --font-sans: var(--font-inter-face), system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --font-body: var(--font-sans);
+  --font-display: var(--font-display-face), var(--font-sans);
+  --radius-1: 0.5rem;
+  --radius-2: 0.75rem;
+  --radius-3: 1rem;
+  --radius-4: 1.25rem;
+  --page-width: 72.5rem;
+  --logo-plate: #fff;
+
+  /* header is navy in light and dark mode; high contrast overrides it below */
+  --header-bg: #10173b;
+  --header-text: #fff;
+  --header-muted: #e4e9ff;
+  --header-accent: #f5b82e;
+  --header-accent-text: #10173b;
+  --header-outline: #7f8cd0;
+  --header-hover: #243079;
+  --header-focus: #fff;
+  --header-focus-outer: #10173b;
+}
+
+:root[data-font="dyslexia"] {
+  --font-display: var(--font-body);
+}
+
+/* Light */
+:root,
+:root[data-theme="light"] {
+  --color-bg: #f4f6ff;
+  --color-surface: #fff;
+  --color-text: #050307;
+  --color-text-muted: #4a5578;
+  --color-link: #2f3fb0;
+  --color-border: #5b6590;
+  --color-border-soft: #c9cfe8;
+  --color-focus: #10173b;
+  --color-focus-ring-outer: #fff;
+  --color-hover: #e4e9ff;
+  --color-primary: #10173b;
+  --color-on-primary: #fff;
+  --color-track: #dfe3f5;
+  --color-fill: #10173b;
+  --color-success: #0f6b2a;
+  --color-success-bg: #e6f4ea;
+  --color-warning: #8a4b00;
+  --color-warning-bg: #fff4dc;
+  --shadow-card: 0 0.0625rem 0.125rem rgb(16 23 59 / 8%), 0 0.5rem 1.5rem rgb(16 23 59 / 6%);
+  --shadow-pop: 0 0.5rem 2rem rgb(16 23 59 / 25%);
+}
+
+@media (prefers-contrast: no-preference) {
+  :root[data-theme="system"] {
+    --color-bg: #f4f6ff;
+    --color-surface: #fff;
+    --color-text: #050307;
+    --color-text-muted: #4a5578;
+    --color-link: #2f3fb0;
+    --color-border: #5b6590;
+    --color-border-soft: #c9cfe8;
+    --color-focus: #10173b;
+    --color-focus-ring-outer: #fff;
+    --color-hover: #e4e9ff;
+    --color-primary: #10173b;
+    --color-on-primary: #fff;
+    --color-track: #dfe3f5;
+    --color-fill: #10173b;
+    --color-success: #0f6b2a;
+    --color-success-bg: #e6f4ea;
+    --color-warning: #8a4b00;
+    --color-warning-bg: #fff4dc;
+    --shadow-card: 0 0.0625rem 0.125rem rgb(16 23 59 / 8%), 0 0.5rem 1.5rem rgb(16 23 59 / 6%);
+    --shadow-pop: 0 0.5rem 2rem rgb(16 23 59 / 25%);
+  }
+}
+
+/* Dark (chosen, or followed from the device) */
+:root[data-theme="dark"] {
+  --color-bg: #050307;
+  --color-surface: #10173b;
+  --color-text: #fff;
+  --color-text-muted: #a9b3d9;
+  --color-link: #9fb4ff;
+  --color-border: #7f8cd0;
+  --color-border-soft: #3d4a8a;
+  --color-focus: #fff;
+  --color-focus-ring-outer: #050307;
+  --color-hover: #1b2559;
+  --color-primary: #f5b82e;
+  --color-on-primary: #050307;
+  --color-track: #2a3563;
+  --color-fill: #f5b82e;
+  --color-error: #ff9aa8;
+  --color-success: #7be0a0;
+  --color-success-bg: transparent;
+  --color-warning: #ffd27a;
+  --color-warning-bg: transparent;
+  --shadow-card: none;
+  --shadow-pop: 0 0.5rem 2rem rgb(0 0 0 / 60%);
+}
+
+@media (prefers-color-scheme: dark) and (prefers-contrast: no-preference) {
+  :root[data-theme="system"] {
+    --color-bg: #050307;
+    --color-surface: #10173b;
+    --color-text: #fff;
+    --color-text-muted: #a9b3d9;
+    --color-link: #9fb4ff;
+    --color-border: #7f8cd0;
+    --color-border-soft: #3d4a8a;
+    --color-focus: #fff;
+    --color-focus-ring-outer: #050307;
+    --color-hover: #1b2559;
+    --color-primary: #f5b82e;
+    --color-on-primary: #050307;
+    --color-track: #2a3563;
+    --color-fill: #f5b82e;
+    --color-error: #ff9aa8;
+    --color-success: #7be0a0;
+    --color-success-bg: transparent;
+    --color-warning: #ffd27a;
+    --color-warning-bg: transparent;
+    --shadow-card: none;
+    --shadow-pop: 0 0.5rem 2rem rgb(0 0 0 / 60%);
+  }
+}
+
+/* High contrast: colours come from tokens.css; only the new tokens are set here */
+:root[data-theme="high-contrast"] {
+  --color-hover: #333;
+  --color-border-soft: #fff;
+  --color-primary: #ff0;
+  --color-on-primary: #000;
+  --color-track: #333;
+  --color-fill: #ff0;
+  --color-success-bg: #000;
+  --color-warning: #ff0;
+  --color-warning-bg: #000;
+  --shadow-card: none;
+  --shadow-pop: none;
+  --header-bg: #000;
+  --header-text: #fff;
+  --header-muted: #fff;
+  --header-accent: #ff0;
+  --header-accent-text: #000;
+  --header-outline: #fff;
+  --header-hover: #333;
+  --header-focus: #ff0;
+  --header-focus-outer: #000;
+}
+
+@media (prefers-contrast: more) {
+  :root[data-theme="system"] {
+    --color-hover: #333;
+    --color-border-soft: #fff;
+    --color-primary: #ff0;
+    --color-on-primary: #000;
+    --color-track: #333;
+    --color-fill: #ff0;
+    --color-success-bg: #000;
+    --color-warning: #ff0;
+    --color-warning-bg: #000;
+    --shadow-card: none;
+    --shadow-pop: none;
+    --header-bg: #000;
+    --header-text: #fff;
+    --header-muted: #fff;
+    --header-accent: #ff0;
+    --header-accent-text: #000;
+    --header-outline: #fff;
+    --header-hover: #333;
+    --header-focus: #ff0;
+    --header-focus-outer: #000;
+  }
+}

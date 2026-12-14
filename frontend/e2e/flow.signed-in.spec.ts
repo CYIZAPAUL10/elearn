@@ -21,6 +21,7 @@ test("sign in with the form, then sign out", async ({ page }) => {
     throw new Error(`Sign-in was refused: ${await summary.innerText()} (wait a minute between full runs: sign-in is limited to 10 attempts per minute)`);
   }
 
+  await page.getByRole("button", { name: "My account" }).click();
   await page.getByRole("button", { name: "Sign out" }).click();
   await expect(page).toHaveURL(/\/$/, { timeout: 30_000 });
   await expect(

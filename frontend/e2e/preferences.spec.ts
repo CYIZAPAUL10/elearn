@@ -28,8 +28,8 @@ test("the header links to the display settings from any page", async ({ page }) 
 });
 
 const THEMES = [
-  { theme: "light", bg: "rgb(255, 255, 255)" },
-  { theme: "dark", bg: "rgb(18, 18, 18)" },
+  { theme: "light", bg: "rgb(244, 246, 255)" },
+  { theme: "dark", bg: "rgb(5, 3, 7)" },
   { theme: "high-contrast", bg: "rgb(0, 0, 0)" },
 ] as const;
 
@@ -52,7 +52,7 @@ test.describe("a dark device", () => {
   test("the default theme follows the device", async ({ page }) => {
     await page.goto("/login");
     await expect(page.locator("html")).toHaveAttribute("data-theme", "system");
-    expect(await page.evaluate(() => getComputedStyle(document.body).backgroundColor)).toBe("rgb(18, 18, 18)");
+    expect(await page.evaluate(() => getComputedStyle(document.body).backgroundColor)).toBe("rgb(5, 3, 7)");
     const results = await new AxeBuilder({ page }).withTags(tags).analyze();
     expect(results.violations).toEqual([]);
   });

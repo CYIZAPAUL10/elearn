@@ -1,13 +1,14 @@
 import type { Metadata } from "next";
-import { Atkinson_Hyperlegible } from "next/font/google";
+import { Atkinson_Hyperlegible, Inter, Plus_Jakarta_Sans } from "next/font/google";
 import Link from "next/link";
 import "./globals.css";
 import styles from "./layout.module.css";
 import { logoutAction } from "./actions/auth";
+import { NavLink } from "@/components/ui/NavLink";
+import { UserMenu } from "@/components/ui/UserMenu";
 import { prefsToAttributes } from "@/lib/prefs";
 import { resolvePrefs } from "@/lib/prefs.server";
 import { getCurrentUser } from "@/lib/session";
-
 const dyslexiaFont = Atkinson_Hyperlegible({
   weight: ["400", "700"],
   subsets: ["latin"],
@@ -15,15 +16,24 @@ const dyslexiaFont = Atkinson_Hyperlegible({
   preload: false, // only downloaded when a learner picks the dyslexia-friendly font
   variable: "--font-dyslexia-face",
 });
-
+const bodyFont = Inter({
+  subsets: ["latin"],
+  display: "swap",
+  variable: "--font-inter-face",
+});
+const displayFont = Plus_Jakarta_Sans({
+  weight: ["700", "800"],
+  subsets: ["latin"],
+  display: "swap",
+  variable: "--font-display-face",
+});
 export const metadata: Metadata = {
   title: {
-    default: "Accessible Learning",
-    template: "%s | Accessible Learning",
+    default: "RATA Academy",
+    template: "%s | RATA Academy",
   },
-  description: "An accessible e-learning platform for NGOs.",
+  description: "Accessible online courses from Rwanda Assistive Technology Access.",
 };
-
 export default async function RootLayout({
   children,
 }: {
@@ -31,70 +41,79 @@ export default async function RootLayout({
 }) {
   const user = await getCurrentUser();
   const prefs = await resolvePrefs(user);
-
+  const canStudio = user ? user.roles.includes("instructor") || user.roles.includes("admin") : false;
+  const isAdmin = user ? user.roles.includes("admin") : false;
   return (
-    <html lang="en" className={dyslexiaFont.variable} {...prefsToAttributes(prefs)}>
+    <html
+      lang="en"
+      className={`${dyslexiaFont.variable} ${bodyFont.variable} ${displayFont.variable}`}
+      {...prefsToAttributes(prefs)}
+    >
       <body>
         <a className={styles.skipLink} href="#main">
           Skip to main content
         </a>
         <header className={styles.header}>
-          <Link className={styles.brand} href="/">
-            Accessible Learning
-          </Link>
-          <nav aria-label="Primary" className={styles.nav}>
-            <ul>
-              <li>
-                <Link href="/">Home</Link>
-              </li>
-              <li>
-                <Link href="/preferences">Display settings</Link>
-              </li>
-              {user ? (
-                <>
-                  <li>
-                    <Link href="/dashboard">Dashboard</Link>
-                  </li>
-                    {user.roles.includes("instructor") || user.roles.includes("admin") ? (
-                    <li>
-                      <Link href="/studio">Course studio</Link>
-                    </li>
-                  ) : null}
-                  {user.roles.includes("admin") ? (
-                    <li>
-                      <Link href="/admin">Admin</Link>
-                    </li>
-                  ) : null}
-                  <li>
-                    <form action={logoutAction}>
-                      <button type="submit" className={styles.linkButton}>
-                        Sign out
-                      </button>
-                    </form>
-                  </li>
-                </>
-              ) : (
-                <>
-                  <li>
-                    <Link href="/login">Sign in</Link>
-                  </li>
-                  <li>
-                    <Link href="/register">Register</Link>
-                  </li>
-                </>
-              )}
-            </ul>
-          </nav>
+          <div className={styles.headerInner}>
+            <Link className={styles.brand} href="/">
+              <span className={styles.logo} aria-hidden="true" />
+              <span className={styles.brandText}>
+                <span className={styles.brandName}>RATA Academy</span>
+                <span className={styles.brandOrg}>Rwanda Assistive Technology Access</span>
+              </span>
+            </Link>
+            <div className={styles.actions}>
+              <nav aria-label="Primary" className={styles.nav}>
+                <ul>
+                  {user ? (
+                    <>
+                      <li>
+                        <NavLink href="/dashboard">Dashboard</NavLink>
+                      </li>
+                      {canStudio ? (
+                        <li>
+                          <NavLink href="/studio">Course studio</NavLink>
+                        </li>
+                      ) : null}
+                      {isAdmin ? (
+                        <li>
+                          <NavLink href="/admin">Admin</NavLink>
+                        </li>
+                      ) : null}
+                    </>
+                  ) : (
+                    <>
+                      <li>
+                        <NavLink href="/login">Sign in</NavLink>
+                      </li>
+                      <li>
+                        <Link href="/register" className={styles.cta}>
+                          Register
+                        </Link>
+                      </li>
+                      <li>
+                        <Link href="/preferences" className={styles.outlined}>
+                          Display settings
+                        </Link>
+                      </li>
+                    </>
+                  )}
+                </ul>
+              </nav>
+              {user ? <UserMenu signOutAction={logoutAction} /> : null}
+            </div>
+          </div>
         </header>
         <main id="main" tabIndex={-1} className={styles.main}>
           {children}
         </main>
         <footer className={styles.footer}>
-          <p>
-            <a href="mailto:accessibility@example.org">
-              Report an accessibility problem
-            </a>
-          </p>
+          <div className={styles.footerInner}>
+            <p>
+              <a className={styles.footerLink} href="mailto:accessibility@example.org">Report an accessibility problem</a>
+            </p>
+            <p className={styles.footerNote}>RATA Academy, Rwanda Assistive Technology Access</p>
+          </div>
         </footer>
       </body>
     </html>

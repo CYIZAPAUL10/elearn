@@ -1,4 +1,5 @@
 @import url("../styles/tokens.css");
+@import url("../styles/brand.css");
 @import url("../styles/lesson.css");
 @import url("../styles/prefs.css");
 
@@ -43,6 +44,13 @@ a {
   }
 }
 
+h1,
+h2,
+h3 {
+  font-family: var(--font-display);
+  font-weight: 800;
+}
+
 h1 {
   font-size: var(--step-3);
   line-height: 1.2;
@@ -56,6 +64,11 @@ h2 {
 h3 {
   font-size: var(--step-1);
   line-height: 1.3;
+}
+
+/* A page that wraps its content in .page-wide gets the wide layout (dashboard, admin) */
+main:has(.page-wide) {
+  max-width: var(--page-width);
 }
 
 .visually-hidden {
