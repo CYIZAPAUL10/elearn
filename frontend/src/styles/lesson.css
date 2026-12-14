@@ -68,7 +68,9 @@
   margin-block: var(--space-4);
   padding: var(--space-3) var(--space-4);
   background: var(--color-surface);
-  border-inline-start: 0.375rem solid var(--color-text);
+  border: 0.0625rem solid var(--color-border-soft);
+  border-inline-start: 0.375rem solid var(--color-primary);
+  border-radius: var(--radius-2);
 }
 
 /* position: relative keeps visually hidden text inside the scroll box */
@@ -108,25 +110,35 @@
 .lesson-figure img {
   max-width: 100%;
   height: auto;
+  border-radius: var(--radius-2);
 }
 
 .lesson-media-note {
   padding: var(--space-3) var(--space-4);
   border: 0.125rem dashed var(--color-border);
+  border-radius: var(--radius-2);
 }
 
 /* Learner pages */
 .breadcrumb {
   display: flex;
   flex-wrap: wrap;
-  gap: var(--space-2);
+  gap: var(--space-1) var(--space-2);
   margin: 0 0 var(--space-4);
   padding: 0;
+  font-size: 0.95rem;
+  color: var(--color-text-muted);
   list-style: none;
 }
 
+.breadcrumb [aria-current="page"] {
+  font-weight: 600;
+  color: var(--color-text);
+}
+
 .lesson-position {
-  margin: 0;
+  margin: 0 0 var(--space-2);
+  font-weight: 600;
   color: var(--color-text-muted);
 }
 
@@ -141,7 +153,7 @@
   margin-block: var(--space-6);
   padding: var(--space-4);
   border: 0.125rem solid var(--color-border);
-  border-radius: 0.25rem;
+  border-radius: var(--radius-1);
 }
 
 .course-card h3 {
@@ -169,16 +181,34 @@
 }
 
 .outline {
-  margin-block: var(--space-4);
-  border: 0.125rem solid var(--color-border);
-  border-radius: 0.25rem;
+  margin-block: var(--space-5);
+  background: var(--color-surface);
+  border: 0.0625rem solid var(--color-border-soft);
+  border-radius: var(--radius-3);
+  box-shadow: var(--shadow-card);
 }
 
 .outline summary {
+  display: flex;
+  gap: var(--space-2);
+  align-items: center;
   min-height: var(--target-min);
   padding: var(--space-2) var(--space-4);
   font-weight: 700;
   cursor: pointer;
+  list-style: none;
+}
+
+.outline summary::-webkit-details-marker {
+  display: none;
+}
+
+.outline-chevron {
+  margin-inline-start: auto;
+}
+
+.outline[open] .outline-chevron {
+  transform: rotate(180deg);
 }
 
 .outline-body {
@@ -187,6 +217,14 @@
 
 .outline-module {
   font-weight: 700;
+}
+
+.outline-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1) var(--space-3);
+  align-items: center;
+  min-height: var(--target-min);
 }
 
 .outline ul,
@@ -200,24 +238,43 @@
 
 .lesson-complete {
   margin-block: var(--space-8);
-  padding-top: var(--space-4);
-  border-top: 0.125rem solid var(--color-border);
+  padding: var(--space-5) var(--space-6);
+  background: var(--color-surface);
+  border: 0.0625rem solid var(--color-border-soft);
+  border-radius: var(--radius-3);
+  box-shadow: var(--shadow-card);
+}
+
+.lesson-complete h2 {
+  margin-top: 0;
+  font-size: var(--step-1);
 }
 
 .lesson-nav ul {
   display: flex;
   flex-wrap: wrap;
-  justify-content: space-between;
   gap: var(--space-4);
+  justify-content: space-between;
   margin: 0;
   padding: 0;
   list-style: none;
 }
 
 .lesson-nav a {
-  display: inline-block;
-  min-height: var(--target-min);
-  padding-block: var(--space-2);
+  display: inline-flex;
+  gap: var(--space-2);
+  align-items: center;
+  min-height: 3rem;
+  padding: 0 var(--space-5);
+  font-weight: 700;
+  color: var(--color-text);
+  text-decoration: none;
+  border: 0.125rem solid var(--color-border);
+  border-radius: var(--radius-2);
+}
+
+.lesson-nav a:hover {
+  background: var(--color-hover);
 }
 
 .lesson-transcript {

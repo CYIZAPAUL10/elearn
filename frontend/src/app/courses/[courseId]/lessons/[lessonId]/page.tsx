@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { ArrowLeft, ArrowRight, CircleCheck } from "lucide-react";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { markCompleteAction } from "@/app/actions/learning";
@@ -6,6 +7,7 @@ import PageNotice from "@/components/auth/PageNotice";
 import Breadcrumb from "@/components/learner/Breadcrumb";
 import CourseOutline from "@/components/learner/CourseOutline";
 import LoadError from "@/components/learner/LoadError";
+import Icon from "@/components/ui/Icon";
 import SubmitButton from "@/components/ui/SubmitButton";
 import UrlNotice from "@/components/ui/UrlNotice";
 import { getLessonView, isUuid } from "@/lib/learning";
@@ -90,7 +92,7 @@ export default async function LessonPage({ params, searchParams }: Props) {
       <section aria-labelledby="progress-heading" className="lesson-complete">
         <h2 id="progress-heading">Your progress</h2>
         {complete ? (
-          <p>You have completed this lesson.</p>
+          <p><Icon icon={CircleCheck} before />You have completed this lesson.</p>
         ) : (
           <form action={markCompleteAction}>
             <input type="hidden" name="courseId" value={course.id} />
@@ -109,18 +111,18 @@ export default async function LessonPage({ params, searchParams }: Props) {
           <li>
             {previous ? (
               <Link href={`/courses/${course.id}/lessons/${previous.id}`} prefetch={false} rel="prev">
-                Previous lesson: {previous.title}
+                <Icon icon={ArrowLeft} />Previous lesson: {previous.title}
               </Link>
             ) : null}
           </li>
           <li>
             {next ? (
               <Link href={`/courses/${course.id}/lessons/${next.id}`} prefetch={false} rel="next">
-                Next lesson: {next.title}
+                Next lesson: {next.title}<Icon icon={ArrowRight} />
               </Link>
             ) : (
               <Link href={`/courses/${course.id}`} prefetch={false}>
-                Back to the course
+                Back to the course<Icon icon={ArrowRight} />
               </Link>
             )}
           </li>
