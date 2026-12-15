@@ -6,6 +6,7 @@ export type PublicCourse = {
   description: string;
   estimatedMinutes: number | null;
   lessonCount: number;
+  organizationName: string;
 };
 export type PublicCourseDetail = {
   course: {

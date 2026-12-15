@@ -12,7 +12,13 @@ export async function publicCourseRoutes(app: FastifyInstance) {
       where: { state: "published" },
       orderBy: { publishedAt: "desc" },
       take: all ? 100 : FEATURED,
-      select: { id: true, title: true, description: true, estimatedMinutes: true },
+      select: {
+        id: true,
+        title: true,
+        description: true,
+        estimatedMinutes: true,
+        organization: { select: { name: true } },
+      },
     });
     const modules =
       courses.length === 0
@@ -24,7 +30,7 @@ export async function publicCourseRoutes(app: FastifyInstance) {
     const totals = new Map<string, number>();
     for (const m of modules) totals.set(m.courseId, (totals.get(m.courseId) ?? 0) + m._count.lessons);
     reply.header("cache-control", "public, max-age=60");
-    return { courses: courses.map((c) => ({ ...c, lessonCount: totals.get(c.id) ?? 0 })) };
+    return { courses: courses.map(({ organization, ...c }) => ({ ...c, organizationName: organization.name, lessonCount: totals.get(c.id) ?? 0 })) };
   });
   app.get("/public/courses/:courseId", { config: { rateLimit: { max: 60, timeWindow: "1 minute" } } }, async (req, reply) => {
     const id = parseId((req.params as { courseId?: string }).courseId);

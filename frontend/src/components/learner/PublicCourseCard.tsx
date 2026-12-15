@@ -1,33 +1,42 @@
-import { ArrowRight } from "lucide-react";
+import { BookOpen, Clock, LockOpen } from "lucide-react";
 import Link from "next/link";
-import grid from "@/components/ui/CardGrid.module.css";
 import Icon from "@/components/ui/Icon";
 import type { PublicCourse } from "@/lib/public-courses";
 import { durationLabel, lessonsLabel } from "@/lib/public-courses-format";
 import { coverFor } from "./CourseCard";
-import styles from "./CourseCard.module.css";
+import styles from "./PublicCourseCard.module.css";
 export default function PublicCourseCard({ course: c }: { course: PublicCourse }) {
   const time = durationLabel(c.estimatedMinutes);
   return (
-    <li className={`${grid.card} ${styles.card}`}>
+    <li className={styles.card}>
       <div className={styles.cover} aria-hidden="true">
-        <Icon icon={coverFor(c.id)} />
+        <span className={styles.badge}>Course</span>
+        <Icon icon={coverFor(c.id)} className={styles.coverIcon} />
       </div>
-      <h3 className={styles.title}>
-        <Link href={`/catalog/${c.id}`} prefetch={false}>
-          {c.title}
-        </Link>
-      </h3>
-      {c.description ? <p className={styles.description}>{c.description}</p> : null}
-      <p className={styles.note}>
-        {lessonsLabel(c.lessonCount)}
-        {time ? `, about ${time}` : ""}
-      </p>
-      <div className={styles.bottom}>
-        <Link className={styles.cta} href={`/catalog/${c.id}`} prefetch={false}>
-          Learn more<span className="visually-hidden"> about {c.title}</span>
-          <Icon icon={ArrowRight} />
-        </Link>
+      <div className={styles.body}>
+        <p className={styles.org}>{c.organizationName}</p>
+        <h3 className={styles.title}>
+          <Link href={`/catalog/${c.id}`} prefetch={false}>
+            {c.title}
+          </Link>
+        </h3>
+        {c.description ? <p className={styles.description}>{c.description}</p> : null}
+        <ul className={styles.stats}>
+          <li className={styles.stat}>
+            <Icon icon={BookOpen} />
+            {lessonsLabel(c.lessonCount)}
+          </li>
+          {time ? (
+            <li className={styles.stat}>
+              <Icon icon={Clock} />
+              {time}
+            </li>
+          ) : null}
+          <li className={styles.stat}>
+            <Icon icon={LockOpen} />
+            Open to join
+          </li>
+        </ul>
       </div>
     </li>
   );
