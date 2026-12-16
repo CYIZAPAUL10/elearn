@@ -25,6 +25,8 @@ export async function discardRefused(a: { id: string; kind: string; publicId: st
 // Stored lesson content refers to media by its id, so a plain text search is enough.
 // Deleted and draft lessons count as references, because they can come back.
 async function isReferenced(a: Asset): Promise<boolean> {
+  const cover = await db.course.findFirst({ where: { id: a.courseId, coverAssetId: a.id }, select: { id: true } });
+  if (cover) return true;
   const lessons = await db.lesson.findMany({
     where: { module: { courseId: a.courseId } },
     select: { body: true, publishedBody: true },

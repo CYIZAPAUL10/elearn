@@ -1,5 +1,6 @@
 import type { FastifyInstance } from "fastify";
 import { db } from "../../lib/db";
+import { coverUrlsFor } from "../media/cover";
 import { NOT_FOUND, parseId } from "./access";
 // Public, read-only summaries of PUBLISHED courses, for the home page.
 // Only fields meant for everyone leave the server: no lesson content, no people.
@@ -17,6 +18,7 @@ export async function publicCourseRoutes(app: FastifyInstance) {
         title: true,
         description: true,
         estimatedMinutes: true,
+        coverAssetId: true,
         organization: { select: { name: true } },
       },
     });
@@ -29,8 +31,19 @@ export async function publicCourseRoutes(app: FastifyInstance) {
           });
     const totals = new Map<string, number>();
     for (const m of modules) totals.set(m.courseId, (totals.get(m.courseId) ?? 0) + m._count.lessons);
+    const covers = await coverUrlsFor(courses);
     reply.header("cache-control", "public, max-age=60");
-    return { courses: courses.map(({ organization, ...c }) => ({ ...c, organizationName: organization.name, lessonCount: totals.get(c.id) ?? 0 })) };
+    return {
+      courses: courses.map((c) => ({
+        id: c.id,
+        title: c.title,
+        description: c.description,
+        estimatedMinutes: c.estimatedMinutes,
+        organizationName: c.organization.name,
+        lessonCount: totals.get(c.id) ?? 0,
+        coverUrl: covers.get(c.id) ?? null,
+      })),
+    };
   });
   app.get("/public/courses/:courseId", { config: { rateLimit: { max: 60, timeWindow: "1 minute" } } }, async (req, reply) => {
     const id = parseId((req.params as { courseId?: string }).courseId);
@@ -43,6 +56,7 @@ export async function publicCourseRoutes(app: FastifyInstance) {
         description: true,
         learningOutcome: true,
         estimatedMinutes: true,
+        coverAssetId: true,
         organization: { select: { name: true } },
       },
     });
@@ -55,6 +69,7 @@ export async function publicCourseRoutes(app: FastifyInstance) {
     const shown = modules
       .filter((m) => m._count.lessons > 0)
       .map((m) => ({ title: m.title, lessonCount: m._count.lessons }));
+    const covers = await coverUrlsFor([course]);
     reply.header("cache-control", "public, max-age=60");
     return {
       course: {
@@ -64,6 +79,7 @@ export async function publicCourseRoutes(app: FastifyInstance) {
         learningOutcome: course.learningOutcome,
         estimatedMinutes: course.estimatedMinutes,
         organizationName: course.organization.name,
+        coverUrl: covers.get(course.id) ?? null,
       },
       modules: shown,
       lessonCount: shown.reduce((sum, m) => sum + m.lessonCount, 0),

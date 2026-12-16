@@ -103,3 +103,16 @@
   align-items: center;
   font-weight: 600;
 }
+
+.hasImage {
+  aspect-ratio: 16 / 9;
+  padding: 0;
+}
+
+.coverImg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}

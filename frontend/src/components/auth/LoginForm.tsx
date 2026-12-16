@@ -28,6 +28,7 @@ export default function LoginForm() {
         id="identifier"
         name="identifier"
         label="Email or username"
+        icon="user"
         autoComplete="username"
         required
         defaultValue={state?.values?.identifier}
@@ -38,6 +39,7 @@ export default function LoginForm() {
         name="password"
         type="password"
         label="Password"
+        icon="lock"
         autoComplete="current-password"
         required
         error={state?.errors?.password?.[0]}

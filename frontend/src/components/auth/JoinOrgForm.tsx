@@ -26,6 +26,7 @@ export default function JoinOrgForm() {
         id="code"
         name="code"
         label="Join code"
+        icon="key"
         hint="Your organisation gives you this code. It looks like K7QM-4TWP. Capital letters and the dash do not matter."
         autoComplete="off"
         required

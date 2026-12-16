@@ -1,0 +1,17 @@
+.preview {
+  display: block;
+  width: 100%;
+  max-width: 24rem;
+  margin-block: var(--space-3);
+  aspect-ratio: 16 / 9;
+  object-fit: cover;
+  border: 0.0625rem solid var(--color-border-soft);
+  border-radius: var(--radius-3);
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+  margin-top: var(--space-4);
+}

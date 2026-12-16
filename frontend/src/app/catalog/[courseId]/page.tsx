@@ -4,6 +4,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { enrolAction } from "@/app/actions/enrol";
 import Breadcrumb from "@/components/learner/Breadcrumb";
+import { coverFor } from "@/components/learner/CourseCard";
 import styles from "@/components/learner/CoursePage.module.css";
 import facts from "@/components/learner/QuizInfo.module.css";
 import Icon from "@/components/ui/Icon";
@@ -49,90 +50,112 @@ export default async function CatalogCoursePage({ params, searchParams }: Props)
   const enrolled = mine?.ok === true;
   const manages = user ? user.roles.includes("instructor") || user.roles.includes("admin") : false;
   const message = notice ? NOTICES[notice] : undefined;
+  // The picture is decoration: the title is right beside it, so it has an empty alt text.
+  const heroCover = course.coverUrl ? (
+    // eslint-disable-next-line @next/next/no-img-element
+    <img className={styles.heroImage} src={course.coverUrl} alt="" width={800} height={450} />
+  ) : (
+    <Icon icon={coverFor(course.id)} className={styles.heroIcon} />
+  );
   return (
     <div className="page-wide">
-      <div className={styles.stack}>
-        {message ? <UrlNotice message={message} /> : null}
-        <Breadcrumb
-          items={[{ label: "Home", href: "/" }, { label: "Courses", href: "/catalog" }, { label: course.title }]}
-        />
-        <h1 className={styles.title}>{course.title}</h1>
-        {course.description ? <p className={styles.description}>{course.description}</p> : null}
-        <section className={styles.panel} aria-labelledby="facts-heading">
-          <h2 id="facts-heading">About this course</h2>
-          <ul className={facts.facts}>
-            <li className={facts.fact}>
-              <Icon icon={Building2} />
-              <span>Offered by {course.organizationName}.</span>
-            </li>
-            <li className={facts.fact}>
-              <Icon icon={BookOpen} />
-              <span>
-                {lessonsLabel(lessonCount)} in {modules.length} {modules.length === 1 ? "module" : "modules"}.
-              </span>
-            </li>
-            {time ? (
-              <li className={facts.fact}>
-                <Icon icon={Clock} />
-                <span>About {time}.</span>
-              </li>
-            ) : null}
-          </ul>
-        </section>
-        {course.learningOutcome ? (
-          <section className={styles.panel} aria-labelledby="outcome-heading">
-            <h2 id="outcome-heading">What you will learn</h2>
-            <p>{course.learningOutcome}</p>
-          </section>
-        ) : null}
-        {modules.length > 0 ? (
-          <section className={styles.panel} aria-labelledby="inside-heading">
-            <h2 id="inside-heading">What is inside</h2>
-            <ol className={styles.lessons}>
-              {modules.map((m, i) => (
-                <li key={i}>
-                  <strong>{m.title}</strong>, {lessonsLabel(m.lessonCount)}
-                </li>
-              ))}
-            </ol>
-          </section>
-        ) : null}
-        <section className={styles.panel} aria-labelledby="join-heading">
-          <h2 id="join-heading">{enrolled ? "You are enrolled" : "Take this course"}</h2>
-          {enrolled ? (
-            <Link className={styles.cta} href={`/courses/${course.id}`} prefetch={false}>
-              Go to the course
-              <Icon icon={ArrowRight} />
-            </Link>
-          ) : user && manages ? (
-            <p>
-              You manage courses, so you do not enrol in them. To change this course, open the{" "}
-              <Link href="/studio">course studio</Link>.
-            </p>
-          ) : user && user.organizationId ? (
-            <form action={enrolAction}>
-              <input type="hidden" name="courseId" value={course.id} />
-              <p>Enrol yourself to start learning. It is free and you can begin straight away.</p>
-              <SubmitButton>Enrol in this course</SubmitButton>
-            </form>
-          ) : user ? (
-            <p>
-              To enrol, first join your organisation. You can do that from your{" "}
-              <Link href="/dashboard">dashboard</Link>.
-            </p>
-          ) : (
-            <>
-              <p>Create an account, then enrol yourself in this course. If you already have an account, sign in.</p>
-              <Link className={styles.cta} href="/register" prefetch={false}>
-                Create an account
+      {message ? <UrlNotice message={message} /> : null}
+      <Breadcrumb
+        items={[{ label: "Home", href: "/" }, { label: "Courses", href: "/catalog" }, { label: course.title }]}
+      />
+      <header className={styles.hero}>
+        <div className={styles.heroText}>
+          <p className={styles.eyebrow}>Course</p>
+          <h1 className={styles.title}>{course.title}</h1>
+          {course.description ? <p className={styles.description}>{course.description}</p> : null}
+        </div>
+        {heroCover}
+      </header>
+      <div className={styles.layout}>
+        <div className={styles.side}>
+          <section className={styles.panel} aria-labelledby="join-heading">
+            <h2 id="join-heading">{enrolled ? "You are enrolled" : "Take this course"}</h2>
+            {enrolled ? (
+              <Link className={styles.cta} href={`/courses/${course.id}`} prefetch={false}>
+                Go to the course
                 <Icon icon={ArrowRight} />
               </Link>
+            ) : user && manages ? (
               <p>
-                Already have an account? <Link href="/login">Sign in</Link>
+                You manage courses, so you do not enrol in them. To change this course, open the{" "}
+                <Link href="/studio">course studio</Link>.
               </p>
-            </>
-          )}
-        </section>
+            ) : user && user.organizationId ? (
+              <form action={enrolAction}>
+                <input type="hidden" name="courseId" value={course.id} />
+                <p>Enrol yourself to start learning. It is free and you can begin straight away.</p>
+                <SubmitButton>Enrol in this course</SubmitButton>
+              </form>
+            ) : user ? (
+              <p>
+                To enrol, first join your organisation. You can do that from your{" "}
+                <Link href="/dashboard">dashboard</Link>.
+              </p>
+            ) : (
+              <>
+                <p>Create an account, then enrol yourself in this course. If you already have an account, sign in.</p>
+                <Link className={styles.cta} href="/register" prefetch={false}>
+                  Create an account
+                  <Icon icon={ArrowRight} />
+                </Link>
+                <p>
+                  Already have an account? <Link href="/login">Sign in</Link>
+                </p>
+              </>
+            )}
+          </section>
+          <section className={styles.panel} aria-labelledby="facts-heading">
+            <h2 id="facts-heading">About this course</h2>
+            <ul className={facts.facts}>
+              <li className={facts.fact}>
+                <Icon icon={Building2} />
+                <span>Offered by {course.organizationName}.</span>
+              </li>
+              <li className={facts.fact}>
+                <Icon icon={BookOpen} />
+                <span>
+                  {lessonsLabel(lessonCount)} in {modules.length} {modules.length === 1 ? "module" : "modules"}.
+                </span>
+              </li>
+              {time ? (
+                <li className={facts.fact}>
+                  <Icon icon={Clock} />
+                  <span>About {time}.</span>
+                </li>
+              ) : null}
+            </ul>
+          </section>
+        </div>
+        <div className={styles.panels}>
+          {course.learningOutcome ? (
+            <section className={styles.panel} aria-labelledby="outcome-heading">
+              <h2 id="outcome-heading">What you will learn</h2>
+              <p>{course.learningOutcome}</p>
+            </section>
+          ) : null}
+          {modules.length > 0 ? (
+            <section className={styles.panel} aria-labelledby="inside-heading">
+              <h2 id="inside-heading">What is inside</h2>
+              <ol className={styles.lessons} role="list">
+                {modules.map((m, i) => (
+                  <li key={i}>
+                    <div className={styles.row}>
+                      <span className={styles.num} aria-hidden="true">{i + 1}</span>
+                      <span className={styles.lessonLink}>
+                        <strong>{m.title}</strong>, {lessonsLabel(m.lessonCount)}
+                      </span>
+                    </div>
+                  </li>
+                ))}
+              </ol>
+            </section>
+          ) : null}
+        </div>
       </div>
     </div>
   );

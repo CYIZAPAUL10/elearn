@@ -1,9 +1,13 @@
 import type { Metadata } from "next";
+import { Archive, BookOpen, PencilLine, Plus } from "lucide-react";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { createCourseAction } from "@/app/actions/studio";
+import { coverFor } from "@/components/learner/CourseCard";
 import NoAccess from "@/components/studio/NoAccess";
 import SingleFieldForm from "@/components/studio/SingleFieldForm";
+import EmptyState from "@/components/ui/EmptyState";
+import Icon from "@/components/ui/Icon";
 import StatusChip from "@/components/ui/StatusChip";
 import { formatDate } from "@/lib/format";
 import { getCurrentUser } from "@/lib/session";
@@ -22,28 +26,50 @@ export default async function StudioPage() {
   const admin = user.roles.includes("admin");
   return (
     <div className="page-wide">
-      <h1>Course studio</h1>
-      <p>
-        Build courses here. Learners see a course only after you publish it and your organisation
-        enrols them.
-      </p>
-      <section aria-labelledby="courses-heading">
+      <header className={styles.hero}>
+        <div className={styles.heroText}>
+          <h1 className={styles.title}>Course studio</h1>
+          <p className={styles.description}>
+            Build courses here. Learners see a course only after you publish it and your organisation
+            enrols them.
+          </p>
+          <a className={styles.heroButton} href="#create-heading">
+            <Icon icon={Plus} />
+            New course
+          </a>
+        </div>
+      </header>
+      <section aria-labelledby="courses-heading" className={styles.sectionGap}>
         <h2 id="courses-heading">{admin ? "All courses" : "Your courses"}</h2>
         {!result.ok ? (
           <p>We could not load the courses. Please try again in a few minutes.</p>
         ) : result.data.courses.length === 0 ? (
-          <p>There are no courses yet. Create the first one below.</p>
+          <EmptyState icon={BookOpen} title="No courses yet">
+            There are no courses yet. Create the first one below.
+          </EmptyState>
         ) : (
           <ul className={styles.list}>
             {result.data.courses.map((c) => (
-              <li key={c.id} className={styles.card}>
-                <StatusChip tone={stateTone(c.state)}>{STATE_LABEL[c.state]}</StatusChip>
-                <h3>
-                  <Link href={`/studio/courses/${c.id}`} prefetch={false}>
-                    {c.title}
-                  </Link>
-                </h3>
-                <p className={styles.meta}>Updated {formatDate(c.updatedAt)}.</p>
+              <li key={c.id} className={styles.courseCard}>
+                <div className={styles.cardCover} aria-hidden="true">
+                  <Icon icon={coverFor(c.id)} />
+                </div>
+                <div className={styles.cardBody}>
+                  <div>
+                    <StatusChip
+                      tone={stateTone(c.state)}
+                      icon={c.state === "archived" ? Archive : c.state === "draft" ? PencilLine : undefined}
+                    >
+                      {STATE_LABEL[c.state]}
+                    </StatusChip>
+                  </div>
+                  <h3 className={styles.cardTitle}>
+                    <Link href={`/studio/courses/${c.id}`} prefetch={false}>
+                      {c.title}
+                    </Link>
+                  </h3>
+                  <p className={styles.meta}>Updated {formatDate(c.updatedAt)}.</p>
+                </div>
               </li>
             ))}
           </ul>

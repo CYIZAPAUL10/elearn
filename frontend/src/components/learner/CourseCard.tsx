@@ -16,6 +16,7 @@ export type CourseCardData = {
   continueLessonId?: string | null;
   complete: boolean;
   totalLessons: number;
+  coverUrl?: string | null;
 };
 const COVERS: LucideIcon[] = [BookOpen, Lightbulb, Compass, Puzzle, Brain, Globe];
 /** Same course, same cover icon every time. Purely decorative. */
@@ -30,10 +31,17 @@ export default function CourseCard({ course: c }: { course: CourseCardData }) {
     c.requiredLessons > 0
       ? `${c.percent}% complete, ${c.completedRequired} of ${c.requiredLessons} required lessons`
       : "No required lessons";
+  // The picture is decoration: the title is right below it, so it has an empty alt text.
+  const picture = c.coverUrl ? (
+    // eslint-disable-next-line @next/next/no-img-element
+    <img className={styles.coverImg} src={c.coverUrl} alt="" width={800} height={450} loading="lazy" />
+  ) : (
+    <Icon icon={coverFor(c.id)} />
+  );
   return (
     <li className={`${grid.card} ${styles.card}`}>
-      <div className={styles.cover} aria-hidden="true">
-        <Icon icon={coverFor(c.id)} />
+      <div className={c.coverUrl ? `${styles.cover} ${styles.hasImage}` : styles.cover} aria-hidden="true">
+        {picture}
       </div>
       <div>
         {c.complete ? (

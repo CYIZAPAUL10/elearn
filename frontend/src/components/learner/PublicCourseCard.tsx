@@ -7,11 +7,18 @@ import { coverFor } from "./CourseCard";
 import styles from "./PublicCourseCard.module.css";
 export default function PublicCourseCard({ course: c }: { course: PublicCourse }) {
   const time = durationLabel(c.estimatedMinutes);
+  // The picture is decoration: the title is right beside it, so it has an empty alt text.
+  const cover = c.coverUrl ? (
+    // eslint-disable-next-line @next/next/no-img-element
+    <img className={styles.coverImg} src={c.coverUrl} alt="" width={800} height={450} loading="lazy" />
+  ) : (
+    <Icon icon={coverFor(c.id)} className={styles.coverIcon} />
+  );
   return (
     <li className={styles.card}>
-      <div className={styles.cover} aria-hidden="true">
+      <div className={c.coverUrl ? `${styles.cover} ${styles.hasImage}` : styles.cover} aria-hidden="true">
+        {cover}
         <span className={styles.badge}>Course</span>
-        <Icon icon={coverFor(c.id)} className={styles.coverIcon} />
       </div>
       <div className={styles.body}>
         <p className={styles.org}>{c.organizationName}</p>

@@ -31,6 +31,7 @@ export default function InviteForm({ token }: { token: string }) {
         id="displayName"
         name="displayName"
         label="Your name"
+        icon="user"
         autoComplete="name"
         required
         defaultValue={state?.values?.displayName}
@@ -41,6 +42,7 @@ export default function InviteForm({ token }: { token: string }) {
         name="password"
         type="password"
         label="Password"
+        icon="lock"
         hint="Use at least 10 characters. A few words in a row work well. You can paste, and password managers work here."
         autoComplete="new-password"
         required
@@ -51,6 +53,7 @@ export default function InviteForm({ token }: { token: string }) {
         name="confirmPassword"
         type="password"
         label="Confirm password"
+        icon="lock"
         hint="Type the same password again."
         autoComplete="new-password"
         required

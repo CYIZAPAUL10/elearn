@@ -9,7 +9,7 @@
   cursor: pointer;
   background: transparent;
   border: 0.125rem solid var(--header-outline);
-  border-radius: var(--radius-2);
+  border-radius: 62rem;
 }
 
 .button:hover {

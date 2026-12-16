@@ -388,4 +388,14 @@
 
 .lesson-video {
   margin-block: var(--space-5);
+}/* The forward link is the main action at the end of a lesson */
+.lesson-nav li:last-child a {
+  color: var(--color-on-primary);
+  background: var(--color-primary);
+  border-color: var(--color-primary);
+}
+
+.lesson-nav li:last-child a:hover {
+  background: var(--color-primary);
+  filter: brightness(1.15);
 }

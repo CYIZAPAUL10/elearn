@@ -11,6 +11,7 @@ import { requireAuth } from "../auth/auth.plugin";
 import { MAX_DESCRIPTION_CHARS, MAX_TRANSCRIPT_CHARS, validateVtt } from "./video";
 import { formatMatches, headBytes, sniff } from "./sniff";
 import { checkQuota } from "./quota";
+import { coverUrlsFor } from "./cover";
 import { discardRefused } from "./cleanup-db";
 
   const detailsBody = z.object({
@@ -74,6 +75,30 @@ export async function mediaRoutes(app: FastifyInstance) {
     },
   );
 
+  // The cover picture of a course: one of its own ready images, shown on cards and course pages.
+  app.get("/courses/:courseId/cover", { preHandler: staff, config: { rateLimit: { max: 60, timeWindow: "1 minute" } } }, async (req, reply) => {
+    const course = await findManageableCourse(req.auth!.user, (req.params as { courseId?: string }).courseId);
+    if (!course) return reply.code(404).send(NOT_FOUND);
+    const urls = await coverUrlsFor([{ id: course.id, coverAssetId: course.coverAssetId }]);
+    const url = urls.get(course.id);
+    return { cover: url && course.coverAssetId ? { assetId: course.coverAssetId, url } : null };
+  });
+  // Sets the cover to a ready image of this course, or clears it with { assetId: null }.
+  app.put("/courses/:courseId/cover", { preHandler: staff, config: { rateLimit: { max: 30, timeWindow: "1 minute" } } }, async (req, reply) => {
+    const course = await findManageableCourse(req.auth!.user, (req.params as { courseId?: string }).courseId);
+    if (!course) return reply.code(404).send(NOT_FOUND);
+    const body = coverBody.safeParse(req.body);
+    if (!body.success) return reply.code(400).send({ error: "validation_failed" });
+    if (body.data.assetId !== null) {
+      const asset = await db.mediaAsset.findFirst({
+        where: { id: body.data.assetId, courseId: course.id, kind: "image", status: "ready" },
+        select: { id: true },
+      });
+      if (!asset) return reply.code(404).send(NOT_FOUND);
+    }
+    await db.course.update({ where: { id: course.id }, data: { coverAssetId: body.data.assetId } });
+    return { ok: true };
+  });
   app.post("/courses/:courseId/media/confirm", { preHandler: staff }, async (req, reply) => {
     const cfg = configured();
     if (!cfg) return reply.code(503).send({ error: "media_unavailable" });
@@ -207,6 +232,7 @@ export async function mediaRoutes(app: FastifyInstance) {
       .send(asset.captions);
   });
 const signBody = z.object({ kind: z.enum(["image", "video"]) });
+const coverBody = z.object({ assetId: z.uuid().nullable() });
 const confirmBody = z.object({ publicId: z.string().min(1).max(200) });
 
 function configured() {

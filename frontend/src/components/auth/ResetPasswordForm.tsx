@@ -31,6 +31,7 @@ export default function ResetPasswordForm() {
         id="identifier"
         name="identifier"
         label="Username or email address"
+        icon="user"
         autoComplete="username"
         required
         defaultValue={state?.values?.identifier}
@@ -40,6 +41,7 @@ export default function ResetPasswordForm() {
         id="code"
         name="code"
         label="Reset code"
+        icon="key"
         hint="Your organisation gives you this code. It looks like K7QM-4TWP-92BX. Capital letters and dashes do not matter."
         autoComplete="off"
         required
@@ -51,6 +53,7 @@ export default function ResetPasswordForm() {
         name="password"
         type="password"
         label="New password"
+        icon="lock"
         hint="Use at least 10 characters. A few words in a row work well. You can paste, and password managers work here."
         autoComplete="new-password"
         required
@@ -61,6 +64,7 @@ export default function ResetPasswordForm() {
         name="confirmPassword"
         type="password"
         label="Confirm new password"
+        icon="lock"
         hint="Type the same password again."
         autoComplete="new-password"
         required

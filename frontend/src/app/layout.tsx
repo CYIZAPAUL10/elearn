@@ -70,9 +70,6 @@ export default async function RootLayout({
                   {user ? (
                     <>
                       <li>
-                        <NavLink href="/dashboard">Dashboard</NavLink>
-                      </li>
-                      <li>
                         <NavLink href="/catalog">Courses</NavLink>
                       </li>
                       {canStudio ? (
@@ -109,7 +106,13 @@ export default async function RootLayout({
                 </ul>
               </PrimaryNav></nav>
               <ThemeSwitch theme={prefs.theme} />
-              {user ? <UserMenu signOutAction={logoutAction} /> : null}
+              {user ? (
+                <UserMenu
+                  name={user.displayName}
+                  roleLabel={isAdmin ? "Administrator" : canStudio ? "Instructor" : "Learner"}
+                  signOutAction={logoutAction}
+                />
+              ) : null}
             </div>
           </div>
         </header>

@@ -1,6 +1,7 @@
+import { ArrowDown, ArrowUp } from "lucide-react";
 import { moveAction } from "@/app/actions/studio";
 import styles from "@/app/studio/studio.module.css";
-
+import Icon from "@/components/ui/Icon";
 export default function MoveButtons({
   kind,
   courseId,
@@ -29,9 +30,10 @@ export default function MoveButtons({
         name="direction"
         value="up"
         id={`move-up-${itemId}`}
-        className={styles.smallButton}
+        className={`${styles.smallButton} ${styles.moveButton}`}
         disabled={position === 1}
       >
+        <Icon icon={ArrowUp} />
         Move up<span className="visually-hidden">{context}</span>
       </button>
       <button
@@ -39,9 +41,10 @@ export default function MoveButtons({
         name="direction"
         value="down"
         id={`move-down-${itemId}`}
-        className={styles.smallButton}
+        className={`${styles.smallButton} ${styles.moveButton}`}
         disabled={position === total}
       >
+        <Icon icon={ArrowDown} />
         Move down<span className="visually-hidden">{context}</span>
       </button>
     </form>

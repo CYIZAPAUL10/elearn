@@ -4,6 +4,7 @@ import { requireAuth } from "../auth/auth.plugin";
 import { NOT_FOUND, parseId } from "../content/access";
 import { env } from "../../config/env";
 import { mediaUrl } from "../media/cloudinary";
+import { coverUrlsFor } from "../media/cover";
 import { queueCertificateIfComplete } from "../certificates/issue";
 import { isComplete, loadCompletion } from "../certificates/completion";
 
@@ -140,6 +141,7 @@ export async function learningRoutes(app: FastifyInstance) {
     });
     const byCourse = await outlines(enrollments.map((e) => e.courseId), user.id);
 
+    const covers = await coverUrlsFor(enrollments.map((e) => e.course));
     const courses = enrollments.map((e) => {
       const s = summarize(byCourse.get(e.courseId) ?? []);
       const next =
@@ -156,6 +158,7 @@ export async function learningRoutes(app: FastifyInstance) {
         percent: s.percent,
         complete: s.complete,
         continueLessonId: next?.id ?? null,
+        coverUrl: covers.get(e.course.id) ?? null,
       };
     });
     return { courses };
@@ -182,6 +185,7 @@ export async function learningRoutes(app: FastifyInstance) {
         description: course.description,
         learningOutcome: course.learningOutcome,
         estimatedMinutes: course.estimatedMinutes,
+        coverUrl: (await coverUrlsFor([course])).get(course.id) ?? null,
       },
       modules: publicModules(mods),
       progress: { requiredLessons: s.requiredLessons, completedRequired: s.completedRequired, percent: s.percent },

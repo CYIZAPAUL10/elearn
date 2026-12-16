@@ -56,4 +56,7 @@ export async function destroyAsset(
   if (!res || !res.ok) return false;
   const out = (await res.json().catch(() => null)) as { result?: string } | null;
   return out?.result === "ok" || out?.result === "not found";
+}// The cover picture of a course: cropped to 16:9, compressed, in the best format for the browser.
+export function coverUrl(cloud: string, publicId: string): string {
+  return `https://res.cloudinary.com/${cloud}/image/upload/c_fill,g_auto,w_800,h_450,q_auto,f_auto/${publicId}`;
 }

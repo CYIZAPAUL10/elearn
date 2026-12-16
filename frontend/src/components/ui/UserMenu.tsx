@@ -1,23 +1,36 @@
 "use client";
-import { ChevronDown, LogOut, SlidersHorizontal, UserRound } from "lucide-react";
+import { ChevronDown, LayoutDashboard, LogOut, SlidersHorizontal, UserRound } from "lucide-react";
 import Link from "next/link";
 import { useId, useEffect, useRef, useState } from "react";
 import Icon from "./Icon";
 import styles from "./UserMenu.module.css";
+function initialsOf(name: string) {
+  const parts = name.trim().split(/\s+/).filter(Boolean);
+  if (parts.length === 0) return "?";
+  const first = parts[0]!.charAt(0);
+  const last = parts.length > 1 ? parts[parts.length - 1]!.charAt(0) : "";
+  return (first + last).toUpperCase();
+}
 /**
- * Account menu: a disclosure button that opens a short list of links and Sign out.
+ * Account menu: a round avatar button that opens a card with the person's name and role,
+ * a few links and Sign out. It is a disclosure.
  * Enter or Space opens it, Escape closes it and returns focus to the button,
  * Tab past the last item (or clicking elsewhere) closes it.
  */
 export function UserMenu({
+  name,
+  roleLabel,
   signOutAction,
 }: {
+  name: string;
+  roleLabel: string;
   signOutAction: (formData: FormData) => void | Promise<void>;
 }) {
   const [open, setOpen] = useState(false);
   const rootRef = useRef<HTMLDivElement>(null);
   const buttonRef = useRef<HTMLButtonElement>(null);
   const panelId = useId();
+  const initials = initialsOf(name);
   useEffect(() => {
     if (!open) return;
     function onPointerDown(event: PointerEvent) {
@@ -53,12 +66,25 @@ export function UserMenu({
         aria-controls={panelId}
         onClick={() => setOpen((value) => !value)}
       >
-        <Icon icon={UserRound} />
-        My account
+        <span className={styles.avatar} aria-hidden="true">{initials}</span>
+        <span className="visually-hidden">My account</span>
         <Icon icon={ChevronDown} className={styles.chevron} />
       </button>
       <div id={panelId} className={styles.panel} hidden={!open}>
+        <div className={styles.who}>
+          <span className={`${styles.avatar} ${styles.avatarLarge}`} aria-hidden="true">{initials}</span>
+          <div className={styles.whoText}>
+            <p className={styles.name}>{name}</p>
+            <p className={styles.role}>{roleLabel}</p>
+          </div>
+        </div>
         <ul className={styles.list}>
+          <li>
+            <Link href="/dashboard" className={styles.item} onClick={() => setOpen(false)}>
+              <Icon icon={LayoutDashboard} />
+              Dashboard
+            </Link>
+          </li>
           <li>
             <Link href="/preferences" className={styles.item} onClick={() => setOpen(false)}>
               <Icon icon={SlidersHorizontal} />

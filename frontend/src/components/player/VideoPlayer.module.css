@@ -2,6 +2,18 @@
   margin-top: var(--space-6);
 }
 
+.stage {
+  position: relative;
+}
+
+.frame {
+  position: relative;
+  overflow: hidden;
+  background: #000;
+  border-radius: var(--radius-3);
+  box-shadow: var(--shadow-card);
+}
+
 .video {
   display: block;
   width: 100%;
@@ -9,63 +21,271 @@
   background: #000;
 }
 
+/* The bar floats over the bottom of the video. A dark fade keeps it readable on any picture. */
 .controls {
+  position: absolute;
+  inset-inline: 0;
+  inset-block-end: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  padding: var(--space-6) var(--space-4) var(--space-2);
+  transition: opacity 0.2s;
+  color: var(--header-text);
+  background: linear-gradient(to top, rgb(5 3 7 / 94%) 0%, rgb(5 3 7 / 94%) 55%, transparent 100%);
+}
+
+.seek {
+  display: flex;
+  width: 100%;
+}
+
+.bar {
   display: flex;
   flex-wrap: wrap;
+  gap: var(--space-2) var(--space-4);
   align-items: center;
-  gap: var(--space-3);
-  margin-top: var(--space-3);
-  padding: var(--space-3);
-  background: var(--color-surface);
-  border: 0.125rem solid var(--color-border);
-  border-radius: 0.25rem;
+  justify-content: space-between;
 }
 
-.btn {
-  min-height: var(--target-min);
-  min-width: var(--target-min);
-  padding: 0 var(--space-4);
-  font: inherit;
-  color: var(--color-text);
-  background: var(--color-bg);
-  border: 0.125rem solid var(--color-border);
-  border-radius: 0.25rem;
-  cursor: pointer;
-}
-
-/* Pressed state: thicker border and bold text, never colour alone */
-.btn[aria-pressed="true"] {
-  border-width: 0.3125rem;
-  font-weight: 700;
-}
-
-.slider,
-.select {
+.left,
+.rightGroup {
   display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1) var(--space-2);
   align-items: center;
-  gap: var(--space-2);
-}
-
-.slider input[type="range"] {
-  min-width: 8rem;
-  min-height: var(--target-min);
-}
-
-.select select {
-  min-height: var(--target-min);
-  font: inherit;
 }
 
 .time {
+  padding-inline: var(--space-2);
   font-variant-numeric: tabular-nums;
+  font-weight: 700;
+}
+
+.btn {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: var(--target-min);
+  min-height: var(--target-min);
+  padding: 0;
+  color: var(--header-text);
+  cursor: pointer;
+  background: transparent;
+  border: 0;
+  border-radius: var(--radius-2);
+}
+
+.btn svg {
+  width: 1.5rem;
+  height: 1.5rem;
+}
+
+.btn:hover {
+  background: rgb(255 255 255 / 15%);
+}
+
+/* Pressed state: an underline bar and a tint, never colour alone */
+.btn[aria-pressed="true"] {
+  background: rgb(255 255 255 / 15%);
+  box-shadow: inset 0 -0.25rem 0 var(--header-accent);
+}
+
+.textBtn {
+  min-height: var(--target-min);
+  padding: 0 var(--space-4);
+  font: inherit;
+  font-weight: 700;
+  color: var(--color-text);
+  cursor: pointer;
+  background: var(--color-bg);
+  border: 0.125rem solid var(--color-border);
+  border-radius: var(--radius-2);
+}
+
+.range {
+  min-height: var(--target-min);
+  accent-color: var(--header-accent);
+}
+
+.seekInput {
+  width: 100%;
+}
+
+.volumeInput {
+  width: 5rem;
+}
+
+.speedSelect {
+  min-height: var(--target-min);
+  padding: 0 var(--space-2);
+  font: inherit;
+  font-weight: 700;
+  color: var(--header-text);
+  background: transparent;
+  border: 0.125rem solid var(--header-outline);
+  border-radius: var(--radius-2);
+}
+
+.speedSelect option {
+  color: var(--color-text);
+  background: var(--color-bg);
+}
+
+.btn:focus-visible,
+.speedSelect:focus-visible,
+.range:focus-visible {
+  outline: 0.1875rem solid var(--header-focus);
+  outline-offset: 0.125rem;
+}
+
+/* The name shows as a small label on hover and keyboard focus. Screen readers always have it. */
+.label {
+  position: absolute;
+  inset-block-end: calc(100% + 0.25rem);
+  inset-inline-start: 50%;
+  z-index: 1;
+  padding: 0.125rem var(--space-2);
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: var(--header-bg);
+  white-space: nowrap;
+  pointer-events: none;
+  background: var(--header-text);
+  border-radius: var(--radius-1);
+  opacity: 0;
+  transform: translateX(-50%);
+}
+
+.rightGroup .label {
+  inset-inline: auto 0;
+  transform: none;
+}
+
+.btn:hover .label,
+.btn:focus-visible .label {
+  opacity: 1;
+}
+
+.frame:fullscreen {
+  display: flex;
+  flex-direction: column;
+  border-radius: 0;
+}
+
+.frame:fullscreen .stage {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: 0;
+}
+
+.frame:fullscreen .video {
+  flex: 1;
+  height: 100%;
+  min-height: 0;
+  object-fit: contain;
 }
 
 .error {
-  margin-top: var(--space-3);
-  padding: var(--space-3);
-  border: 0.1875rem solid var(--color-error);
+  position: absolute;
+  inset-inline: 0;
+  inset-block-start: 0;
+  z-index: 1;
+  padding: var(--space-4);
+  color: var(--color-text);
+  background: var(--color-surface);
+  border-bottom: 0.1875rem solid var(--color-error);
 }
 
-.completion {
-  margin-top: var(--space-4);
+.player .status {
+  margin: var(--space-3) 0 0;
+}
+
+.player .status:empty {
+  display: none;
+}
+
+.player .details {
+  margin-block: var(--space-3) 0;
+  background: var(--color-hover);
+  border: 0.0625rem solid var(--color-border-soft);
+  border-radius: var(--radius-2);
+}
+
+.player .details summary {
+  padding: var(--space-2) var(--space-4);
+}
+
+.player .transcript {
+  margin: 0;
+  padding: 0 var(--space-4) var(--space-4);
+}
+
+/* On a narrow screen the bar would cover too much of the picture, so it goes under the video */
+@media (width <= 40rem) {
+  .controls {
+    position: static;
+    padding: var(--space-2) var(--space-4) var(--space-3);
+    background: var(--header-bg);
+  }
+
+  .error {
+    position: static;
+  }
+}
+
+.frame .video:not([hidden]) {
+  cursor: pointer;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .controls {
+    transition: none;
+  }
+}
+
+/* While the video plays and nobody is using it, the bar fades away. Focus or hover brings it back. */
+@media (width > 40rem) {
+  .fresh .controls {
+    pointer-events: none;
+    opacity: 0;
+  }
+
+  .idle .controls {
+    opacity: 0;
+  }
+
+  .fresh:focus-within .controls {
+    pointer-events: auto;
+    opacity: 1;
+  }
+
+  .idle:focus-within .controls,
+  .idle .controls:hover {
+    opacity: 1;
+  }
+}/* Shown before the video starts, while it is paused and when it ends. Clicking the picture plays it. */
+.bigPlay {
+  position: absolute;
+  inset-block-start: 50%;
+  inset-inline-start: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 5rem;
+  height: 5rem;
+  color: var(--header-accent-text);
+  pointer-events: none;
+  background: var(--header-accent);
+  border-radius: 50%;
+  box-shadow: var(--shadow-pop);
+  transform: translate(-50%, -50%);
+}
+
+.bigPlay svg {
+  width: 2.25rem;
+  height: 2.25rem;
+  margin-inline-start: 0.25rem;
 }

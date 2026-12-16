@@ -33,6 +33,7 @@ export default function RegisterForm() {
         id="displayName"
         name="displayName"
         label="Your name"
+        icon="user"
         autoComplete="name"
         required
         defaultValue={state?.values?.displayName}
@@ -43,6 +44,7 @@ export default function RegisterForm() {
         name="email"
         type="email"
         label="Email address"
+        icon="mail"
         hint="If you do not have an email address, leave this empty and choose a username below."
         autoComplete="email"
         defaultValue={state?.values?.email}
@@ -52,6 +54,7 @@ export default function RegisterForm() {
         id="username"
         name="username"
         label="Username"
+        icon="at"
         hint="Only needed without an email address. Use 3 to 30 letters, numbers, dots, dashes or underscores."
         autoComplete="username"
         defaultValue={state?.values?.username}
@@ -62,6 +65,7 @@ export default function RegisterForm() {
         name="password"
         type="password"
         label="Password"
+        icon="lock"
         hint="Use at least 10 characters. A few words in a row work well. You can paste, and password managers work here."
         autoComplete="new-password"
         required
@@ -72,6 +76,7 @@ export default function RegisterForm() {
         name="confirmPassword"
         type="password"
         label="Confirm password"
+        icon="lock"
         hint="Type the same password again."
         autoComplete="new-password"
         required

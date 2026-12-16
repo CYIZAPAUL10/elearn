@@ -7,6 +7,7 @@ export type PublicCourse = {
   estimatedMinutes: number | null;
   lessonCount: number;
   organizationName: string;
+  coverUrl?: string | null;
 };
 export type PublicCourseDetail = {
   course: {
@@ -16,6 +17,7 @@ export type PublicCourseDetail = {
     learningOutcome: string;
     estimatedMinutes: number | null;
     organizationName: string;
+    coverUrl?: string | null;
   };
   modules: { title: string; lessonCount: number }[];
   lessonCount: number;
@@ -38,7 +40,8 @@ export async function getFeaturedCourses(): Promise<PublicCourse[]> {
 }
 export const getPublicCourse = cache((courseId: string) =>
   getPublic<PublicCourseDetail>(`/public/courses/${courseId}`),
-);export async function getAllCourses(): Promise<PublicCourse[]> {
+);
+export async function getAllCourses(): Promise<PublicCourse[]> {
   const result = await getPublic<{ courses: PublicCourse[] }>("/public/courses?all=true");
   return result.ok ? result.data.courses : [];
 }

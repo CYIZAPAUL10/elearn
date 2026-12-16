@@ -1,4 +1,5 @@
 import { CircleAlert } from "lucide-react";
+import FieldInput, { type FieldIcon } from "./FieldInput";
 import Icon from "./Icon";
 import styles from "./Form.module.css";
 type Props = {
@@ -12,6 +13,7 @@ type Props = {
   autoComplete?: string;
   required?: boolean;
   inputMode?: "numeric" | "text" | "email";
+  icon?: FieldIcon;
 };
 export default function FormField({
   id,
@@ -24,6 +26,7 @@ export default function FormField({
   autoComplete,
   required,
   inputMode,
+  icon,
 }: Props) {
   const describedBy =
     [hint ? `${id}-hint` : null, error ? `${id}-error` : null]
@@ -47,17 +50,18 @@ export default function FormField({
           {error}
         </p>
       ) : null}
-      <input
+      <FieldInput
         id={id}
         name={name}
         type={type}
+        label={label}
         defaultValue={defaultValue}
         autoComplete={autoComplete}
         inputMode={inputMode}
-        aria-required={required || undefined}
-        aria-invalid={error ? true : undefined}
-        aria-describedby={describedBy}
-        className={`${styles.input} ${error ? styles.inputError : ""}`}
+        required={required}
+        invalid={Boolean(error)}
+        describedBy={describedBy}
+        icon={icon}
       />
     </div>
   );

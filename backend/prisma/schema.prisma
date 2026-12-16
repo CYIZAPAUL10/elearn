@@ -215,6 +215,7 @@ model Course {
   title            String
   description      String      @default("")
   learningOutcome  String      @default("") @map("learning_outcome")
+  coverAssetId     String?     @map("cover_asset_id") @db.Uuid
   estimatedMinutes Int?        @map("estimated_minutes")
   state            CourseState @default(draft)
   createdBy        String      @map("created_by") @db.Uuid

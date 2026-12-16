@@ -15,6 +15,7 @@ export type CourseSummary = {
   percent: number;
   complete: boolean;
   continueLessonId: string | null;
+  coverUrl?: string | null;
 };
 export type OutlineLesson = {
   id: string;
@@ -26,7 +27,7 @@ export type OutlineLesson = {
 export type OutlineQuiz = { title: string; required: boolean; status: QuizStatus };
 export type OutlineModule = { id: string; title: string; lessons: OutlineLesson[]; quiz: OutlineQuiz | null };
 export type CourseView = {
-  course: { id: string; title: string; description: string; learningOutcome: string; estimatedMinutes: number | null };
+  course: { id: string; title: string; description: string; learningOutcome: string; estimatedMinutes: number | null; coverUrl?: string | null };
   modules: OutlineModule[];
   progress: { requiredLessons: number; completedRequired: number; percent: number };
   completion: { complete: boolean; certificateId: string | null };
