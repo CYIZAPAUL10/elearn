@@ -156,6 +156,7 @@ export async function authRoutes(app: FastifyInstance) {
           id: user.id,
           displayName: user.displayName,
           roles: user.roles.map((r) => r.role),
+          mustChangePassword: user.mustChangePassword,
         },
       };
     },

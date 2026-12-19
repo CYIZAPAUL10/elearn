@@ -3,6 +3,8 @@ import AccessNotice from "@/components/ui/AccessNotice";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import Breadcrumb from "@/components/learner/Breadcrumb";
+import AdminHeader from "@/components/admin/AdminHeader";
+import StatusChip from "@/components/ui/StatusChip";
 import { getCurrentUser } from "@/lib/session";
 import { getStudioCourses } from "@/lib/studio";
 import { STATE_LABEL } from "@/lib/studio-types";
@@ -20,7 +22,7 @@ export default async function EnrolmentsPage() {
   return (
     <div className="page-wide">
       <Breadcrumb items={[{ label: "Manage your organisation", href: "/admin" }, { label: "Enrol people in courses" }]} />
-      <h1>Enrol people in courses</h1>
+      <AdminHeader kind="enrol">Enrol people in courses</AdminHeader>
       <p>Choose a course to enrol people in it, or to withdraw them. Withdrawing keeps a person&apos;s progress.</p>
       {!result.ok ? (
         <p>We could not load the courses. Please try again later.</p>
@@ -42,7 +44,7 @@ export default async function EnrolmentsPage() {
                 {result.data.courses.map((c) => (
                   <tr key={c.id}>
                     <td>{c.title}</td>
-                    <td>{STATE_LABEL[c.state]}</td>
+                    <td><StatusChip tone={c.state === "published" ? "done" : "new"}>{STATE_LABEL[c.state]}</StatusChip></td>
                     <td>
                       <Link href={`/admin/enrolments/${c.id}`}>
                         Manage enrolment<span className={styles.visuallyHidden}> for {c.title}</span>

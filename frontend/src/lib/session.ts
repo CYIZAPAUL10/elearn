@@ -9,6 +9,7 @@ export type CurrentUser = {
   roles: string[];
   organizationId: string | null;
   preferences: unknown; // saved display settings, or null
+  mustChangePassword?: boolean; // true while a temporary password is in use
 };
 
 export const getCurrentUser = cache(async (): Promise<CurrentUser | null> => {

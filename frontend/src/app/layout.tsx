@@ -8,6 +8,7 @@ import { NavLink } from "@/components/ui/NavLink";
 import { PrimaryNav } from "@/components/ui/PrimaryNav";
 import { ThemeSwitch } from "@/components/ui/ThemeSwitch";
 import { UserMenu } from "@/components/ui/UserMenu";
+import MustChangePassword from "@/components/account/MustChangePassword";
 import { prefsToAttributes } from "@/lib/prefs";
 import { resolvePrefs } from "@/lib/prefs.server";
 import { getCurrentUser } from "@/lib/session";
@@ -117,7 +118,7 @@ export default async function RootLayout({
           </div>
         </header>
         <main id="main" tabIndex={-1} className={styles.main}>
-          {children}
+          {user?.mustChangePassword ? <MustChangePassword /> : children}
         </main>
         <footer className={styles.footer}>
           <div className={styles.footerInner}>

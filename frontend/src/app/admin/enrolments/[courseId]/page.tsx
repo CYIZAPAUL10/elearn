@@ -5,6 +5,8 @@ import { withdrawAction } from "@/app/actions/enrolment";
 import EnrolForm, { type Candidate } from "@/components/admin/EnrolForm";
 import PageNotice from "@/components/auth/PageNotice";
 import Breadcrumb from "@/components/learner/Breadcrumb";
+import AdminHeader from "@/components/admin/AdminHeader";
+import StatusChip from "@/components/ui/StatusChip";
 import LoadError from "@/components/learner/LoadError";
 import UrlNotice from "@/components/ui/UrlNotice";
 import { isUuid } from "@/lib/learning";
@@ -71,7 +73,7 @@ export default async function CourseEnrolmentPage({ params, searchParams }: Prop
           { label: course.title },
         ]}
       />
-      <h1>Enrolment: {course.title}</h1>
+      <AdminHeader kind="enrol">Enrolment: {course.title}</AdminHeader>
       {notice === "withdrawn" ? (
         <UrlNotice message="The person was withdrawn. Their progress is kept, and you can enrol them again." />
       ) : null}
@@ -105,7 +107,7 @@ export default async function CourseEnrolmentPage({ params, searchParams }: Prop
                   <tr key={e.id}>
                     <td>{e.user.displayName}</td>
                     <td>{e.user.email ?? e.user.username ?? "Not set"}</td>
-                    <td>{e.status === "active" ? "Enrolled" : "Withdrawn"}</td>
+                    <td><StatusChip tone={e.status === "active" ? "done" : "new"}>{e.status === "active" ? "Enrolled" : "Withdrawn"}</StatusChip></td>
                     <td>{date(e.enrolledAt)}</td>
                     <td>
                       {e.status === "active" ? (

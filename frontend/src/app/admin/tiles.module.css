@@ -1,6 +1,6 @@
 .tiles {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(min(100%, 15rem), 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 16rem), 1fr));
   gap: var(--space-4);
   margin: var(--space-5) 0 var(--space-6);
   padding: 0;
@@ -9,20 +9,27 @@
 
 .tile {
   display: flex;
-  gap: var(--space-3);
+  gap: var(--space-4);
   align-items: center;
-  min-height: 4rem;
-  padding: var(--space-4);
+  min-height: 5rem;
+  padding: var(--space-4) var(--space-5);
   font-weight: 700;
   text-decoration: none;
   background: var(--color-surface);
   border: 0.0625rem solid var(--color-border-soft);
+  border-bottom: 0.25rem solid var(--header-accent);
   border-radius: var(--radius-3);
   box-shadow: var(--shadow-card);
 }
 
 .tile:hover {
   background: var(--color-hover);
+  box-shadow: var(--shadow-pop);
+}
+
+.tile:focus-visible {
+  outline: 0.1875rem solid var(--color-focus);
+  outline-offset: 0.125rem;
 }
 
 .plate {
@@ -30,14 +37,14 @@
   flex: none;
   align-items: center;
   justify-content: center;
-  width: 2.5rem;
-  height: 2.5rem;
-  color: var(--color-on-primary);
-  background: var(--color-primary);
+  width: 3rem;
+  height: 3rem;
+  color: var(--header-accent);
+  background: var(--header-bg);
   border-radius: var(--radius-2);
 }
 
 .plate svg {
-  width: 1.25rem;
-  height: 1.25rem;
+  width: 1.5rem;
+  height: 1.5rem;
 }

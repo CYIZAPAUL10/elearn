@@ -1,5 +1,5 @@
 generator client {
-  provider = "prisma-client-js"
+  provider        = "prisma-client-js"
   previewFeatures = ["relationJoins"]
 }
 
@@ -38,16 +38,17 @@ model Organization {
 }
 
 model User {
-  id              String    @id @default(uuid()) @db.Uuid
-  organizationId  String?   @map("organization_id") @db.Uuid
-  email           String?   @unique
-  emailVerifiedAt DateTime? @map("email_verified_at")
-  username        String?   @unique
-  passwordHash    String?   @map("password_hash")
-  displayName     String    @map("display_name")
-  status          String    @default("active")
-  createdAt       DateTime  @default(now()) @map("created_at")
-  lastLoginAt     DateTime? @map("last_login_at")
+  id                 String    @id @default(uuid()) @db.Uuid
+  organizationId     String?   @map("organization_id") @db.Uuid
+  email              String?   @unique
+  emailVerifiedAt    DateTime? @map("email_verified_at")
+  username           String?   @unique
+  passwordHash       String?   @map("password_hash")
+  displayName        String    @map("display_name")
+  status             String    @default("active")
+  mustChangePassword Boolean   @default(false) @map("must_change_password")
+  createdAt          DateTime  @default(now()) @map("created_at")
+  lastLoginAt        DateTime? @map("last_login_at")
 
   organization       Organization?       @relation(fields: [organizationId], references: [id])
   roles              UserRole[]

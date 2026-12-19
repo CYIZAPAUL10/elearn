@@ -6,6 +6,8 @@ import { changeRolesAction, setAccessAction } from "@/app/actions/people";
 import styles from "@/app/admin/admin.module.css";
 import PageNotice from "@/components/auth/PageNotice";
 import Breadcrumb from "@/components/learner/Breadcrumb";
+import AdminHeader from "@/components/admin/AdminHeader";
+import ManageBar from "@/components/admin/ManageBar";
 import LoadError from "@/components/learner/LoadError";
 import SubmitButton from "@/components/ui/SubmitButton";
 import UrlNotice from "@/components/ui/UrlNotice";
@@ -73,9 +75,9 @@ export default async function ManagePersonPage({ params, searchParams }: Props) 
           { label: person.displayName },
         ]}
       />
-      <h1>Manage {person.displayName}</h1>
+      <AdminHeader kind="people">Manage {person.displayName}</AdminHeader>
 
-      <dl>
+      <dl className={styles.facts}>
         <dt>Signs in with</dt>
         <dd>{person.email ?? person.username ?? "Not set"}</dd>
         <dt>Roles</dt>
@@ -83,6 +85,7 @@ export default async function ManagePersonPage({ params, searchParams }: Props) 
         <dt>Account</dt>
         <dd>{accountStatusLabel(person.status)}</dd>
       </dl>
+      <ManageBar />
 
       {isMe ? (
         <p>

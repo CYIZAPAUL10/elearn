@@ -10,6 +10,7 @@ import JoinCodeForm from "@/components/admin/JoinCodeForm";
 import ResetCodeForm from "@/components/admin/ResetCodeForm";
 import PageNotice from "@/components/auth/PageNotice";
 import Icon from "@/components/ui/Icon";
+import AdminHeader from "@/components/admin/AdminHeader";
 import UrlNotice from "@/components/ui/UrlNotice";
 import { apiFetch } from "@/lib/api";
 import { getCurrentUser, getOrganization } from "@/lib/session";
@@ -83,7 +84,7 @@ export default async function AdminPage({
   }
   return (
     <div className="page-wide">
-      <h1>Manage {org?.name ?? "your organisation"}</h1>
+      <AdminHeader kind="home">Manage {org?.name ?? "your organisation"}</AdminHeader>
       {flash?.ok ? <UrlNotice message={flash.text} /> : null}
       {flash && !flash.ok ? <PageNotice message={flash.text} /> : null}
       <nav aria-label="Organisation tools">

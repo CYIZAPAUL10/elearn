@@ -3,6 +3,7 @@ import AccessNotice from "@/components/ui/AccessNotice";
 import { redirect } from "next/navigation";
 import styles from "@/app/admin/admin.module.css";
 import Breadcrumb from "@/components/learner/Breadcrumb";
+import AdminHeader from "@/components/admin/AdminHeader";
 import { countLabel } from "@/lib/at";
 import { getAtSummary } from "@/lib/at.server";
 import { getCurrentUser } from "@/lib/session";
@@ -24,7 +25,7 @@ export default async function AtTotalsPage() {
   return (
     <>
       <Breadcrumb items={[{ label: "Manage your organisation", href: "/admin" }, { label: "Assistive technology" }]} />
-      <h1>Assistive technology totals</h1>
+      <AdminHeader kind="at">Assistive technology totals</AdminHeader>
       {!result.ok ? (
         <p>
           {result.status === 404

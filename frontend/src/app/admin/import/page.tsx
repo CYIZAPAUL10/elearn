@@ -5,6 +5,7 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import ImportForm from "@/components/admin/ImportForm";
 import Icon from "@/components/ui/Icon";
+import AdminHeader from "@/components/admin/AdminHeader";
 import UrlNotice from "@/components/ui/UrlNotice";
 import { apiFetch } from "@/lib/api";
 import { getCurrentUser } from "@/lib/session";
@@ -56,7 +57,7 @@ export default async function ImportPage({
   }
   return (
     <div className="page-wide">
-      <h1>Import invitations from a file</h1>
+      <AdminHeader kind="import">Import invitations from a file</AdminHeader>
       {notice === "import_started" ? (
         <UrlNotice message="Your file was received and the invitations are being sent. Reload this page in a minute to see the result." />
       ) : null}

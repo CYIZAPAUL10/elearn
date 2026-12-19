@@ -1,12 +1,15 @@
 import type { Metadata } from "next";
-import AccessNotice from "@/components/ui/AccessNotice";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import styles from "@/app/admin/admin.module.css";
+import AdminHeader from "@/components/admin/AdminHeader";
 import Breadcrumb from "@/components/learner/Breadcrumb";
+import AccessNotice from "@/components/ui/AccessNotice";
+import StatusChip from "@/components/ui/StatusChip";
 import { getOrgReport } from "@/lib/reports.server";
 import { getCurrentUser } from "@/lib/session";
 import { STATE_LABEL } from "@/lib/studio-types";
+import rs from "./reports.module.css";
 export const metadata: Metadata = { title: "Progress and completion reports" };
 export default async function ReportsPage() {
   const user = await getCurrentUser();
@@ -18,25 +21,33 @@ export default async function ReportsPage() {
   }
   const result = await getOrgReport();
   if (!result.ok && result.status === 401) redirect("/login");
+  const data = result.ok ? result.data : null;
+  const completions = (data?.courses ?? []).reduce((n, c) => n + c.completed, 0);
+  const inProgress = (data?.courses ?? []).reduce((n, c) => n + c.inProgress, 0);
   return (
     <div className="page-wide">
       <Breadcrumb items={[{ label: "Manage your organisation", href: "/admin" }, { label: "Reports" }]} />
-      <h1>Progress and completion reports</h1>
+      <AdminHeader kind="reports">Progress and completion reports</AdminHeader>
       <p>
         These figures count people who are enrolled now. A person has completed a course when they have finished
         every required lesson and passed every required quiz.
       </p>
-      {!result.ok ? (
+      {!data ? (
         <p>We could not load the reports. Please try again later.</p>
-      ) : result.data.courses.length === 0 ? (
+      ) : data.courses.length === 0 ? (
         <p>Your organisation has no courses yet.</p>
       ) : (
         <>
-          <p>{result.data.learnersEnrolled} {result.data.learnersEnrolled === 1 ? "person is" : "people are"} enrolled in at least one course.</p>
-          {result.data.truncated ? <p>There are more enrolments than can be shown here. The figures cover the first 5,000.</p> : null}
-          <div className={styles.section}>
+          <dl className={styles.stats}>
+            <div className={styles.stat}><dt>Courses</dt><dd>{data.courses.length}</dd></div>
+            <div className={styles.stat}><dt>People enrolled</dt><dd>{data.learnersEnrolled}</dd></div>
+            <div className={styles.stat}><dt>Course completions</dt><dd>{completions}</dd></div>
+            <div className={styles.stat}><dt>In progress</dt><dd>{inProgress}</dd></div>
+          </dl>
+          {data.truncated ? <p>There are more enrolments than can be shown here. The figures cover the first 5,000.</p> : null}
+          <section aria-labelledby="courses-heading" className={styles.section}>
+            <h2 id="courses-heading">Courses</h2>
             <div role="region" aria-labelledby="courses-heading" tabIndex={0} className={styles.scroll}>
-              <h2 id="courses-heading" className={styles.visuallyHidden}>Courses</h2>
               <table className={styles.table}>
                 <thead>
                   <tr>
@@ -50,16 +61,23 @@ export default async function ReportsPage() {
                   </tr>
                 </thead>
                 <tbody>
-                  {result.data.courses.map((c) => (
+                  {data.courses.map((c) => (
                     <tr key={c.id}>
                       <td>{c.title}</td>
-                      <td>{STATE_LABEL[c.state]}</td>
+                      <td>
+                        <StatusChip tone={c.state === "published" ? "done" : "new"}>{STATE_LABEL[c.state]}</StatusChip>
+                      </td>
                       <td>{c.enrolled}</td>
                       <td>{c.notStarted}</td>
                       <td>{c.inProgress}</td>
-                      <td>{c.completed}</td>
                       <td>
-                        <Link href={`/reports/${c.id}`}>
+                        {c.completed}
+                        {c.enrolled > 0 ? (
+                          <progress className={rs.bar} max={c.enrolled} value={c.completed} aria-hidden="true" />
+                        ) : null}
+                      </td>
+                      <td>
+                        <Link className={rs.reportLink} href={`/reports/${c.id}`}>
                           View report<span className={styles.visuallyHidden}> for {c.title}</span>
                         </Link>
                       </td>
@@ -68,7 +86,7 @@ export default async function ReportsPage() {
                 </tbody>
               </table>
             </div>
-          </div>
+          </section>
         </>
       )}
     </div>

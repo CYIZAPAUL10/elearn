@@ -60,6 +60,7 @@ export async function validateSession(token: string) {
       id: session.user.id,
       organizationId: session.user.organizationId,
       displayName: session.user.displayName,
+      mustChangePassword: session.user.mustChangePassword,
       roles: session.user.roles.map((r) => r.role) as Role[],
     },
   };

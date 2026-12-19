@@ -1,23 +1,27 @@
 import type { FastifyInstance } from "fastify";
+import { z } from "zod";
 import { env } from "../../config/env";
 import { audit } from "../../lib/audit";
 import { db } from "../../lib/db";
 import { parseKeys } from "../at/keys";
 import { SESSION_COOKIE, requireAuth } from "../auth/auth.plugin";
-import { verifyPassword } from "../auth/password";
+import { checkPasswordPolicy, hashPassword, isBreachedPassword, verifyPassword } from "../auth/password";
+import { hashToken } from "../auth/session.service";
 import { NOT_FOUND } from "../content/access";
 import { changeDisplayName } from "./account.service";
 import { DELETE_PHRASE, eraseAccount, phraseMatches } from "./delete.service";
 import { cleanDisplayName } from "./display-name";
 import { buildExport } from "./export.service";
-
 // Tests call these routes many times from one address, so the limits apply outside tests only.
 const EXPORT_LIMIT = process.env.VITEST ? 10_000 : 5;
 const DELETE_LIMIT = process.env.VITEST ? 10_000 : 5;
-
+const PASSWORD_LIMIT = process.env.VITEST ? 10_000 : 5;
+const changePasswordBody = z.object({
+  currentPassword: z.string().min(1, "Enter your current password.").max(128),
+  newPassword: z.string().max(128, "Use at most 128 characters."),
+});
 export async function accountRoutes(app: FastifyInstance) {
   const atKeys = env.AT_OPT_IN_ENABLED ? parseKeys(env.AT_ENCRYPTION_KEYS) : null;
-
   app.post(
     "/me/display-name",
     { preHandler: requireAuth, config: { rateLimit: { max: 10, timeWindow: "1 minute" } } },
@@ -38,7 +42,54 @@ export async function accountRoutes(app: FastifyInstance) {
       return { displayName: name, ...r };
     },
   );
-
+  // A person changes their own password. This is also how a temporary password is replaced.
+  // The other sessions end; this one stays.
+  app.post(
+    "/me/password",
+    { preHandler: requireAuth, config: { rateLimit: { max: PASSWORD_LIMIT, timeWindow: "1 minute" } } },
+    async (req, reply) => {
+      const user = req.auth!.user;
+      const parsed = changePasswordBody.safeParse(req.body);
+      if (!parsed.success) {
+        return reply.code(400).send({
+          error: "validation_failed",
+          fields: z.flattenError(parsed.error).fieldErrors,
+        });
+      }
+      const { currentPassword, newPassword } = parsed.data;
+      const me = await db.user.findUnique({ where: { id: user.id }, select: { passwordHash: true } });
+      if (!me?.passwordHash || !(await verifyPassword(me.passwordHash, currentPassword))) {
+        return reply.code(403).send({ error: "wrong_password", message: "The current password is not correct." });
+      }
+      if (newPassword === currentPassword) {
+        return reply.code(400).send({
+          error: "validation_failed",
+          fields: { newPassword: ["Choose a password that is different from the current one."] },
+        });
+      }
+      const policy = checkPasswordPolicy(newPassword);
+      if (policy) {
+        return reply.code(400).send({ error: "validation_failed", fields: { newPassword: [policy] } });
+      }
+      if (await isBreachedPassword(newPassword)) {
+        return reply.code(400).send({
+          error: "validation_failed",
+          fields: { newPassword: ["This password has appeared in a data breach. Choose a different one."] },
+        });
+      }
+      const token = req.cookies[SESSION_COOKIE] ?? "";
+      const newHash = await hashPassword(newPassword);
+      await db.$transaction([
+        db.user.update({ where: { id: user.id }, data: { passwordHash: newHash, mustChangePassword: false } }),
+        db.session.updateMany({
+          where: { userId: user.id, revokedAt: null, tokenHash: { not: hashToken(token) } },
+          data: { revokedAt: new Date() },
+        }),
+      ]);
+      await audit({ actorId: user.id, action: "account.password_changed", entityType: "user", entityId: user.id });
+      return { changed: true };
+    },
+  );
   // A copy of the person's own data, as a file.
   app.get(
     "/me/data-export",
@@ -55,7 +106,6 @@ export async function accountRoutes(app: FastifyInstance) {
         .send(JSON.stringify(data, null, 2));
     },
   );
-
   // What the deletion page needs to know: may this person delete, and must they enter a password?
   app.get("/me/delete-account", { preHandler: requireAuth }, async (req, reply) => {
     const me = await db.user.findUnique({
@@ -69,7 +119,6 @@ export async function accountRoutes(app: FastifyInstance) {
       phrase: DELETE_PHRASE,
     };
   });
-
   // Erases the person's own account at once. The phrase is checked first, then the role, then the password.
   app.post(
     "/me/delete-account",
@@ -83,7 +132,6 @@ export async function accountRoutes(app: FastifyInstance) {
           message: `Type the words \u201C${DELETE_PHRASE}\u201D exactly as shown.`,
         });
       }
-
       const me = await db.user.findUnique({ where: { id: user.id }, include: { roles: true } });
       if (!me) return reply.code(404).send(NOT_FOUND);
       if (me.roles.length !== 1 || me.roles[0]!.role !== "learner") {
@@ -98,10 +146,8 @@ export async function accountRoutes(app: FastifyInstance) {
           return reply.code(403).send({ error: "wrong_password", message: "The password is not correct." });
         }
       }
-
       const result = await eraseAccount(user.id);
       if (result !== "deleted") return reply.code(403).send({ error: "forbidden", message: "This account cannot be deleted." });
-
       await audit({ actorId: user.id, action: "account.deleted", entityType: "user", entityId: user.id });
       reply.clearCookie(SESSION_COOKIE, { path: "/" });
       return { deleted: true };

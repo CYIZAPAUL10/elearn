@@ -62,6 +62,9 @@ export default async function AccountPage({ searchParams }: { searchParams: Prom
             <Link href="/preferences">Display settings</Link>
           </li>
           <li>
+            <Link href="/account/password">Change your password</Link>
+          </li>
+          <li>
             <Link href="/certificates">Your certificates</Link>
           </li>
           {at.ok ? (

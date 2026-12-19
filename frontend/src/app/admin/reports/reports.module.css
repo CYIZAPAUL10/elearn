@@ -1,0 +1,59 @@
+.bar {
+  display: block;
+  width: 100%;
+  max-width: 8rem;
+  height: 0.5rem;
+  margin-top: var(--space-1);
+  overflow: hidden;
+  appearance: none;
+  background: var(--color-track);
+  border: 0;
+  border-radius: 62rem;
+}
+
+.bar::-webkit-progress-bar {
+  background: var(--color-track);
+}
+
+.bar::-webkit-progress-value {
+  background: var(--color-fill);
+  border-radius: 62rem;
+}
+
+.bar::-moz-progress-bar {
+  background: var(--color-fill);
+  border-radius: 62rem;
+}
+
+.reportLink {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--target-min);
+  padding: 0 var(--space-3);
+  font-weight: 600;
+  text-decoration: none;
+  background: var(--color-surface);
+  border: 0.125rem solid var(--color-border);
+  border-radius: var(--radius-2);
+}
+
+.reportLink:hover {
+  background: var(--color-hover);
+}
+
+.download {
+  display: inline-flex;
+  gap: var(--space-2);
+  align-items: center;
+  min-height: var(--target-min);
+  padding: 0 var(--space-4);
+  font-weight: 700;
+  color: var(--color-on-primary);
+  text-decoration: none;
+  background: var(--color-primary);
+  border-radius: var(--radius-2);
+}
+
+.download:hover {
+  filter: brightness(1.15);
+}

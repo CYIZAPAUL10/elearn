@@ -6,13 +6,13 @@ export type Fail = { ok: false; reason: "not_found" | "self" | "forbidden" };
 export type RolesResult = { ok: true; changed: boolean; before: Role[]; after: Role[] } | Fail;
 export type StatusResult = { ok: true; changed: boolean } | Fail;
 
-type Guarded = { ok: true; target: { id: string; status: string; roles: { role: Role }[] } } | Fail;
+export type Guarded = { ok: true; target: { id: string; status: string; roles: { role: Role }[] } } | Fail;
 
-const TX = { timeout: 20_000, maxWait: 10_000 };
+export const TX = { timeout: 20_000, maxWait: 10_000 };
 
 // One change at a time per organisation. Then the acting admin must still be an active admin,
 // so two admins cannot remove each other at the same moment.
-async function guard(
+export async function guard(
   tx: Prisma.TransactionClient,
   actor: Actor,
   targetId: string,
@@ -38,7 +38,7 @@ async function guard(
   return { ok: true, target };
 }
 
-const endSessions = (tx: Prisma.TransactionClient, userId: string) =>
+export const endSessions = (tx: Prisma.TransactionClient, userId: string) =>
   tx.session.updateMany({ where: { userId, revokedAt: null }, data: { revokedAt: new Date() } });
 
 // Sets the person's whole list of roles. Their sessions end, so the new roles apply at the next sign-in.
