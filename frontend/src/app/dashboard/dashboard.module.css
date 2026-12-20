@@ -1,19 +1,22 @@
 .layout {
-  display: flex;
-  flex-wrap: wrap;
+  display: grid;
   gap: var(--space-8);
-  align-items: flex-start;
   margin-top: var(--space-8);
 }
 
 .courses {
-  flex: 999 1 36rem;
   min-width: 0;
 }
 
 .side {
-  flex: 1 1 16rem;
   min-width: 0;
+}
+
+@media (width >= 62rem) {
+  .layout {
+    grid-template-columns: minmax(0, 1fr) 18rem;
+    align-items: start;
+  }
 }
 
 .sectionTitle {

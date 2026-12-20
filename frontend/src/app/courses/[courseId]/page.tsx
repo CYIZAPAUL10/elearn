@@ -74,12 +74,6 @@ export default async function CoursePage({ params }: Props) {
       </header>
       <div className={styles.layout}>
         <div className={styles.side}>
-          {course.learningOutcome ? (
-            <section className={styles.panel} aria-labelledby="outcome-heading">
-              <h2 id="outcome-heading">What you will learn</h2>
-              <p>{course.learningOutcome}</p>
-            </section>
-          ) : null}
           <section className={styles.panel} aria-labelledby="progress-heading">
             <h2 id="progress-heading">Your progress</h2>
             <ProgressBar label={`${course.title} progress`} percent={progress.percent} caption={caption} />
@@ -90,66 +84,74 @@ export default async function CoursePage({ params }: Props) {
               </Link>
             ) : null}
             {completion.complete ? (
-              <p>
-                You have completed this course.{" "}
-                {completion.certificateId ? (
-                  <Link href={`/certificates/${completion.certificateId}`} prefetch={false}>
-                    View your certificate
-                  </Link>
-                ) : (
-                  "Your certificate is being prepared. Reload this page in a minute to see it."
-                )}
-              </p>
+              <>
+                <p>You have completed this course.</p>
+                <p>
+                  {completion.certificateId ? (
+                    <Link href={`/certificates/${completion.certificateId}`} prefetch={false}>
+                      View your certificate
+                    </Link>
+                  ) : (
+                    "Your certificate is being prepared. Reload this page in a minute to see it."
+                  )}
+                </p>
+              </>
             ) : lessons.length === 0 ? (
               <p>This course has no lessons yet.</p>
             ) : !upNext ? (
               <p>You have finished all the lessons. Pass the required quizzes to complete the course.</p>
             ) : null}
           </section>
+          <section aria-labelledby="lessons-heading" className={styles.content}>
+            <h2 id="lessons-heading" className={styles.sectionTitle}>
+              Lessons
+            </h2>
+            {modules.map((m, mi) => (
+              <section key={m.id} className={styles.module} aria-labelledby={`module-${m.id}`}>
+                <p className={styles.moduleNo}>Module {mi + 1}</p>
+                <h3 id={`module-${m.id}`} className={styles.moduleTitle}>{m.title}</h3>
+                {m.lessons.length > 0 ? (
+                  <ol className={styles.lessons} role="list">
+                    {m.lessons.map((l) => (
+                      <li key={l.id}>
+                        <div className={styles.row}>
+                          <span className={styles.num} aria-hidden="true">{numberOf.get(l.id)}</span>
+                          <Link className={styles.lessonLink} href={`/courses/${course.id}/lessons/${l.id}`} prefetch={false}>
+                            {l.title}
+                          </Link>
+                          <StatusChip tone={lessonTone(l.status)}>
+                            {statusLabel(l.status)}
+                            {l.required ? "" : ", optional"}
+                          </StatusChip>
+                        </div>
+                      </li>
+                    ))}
+                  </ol>
+                ) : null}
+                {m.quiz ? (
+                  <div className={`${styles.row} ${styles.quizRow}`}>
+                    <span className={styles.num} aria-hidden="true">
+                      <Icon icon={CircleHelp} />
+                    </span>
+                    <Link className={styles.lessonLink} href={`/courses/${course.id}/modules/${m.id}/quiz`} prefetch={false}>
+                      Quiz: {m.quiz.title}
+                    </Link>
+                    <StatusChip tone={quizTone(m.quiz.status)}>
+                      {QUIZ_STATUS_LABEL[m.quiz.status]}
+                      {m.quiz.required ? "" : ", optional"}
+                    </StatusChip>
+                  </div>
+                ) : null}
+              </section>
+            ))}
+          </section>
         </div>
-        <section aria-labelledby="lessons-heading" className={styles.content}>
-          <h2 id="lessons-heading" className={styles.sectionTitle}>
-            Lessons
-          </h2>
-          {modules.map((m, mi) => (
-            <section key={m.id} className={styles.module} aria-labelledby={`module-${m.id}`}>
-              <p className={styles.moduleNo}>Module {mi + 1}</p>
-              <h3 id={`module-${m.id}`} className={styles.moduleTitle}>{m.title}</h3>
-              {m.lessons.length > 0 ? (
-                <ol className={styles.lessons} role="list">
-                  {m.lessons.map((l) => (
-                    <li key={l.id}>
-                      <div className={styles.row}>
-                        <span className={styles.num} aria-hidden="true">{numberOf.get(l.id)}</span>
-                        <Link className={styles.lessonLink} href={`/courses/${course.id}/lessons/${l.id}`} prefetch={false}>
-                          {l.title}
-                        </Link>
-                        <StatusChip tone={lessonTone(l.status)}>
-                          {statusLabel(l.status)}
-                          {l.required ? "" : ", optional"}
-                        </StatusChip>
-                      </div>
-                    </li>
-                  ))}
-                </ol>
-              ) : null}
-              {m.quiz ? (
-                <div className={`${styles.row} ${styles.quizRow}`}>
-                  <span className={styles.num} aria-hidden="true">
-                    <Icon icon={CircleHelp} />
-                  </span>
-                  <Link className={styles.lessonLink} href={`/courses/${course.id}/modules/${m.id}/quiz`} prefetch={false}>
-                    Quiz: {m.quiz.title}
-                  </Link>
-                  <StatusChip tone={quizTone(m.quiz.status)}>
-                    {QUIZ_STATUS_LABEL[m.quiz.status]}
-                    {m.quiz.required ? "" : ", optional"}
-                  </StatusChip>
-                </div>
-              ) : null}
-            </section>
-          ))}
-        </section>
+        {course.learningOutcome ? (
+          <section className={`${styles.panel} ${styles.content}`} aria-labelledby="outcome-heading">
+            <h2 id="outcome-heading">What you will learn</h2>
+            <p className={styles.outcomeText}>{course.learningOutcome}</p>
+          </section>
+        ) : null}
       </div>
     </div>
   );

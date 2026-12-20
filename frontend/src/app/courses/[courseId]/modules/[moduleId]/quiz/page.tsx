@@ -63,7 +63,8 @@ export default async function QuizPage({ params, searchParams }: Props) {
     { label: quiz.title },
   ];
   return (
-    <>
+    <div className="page-wide">
+      <div className="lesson-page">
       {flash ? <PageNotice message={flash} /> : null}
       <Breadcrumb items={crumbs} />
       <h1>{quiz.title}</h1>
@@ -163,6 +164,7 @@ export default async function QuizPage({ params, searchParams }: Props) {
           </div>
         </>
       ) : null}
-    </>
+    </div>
+    </div>
   );
 }

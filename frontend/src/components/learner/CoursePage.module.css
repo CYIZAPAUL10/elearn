@@ -179,7 +179,7 @@
 }
 
 .lessonLink {
-  flex: 1 1 12rem;
+  flex: 1 1 0;
   min-width: 0;
   overflow-wrap: anywhere;
 }
@@ -205,6 +205,18 @@
   .layout {
     grid-template-columns: 21rem minmax(0, 1fr);
     align-items: start;
+  }
+
+  .layout:has(> .side:only-child) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .row {
+    flex-wrap: nowrap;
+  }
+
+  .row > :last-child {
+    flex: none;
   }
 }
 
@@ -233,4 +245,10 @@
   .heroImage {
     width: 100%;
   }
+}
+
+/* A long outcome stays easy to read, even in the wide column */
+.outcomeText {
+  max-width: 70ch;
+  line-height: 1.7;
 }

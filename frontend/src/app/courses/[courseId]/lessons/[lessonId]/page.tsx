@@ -45,7 +45,8 @@ export default async function LessonPage({ params, searchParams }: Props) {
   const complete = lesson.status === "complete";
 
   return (
-    <>
+    <div className="page-wide">
+      <div className="lesson-page">
       {notice === "completed" ? <UrlNotice message="Lesson marked as complete." /> : null}
       {notice === "complete_failed" ? (
         <PageNotice message="We could not save your progress. Please try again." />
@@ -128,6 +129,7 @@ export default async function LessonPage({ params, searchParams }: Props) {
           </li>
         </ul>
       </nav>
-    </>
+      </div>
+    </div>
   );
 }
