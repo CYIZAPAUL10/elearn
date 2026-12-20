@@ -42,4 +42,26 @@ export async function openNewLesson(page: Page, name: string) {
   const area = page.locator('[contenteditable="true"]');
   await expect(area).toBeVisible({ timeout: 30_000 });
   return area;
+}// Makes a course through the API with the signed-in session and returns its id.
+export async function newCourse(page: Page, name: string): Promise<string> {
+  await page.goto("/dashboard");
+  const token = await page.evaluate(async () => {
+    const r = await fetch("/api/auth/csrf", { credentials: "same-origin" });
+    return ((await r.json()) as { csrfToken: string }).csrfToken;
+  });
+  const res = await page.evaluate(
+    async ([t, title]) => {
+      const r = await fetch("/api/courses", {
+        method: "POST",
+        credentials: "same-origin",
+        headers: { "content-type": "application/json", "x-csrf-token": t },
+        body: JSON.stringify({ title }),
+      });
+      return r.json();
+    },
+    [token, `E2E certificate ${name} ${Date.now()}`] as const,
+  );
+  const id = (res as { course?: { id?: string } } | null)?.course?.id;
+  if (!id) throw new Error(`Setup failed at "create course": ${JSON.stringify(res)}`);
+  return id;
 }
