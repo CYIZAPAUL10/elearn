@@ -1,0 +1,57 @@
+# Render blueprint for RATA Academy: the API and the background worker, in Frankfurt.
+# The website runs on Vercel (see docs/DEPLOY.md). Secret values are never stored here:
+# every "sync: false" value is typed into the Render dashboard once.
+services:
+  - type: web
+    name: rata-academy-api
+    runtime: node
+    region: frankfurt
+    plan: starter
+    rootDir: backend
+    branch: main
+    autoDeploy: true
+    buildCommand: npm ci --include=dev && npx prisma generate && npm run build
+    preDeployCommand: npm run db:deploy
+    startCommand: npm start
+    healthCheckPath: /api/health
+    envVars:
+      - { key: NODE_VERSION, value: "22" }
+      - { key: NODE_ENV, value: production }
+      - { key: WEB_ORIGIN, value: "https://academy.rata.rw" }
+      - { key: TRUST_PROXY_HOPS, value: "2" }
+      - { key: EMAIL_PROVIDER, value: resend }
+      - { key: EMAIL_FROM, value: "RATA Academy <no-reply@academy.rata.rw>" }
+      - { key: AT_OPT_IN_ENABLED, value: "false" }
+      - { key: DATABASE_URL, sync: false }
+      - { key: DIRECT_URL, sync: false }
+      - { key: CSRF_SECRET, sync: false }
+      - { key: RESEND_API_KEY, sync: false }
+      - { key: CLOUDINARY_CLOUD_NAME, sync: false }
+      - { key: CLOUDINARY_API_KEY, sync: false }
+      - { key: CLOUDINARY_API_SECRET, sync: false }
+      - { key: GOOGLE_CLIENT_ID, sync: false }
+      - { key: GOOGLE_CLIENT_SECRET, sync: false }
+  - type: worker
+    name: rata-academy-worker
+    runtime: node
+    region: frankfurt
+    plan: starter
+    rootDir: backend
+    branch: main
+    autoDeploy: true
+    buildCommand: npm ci --include=dev && npx prisma generate && npm run build
+    startCommand: npm run worker:start
+    envVars:
+      - { key: NODE_VERSION, value: "22" }
+      - { key: NODE_ENV, value: production }
+      - { key: WEB_ORIGIN, value: "https://academy.rata.rw" }
+      - { key: EMAIL_PROVIDER, value: resend }
+      - { key: EMAIL_FROM, value: "RATA Academy <no-reply@academy.rata.rw>" }
+      - { key: AT_OPT_IN_ENABLED, value: "false" }
+      - { key: DATABASE_URL, sync: false }
+      - { key: DIRECT_URL, sync: false }
+      - { key: CSRF_SECRET, sync: false }
+      - { key: RESEND_API_KEY, sync: false }
+      - { key: CLOUDINARY_CLOUD_NAME, sync: false }
+      - { key: CLOUDINARY_API_KEY, sync: false }
+      - { key: CLOUDINARY_API_SECRET, sync: false }
