@@ -12,6 +12,7 @@ export type StudioCourse = {
   createdBy: string;
   createdAt: string;
   updatedAt: string;
+  coverUrl?: string | null;
 };
 export type StudioLesson = {
   id: string;

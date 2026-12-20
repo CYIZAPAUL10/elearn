@@ -33,6 +33,17 @@ export function roleList(roles: string[]): string {
   return clean.length === 0 ? "No roles" : clean.map((r) => ROLE_LABEL[r]).join(", ");
 }
 
+// Keeps the people whose name, email address or username contains the search words (ignoring capitals).
+export function filterPeople<T extends { displayName: string; email: string | null; username: string | null }>(
+  people: T[],
+  query: string,
+): T[] {
+  const q = query.trim().toLowerCase();
+  if (q === "") return people;
+  return people.filter((p) =>
+    [p.displayName, p.email ?? "", p.username ?? ""].some((v) => v.toLowerCase().includes(q)),
+  );
+}
 export function accountStatusLabel(status: string): string {
   return status === "disabled" ? "Disabled" : "Active";
 }

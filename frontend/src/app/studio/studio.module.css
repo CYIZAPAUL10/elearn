@@ -422,4 +422,17 @@
 
 .heroCompact .description {
   margin-top: var(--space-2);
+}/* A real cover picture fills the top of the card in a 16:9 frame */
+.cardCoverImage {
+  display: block;
+  height: auto;
+  padding: 0;
+  aspect-ratio: 16 / 9;
+}
+
+.cardImg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
 }

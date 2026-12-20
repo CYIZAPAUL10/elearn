@@ -57,3 +57,16 @@
   font-weight: 600;
   color: var(--color-text-muted);
 }
+
+.search {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+  align-items: flex-end;
+  margin-block: var(--space-5) var(--space-2);
+}
+
+.searchField {
+  flex: 1 1 18rem;
+  min-width: 0;
+}

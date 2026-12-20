@@ -1,3 +1,4 @@
+/* eslint-disable @next/next/no-img-element */
 import type { Metadata } from "next";
 import { Archive, BookOpen, PencilLine, Plus } from "lucide-react";
 import Link from "next/link";
@@ -51,10 +52,13 @@ export default async function StudioPage() {
           <ul className={styles.list}>
             {result.data.courses.map((c) => (
               <li key={c.id} className={styles.courseCard}>
-                <div className={styles.cardCover} aria-hidden="true">
-                  <Icon icon={coverFor(c.id)} />
-                </div>
-                <div className={styles.cardBody}>
+                <div className={c.coverUrl ? `${styles.cardCover} ${styles.cardCoverImage}` : styles.cardCover} aria-hidden="true">
+                  {c.coverUrl ? (
+                    <img className={styles.cardImg} src={c.coverUrl} alt="" width={800} height={450} loading="lazy" />
+                  ) : (
+                    <Icon icon={coverFor(c.id)} />
+                  )}
+                </div>                <div className={styles.cardBody}>
                   <div>
                     <StatusChip
                       tone={stateTone(c.state)}

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { accountStatusLabel, cleanRoles, roleList } from "./people";
+import { accountStatusLabel, cleanRoles, filterPeople, roleList } from "./people";
 
 describe("people helpers", () => {
   it("keeps valid roles once each, in a fixed order", () => {
@@ -14,5 +14,19 @@ describe("people helpers", () => {
   it("labels the account status", () => {
     expect(accountStatusLabel("active")).toBe("Active");
     expect(accountStatusLabel("disabled")).toBe("Disabled");
+  });
+});describe("filterPeople", () => {
+  const people = [
+    { displayName: "Alice Uwase", email: "alice@example.test", username: null },
+    { displayName: "Bob Habimana", email: null, username: "bob.h" },
+  ];
+  it("returns everybody for an empty search", () => {
+    expect(filterPeople(people, "  ")).toHaveLength(2);
+  });
+  it("matches name, email and username without caring about capitals", () => {
+    expect(filterPeople(people, "ALICE")).toHaveLength(1);
+    expect(filterPeople(people, "example.test")).toHaveLength(1);
+    expect(filterPeople(people, "bob.h")).toHaveLength(1);
+    expect(filterPeople(people, "nobody")).toHaveLength(0);
   });
 });

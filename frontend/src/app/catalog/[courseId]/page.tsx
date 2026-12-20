@@ -4,6 +4,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { enrolAction } from "@/app/actions/enrol";
 import Breadcrumb from "@/components/learner/Breadcrumb";
+import ShareButton from "@/components/learner/ShareButton";
 import { coverFor } from "@/components/learner/CourseCard";
 import styles from "@/components/learner/CoursePage.module.css";
 import facts from "@/components/learner/QuizInfo.module.css";
@@ -129,6 +130,7 @@ export default async function CatalogCoursePage({ params, searchParams }: Props)
                 </li>
               ) : null}
             </ul>
+            <ShareButton title={course.title} />
           </section>
         </div>
         <div className={styles.panels}>

@@ -21,7 +21,6 @@ export default function PublicCourseCard({ course: c }: { course: PublicCourse }
         <span className={styles.badge}>Course</span>
       </div>
       <div className={styles.body}>
-        <p className={styles.org}>{c.organizationName}</p>
         <h3 className={styles.title}>
           <Link href={`/catalog/${c.id}`} prefetch={false}>
             {c.title}
