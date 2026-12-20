@@ -1,18 +1,21 @@
 .question {
   margin-block: var(--space-5);
-  padding: var(--space-5);
+  padding: var(--space-5) var(--space-6);
   background: var(--color-surface);
-  border: 0.0625rem solid var(--color-border);
+  border: 0.0625rem solid var(--color-border-soft);
+  border-inline-start: 0.375rem solid var(--color-primary);
   border-radius: var(--radius-3);
   box-shadow: var(--shadow-card);
 }
 
 .question legend {
   padding-inline: var(--space-2);
+  font-size: var(--step-1);
   font-weight: 700;
 }
 
 .points {
+  font-size: 1rem;
   font-weight: 400;
   color: var(--color-text-muted);
 }
@@ -38,6 +41,13 @@
 .choice:focus-within {
   outline: 0.1875rem solid var(--color-focus);
   outline-offset: 0.125rem;
+}
+
+/* A chosen answer also gets a thick edge, so it never relies on colour alone */
+.choice:has(input:checked) {
+  background: var(--color-hover);
+  border-color: var(--color-primary);
+  box-shadow: inset 0.375rem 0 0 var(--color-primary);
 }
 
 .choice input {
@@ -77,6 +87,9 @@
 }
 
 .item {
+  display: flex;
+  gap: var(--space-3);
+  align-items: flex-start;
   padding: var(--space-3) var(--space-4);
   background: var(--color-bg);
   border: 0.0625rem solid var(--color-border-soft);
@@ -84,7 +97,25 @@
   border-radius: var(--radius-2);
 }
 
-.item p {
+.itemRight {
+  border-inline-start-color: var(--color-primary);
+}
+
+.itemWrong {
+  border-inline-start-color: var(--color-error);
+}
+
+.itemIcon {
+  flex-shrink: 0;
+  margin-top: 0.2em;
+}
+
+.itemBody {
+  flex: 1;
+  min-width: 0;
+}
+
+.itemBody p {
   margin-block: var(--space-2) 0;
   color: var(--color-text-muted);
 }
@@ -95,7 +126,7 @@
 
 .timer {
   margin-block: var(--space-5);
-  padding: var(--space-5);
+  padding: var(--space-5) var(--space-6);
   background: var(--color-surface);
   border: 0.125rem solid var(--color-border);
   border-radius: var(--radius-3);
@@ -107,5 +138,6 @@
 }
 
 .timer strong {
-  font-size: var(--step-1);
+  font-family: var(--font-mono);
+  font-size: var(--step-2);
 }

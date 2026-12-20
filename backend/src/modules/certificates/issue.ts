@@ -4,11 +4,12 @@ import { audit } from "../../lib/audit";
 import { db } from "../../lib/db";
 import { CERTIFICATE_QUEUE, getBoss } from "../../lib/queue";
 import { loadCompletion } from "./completion";
+import { DEFAULT_DESIGN, parseStoredDesign } from "./design";
 
 // 24 random bytes: 192 bits, more than the 128 the TRD asks for.
 export const newCode = () => randomBytes(24).toString("base64url");
 
-export type IssueResult = "issued" | "exists" | "not_complete" | "not_found";
+export type IssueResult = "issued" | "exists" | "not_complete" | "not_found" | "disabled";
 
 // Safe to run any number of times, even at the same moment: the database allows one active
 // certificate per enrollment, and whichever run loses the race reports "exists".
@@ -18,6 +19,7 @@ export async function issueCertificate(enrollmentId: string): Promise<IssueResul
     include: { user: true, course: { include: { organization: true } } },
   });
   if (!e || e.status !== "active") return "not_found";
+  if (!e.course.certificateEnabled) return "disabled";
   if (!(await loadCompletion(e.userId, e.courseId)).complete) return "not_complete";
   if (await db.certificate.findFirst({ where: { enrollmentId, supersededAt: null }, select: { id: true } })) {
     return "exists";
@@ -33,6 +35,7 @@ export async function issueCertificate(enrollmentId: string): Promise<IssueResul
         recipientName: e.user.displayName,
         courseTitle: e.course.title,
         organizationName: e.course.organization.name,
+        design: (parseStoredDesign(e.course.certificateDesign) ?? DEFAULT_DESIGN) as unknown as Prisma.InputJsonValue,
         issuedAt: new Date(),
       },
     });
@@ -55,6 +58,8 @@ export async function queueCertificateIfComplete(userId: string, courseId: strin
   try {
     const e = await db.enrollment.findUnique({ where: { userId_courseId: { userId, courseId } } });
     if (!e || e.status !== "active") return;
+    const course = await db.course.findUnique({ where: { id: courseId }, select: { certificateEnabled: true } });
+    if (!course?.certificateEnabled) return;
     if (await db.certificate.findFirst({ where: { enrollmentId: e.id, supersededAt: null }, select: { id: true } })) {
       return;
     }
@@ -92,6 +97,7 @@ export async function reissueForNameChange(userId: string): Promise<number> {
           recipientName: user.displayName,
           courseTitle: c.courseTitle,
           organizationName: c.organizationName,
+          design: c.design === null ? Prisma.DbNull : (c.design as Prisma.InputJsonValue),
           issuedAt: c.issuedAt,
           verificationEnabled: c.verificationEnabled,
         },

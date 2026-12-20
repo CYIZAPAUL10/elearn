@@ -1,4 +1,4 @@
-import { ArrowRight, Captions, Keyboard, Type } from "lucide-react";
+import { ArrowRight } from "lucide-react";
 import Link from "next/link";
 import PublicCourseCard from "@/components/learner/PublicCourseCard";
 import grid from "@/components/ui/CardGrid.module.css";
@@ -8,23 +8,6 @@ import Icon from "@/components/ui/Icon";
 import { getFeaturedCourses } from "@/lib/public-courses";
 import { getCurrentUser } from "@/lib/session";
 import styles from "./home.module.css";
-const FEATURES = [
-  {
-    icon: Type,
-    title: "Make it yours",
-    text: "Choose your text size, font, spacing and colours, including dark and high-contrast modes.",
-  },
-  {
-    icon: Keyboard,
-    title: "Built for every way of working",
-    text: "Every page works with a keyboard and a screen reader.",
-  },
-  {
-    icon: Captions,
-    title: "Video you can follow",
-    text: "Video lessons come with captions and transcripts.",
-  },
-];
 export default async function HomePage() {
   const [user, featured] = await Promise.all([getCurrentUser(), getFeaturedCourses()]);
   return (
@@ -72,17 +55,6 @@ export default async function HomePage() {
           </ul>
         </section>
       ) : null}
-      <ul className={`${grid.grid} ${styles.features}`}>
-        {FEATURES.map((f) => (
-          <li key={f.title} className={grid.card}>
-            <span className={styles.plate}>
-              <Icon icon={f.icon} />
-            </span>
-            <h2 className={styles.featureTitle}>{f.title}</h2>
-            <p className={styles.featureText}>{f.text}</p>
-          </li>
-        ))}
-      </ul>
     </div>
   );
 }

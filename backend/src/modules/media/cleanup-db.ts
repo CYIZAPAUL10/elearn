@@ -27,6 +27,10 @@ export async function discardRefused(a: { id: string; kind: string; publicId: st
 async function isReferenced(a: Asset): Promise<boolean> {
   const cover = await db.course.findFirst({ where: { id: a.courseId, coverAssetId: a.id }, select: { id: true } });
   if (cover) return true;
+  const designed = await db.course.findFirst({ where: { id: a.courseId }, select: { certificateDesign: true } });
+  if (designed && JSON.stringify(designed.certificateDesign ?? null).includes(a.id)) return true;
+  const issued = await db.$queryRaw<{ n: number }[]>`SELECT 1 AS n FROM certificate WHERE course_id = ${a.courseId}::uuid AND design::text LIKE ${"%" + a.id + "%"} LIMIT 1`;
+  if (issued.length > 0) return true;
   const lessons = await db.lesson.findMany({
     where: { module: { courseId: a.courseId } },
     select: { body: true, publishedBody: true },

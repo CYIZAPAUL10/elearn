@@ -235,7 +235,7 @@ export default function QuizEditor({ courseId, moduleId, csrfToken }: Props) {
         ) : null}
         {n === 0 ? <p>This quiz has no questions yet.</p> : null}
 
-        <fieldset disabled={locked} style={{ border: 0, padding: 0, margin: 0 }}>
+        <fieldset disabled={locked} className={styles.questionsBox}>
           <legend className="visually-hidden">Questions</legend>
           {questions.map((q, i) => {
             const choice = q.type === "single" || q.type === "multiple";

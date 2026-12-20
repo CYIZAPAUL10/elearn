@@ -1,12 +1,12 @@
+import { Check, X } from "lucide-react";
 import Link from "next/link";
 import { startQuizAction } from "@/app/actions/learning";
+import Icon from "@/components/ui/Icon";
 import SubmitButton from "@/components/ui/SubmitButton";
 import type { ResultView } from "@/lib/quiz";
 import FocusById from "./FocusById";
 import styles from "./Quiz.module.css";
-
 type Props = { courseId: string; moduleId: string; result: ResultView };
-
 export default function QuizResult({ courseId, moduleId, result }: Props) {
   const { attempt, items } = result;
   const right = items.filter((i) => i.correct).length;
@@ -27,14 +27,16 @@ export default function QuizResult({ courseId, moduleId, result }: Props) {
         </p>
         <ol className={styles.items}>
           {items.map((it, i) => (
-            <li key={it.questionId} className={styles.item}>
-              <strong>Question {i + 1}: {it.correct ? "Correct" : "Incorrect"}.</strong> {it.prompt}
-              {it.explanation ? <p>{it.explanation}</p> : null}
+            <li key={it.questionId} className={`${styles.item} ${it.correct ? styles.itemRight : styles.itemWrong}`}>
+              <Icon icon={it.correct ? Check : X} className={styles.itemIcon} />
+              <div className={styles.itemBody}>
+                <strong>Question {i + 1}: {it.correct ? "Correct" : "Incorrect"}.</strong> {it.prompt}
+                {it.explanation ? <p>{it.explanation}</p> : null}
+              </div>
             </li>
           ))}
         </ol>
       </section>
-
       {canRetry ? (
         <form action={startQuizAction}>
           <input type="hidden" name="courseId" value={courseId} />

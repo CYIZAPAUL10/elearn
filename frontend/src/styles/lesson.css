@@ -296,7 +296,7 @@
   padding: var(--space-1) var(--space-3);
   font-size: 0.9rem;
   background: var(--color-hover);
-  border-radius: 62rem;
+  border-radius: var(--radius-1);
 }
 
 .lesson-card {

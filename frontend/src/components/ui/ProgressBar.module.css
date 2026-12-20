@@ -12,7 +12,7 @@
   color: var(--color-fill);
   background: var(--color-track);
   border: 0;
-  border-radius: 99rem;
+  border-radius: var(--radius-1);
   appearance: none;
 }
 
@@ -22,12 +22,12 @@
 
 .bar::-webkit-progress-value {
   background: var(--color-fill);
-  border-radius: 99rem;
+  border-radius: var(--radius-1);
 }
 
 .bar::-moz-progress-bar {
   background: var(--color-fill);
-  border-radius: 99rem;
+  border-radius: var(--radius-1);
 }
 
 .caption {

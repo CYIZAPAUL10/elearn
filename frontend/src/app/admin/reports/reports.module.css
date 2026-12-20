@@ -8,7 +8,7 @@
   appearance: none;
   background: var(--color-track);
   border: 0;
-  border-radius: 62rem;
+  border-radius: var(--radius-1);
 }
 
 .bar::-webkit-progress-bar {
@@ -17,12 +17,12 @@
 
 .bar::-webkit-progress-value {
   background: var(--color-fill);
-  border-radius: 62rem;
+  border-radius: var(--radius-1);
 }
 
 .bar::-moz-progress-bar {
   background: var(--color-fill);
-  border-radius: 62rem;
+  border-radius: var(--radius-1);
 }
 
 .reportLink {

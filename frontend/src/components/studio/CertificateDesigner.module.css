@@ -1,0 +1,129 @@
+.layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-6);
+  align-items: start;
+}
+
+@media (width >= 70rem) {
+  .layout {
+    grid-template-columns: minmax(0, 30rem) minmax(0, 1fr);
+  }
+}
+
+.panel {
+  margin-block: var(--space-5);
+  padding: var(--space-5) var(--space-6);
+  background: var(--color-surface);
+  border: 0.0625rem solid var(--color-border-soft);
+  border-radius: var(--radius-3);
+  box-shadow: var(--shadow-card);
+}
+
+.panel > :first-child {
+  margin-top: 0;
+}
+
+.item {
+  margin-block: var(--space-3);
+  padding: var(--space-4);
+  background: var(--color-bg);
+  border: 0.0625rem solid var(--color-border-soft);
+  border-radius: var(--radius-2);
+}
+
+.itemTitle {
+  margin: 0 0 var(--space-2);
+  font-weight: 700;
+}
+
+.list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.thumb {
+  display: block;
+  max-width: 12rem;
+  max-height: 6rem;
+  margin-bottom: var(--space-2);
+  object-fit: contain;
+  background: #fff;
+  border: 0.0625rem solid var(--color-border-soft);
+  border-radius: var(--radius-1);
+}
+
+.choices {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2) var(--space-5);
+}
+
+.swatch {
+  display: inline-block;
+  flex-shrink: 0;
+  width: 1rem;
+  height: 1rem;
+  border: 0.0625rem solid var(--color-border);
+  border-radius: 50%;
+}
+
+.swatch[data-accent="navy"] {
+  background: #10173b;
+}
+
+.swatch[data-accent="teal"] {
+  background: #0f5c5c;
+}
+
+.swatch[data-accent="maroon"] {
+  background: #6b1d2a;
+}
+
+.swatch[data-accent="charcoal"] {
+  background: #222;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+  align-items: center;
+  margin-block: var(--space-4);
+}
+
+.dirty {
+  margin: 0;
+  font-weight: 700;
+}
+
+/* A thick border as well as the heading, so the problem list never relies on colour */
+.summary {
+  margin-block: var(--space-4);
+  padding: var(--space-4);
+  background: var(--color-surface);
+  border: 0.3125rem solid var(--color-error);
+  border-radius: var(--radius-2);
+}
+
+.summary h2 {
+  margin-top: 0;
+  font-size: var(--step-1);
+}
+
+.list > .item {
+  display: grid;
+  gap: var(--space-3);
+  justify-items: stretch;
+}
+
+.item input:not([type="checkbox"], [type="radio"]) {
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 100%;
+}
+
+.item > button {
+  justify-self: start;
+}

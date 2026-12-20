@@ -1,16 +1,18 @@
 import type { Metadata } from "next";
-import { Award, Download } from "lucide-react";
+import { Download } from "lucide-react";
 import { headers } from "next/headers";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { setVerificationAction } from "@/app/actions/certificates";
 import Breadcrumb from "@/components/learner/Breadcrumb";
+import CertificateView from "@/components/learner/CertificateView";
 import LoadError from "@/components/learner/LoadError";
 import form from "@/components/ui/Form.module.css";
 import Icon from "@/components/ui/Icon";
 import UrlNotice from "@/components/ui/UrlNotice";
+import { DEFAULT_DESIGN, NO_IMAGES } from "@/lib/certificate-design";
 import { getMyCertificate } from "@/lib/certificates";
-import { formatIssued, verifyUrl } from "@/lib/certificates-format";
+import { verifyUrl } from "@/lib/certificates-format";
 import { isUuid } from "@/lib/learning";
 import { getCurrentUser } from "@/lib/session";
 import styles from "./certificate.module.css";
@@ -36,7 +38,7 @@ export default async function CertificatePage({ params, searchParams }: Props) {
     if (result.status === 404) notFound();
     return <LoadError />;
   }
-  const c = result.data.certificate;
+  const { certificate: c, design, images } = result.data;
   const h = await headers();
   const host = h.get("x-forwarded-host") ?? h.get("host") ?? "localhost:3000";
   const proto = h.get("x-forwarded-proto") ?? (host.startsWith("localhost") ? "http" : "https");
@@ -51,27 +53,21 @@ export default async function CertificatePage({ params, searchParams }: Props) {
         ]}
       />
       {notice && NOTICES[notice] ? <UrlNotice message={NOTICES[notice]} /> : null}
-      <article aria-labelledby="certificate-heading" className={styles.paper}>
-        <span className={styles.seal} aria-hidden="true">
-          <Icon icon={Award} />
-        </span>
-        <h1 id="certificate-heading" className={styles.title}>
-          Certificate of completion
-        </h1>
-        {c.superseded ? (
-          <p>
-            This certificate was replaced by a newer one when your name changed.{" "}
-            <Link href="/certificates">See your current certificates</Link>.
-          </p>
-        ) : null}
-        <p className={styles.statement}>
-          This certifies that <strong className={styles.name}>{c.recipientName}</strong> completed the course{" "}
-          <strong className={styles.course}>{c.courseTitle}</strong>, offered by {c.organizationName}.
+      {c.superseded ? (
+        <p className={styles.notice}>
+          This certificate was replaced by a newer one when your name changed.{" "}
+          <Link href="/certificates">See your current certificates</Link>.
         </p>
-        <p className={styles.date}>
-          Date issued: <time dateTime={c.issuedAt}>{formatIssued(c.issuedAt)}</time>.
-        </p>
-      </article>
+      ) : null}
+      <CertificateView
+        design={design ?? DEFAULT_DESIGN}
+        images={images ?? NO_IMAGES}
+        recipientName={c.recipientName}
+        courseTitle={c.courseTitle}
+        organizationName={c.organizationName}
+        issuedAt={c.issuedAt}
+        headingId="certificate-heading"
+      />
       {c.superseded ? null : (
         <>
           <section aria-labelledby="download-heading" className={styles.panel}>

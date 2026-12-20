@@ -1,9 +1,11 @@
 import type { Metadata } from "next";
 import { Atkinson_Hyperlegible, Inter, Plus_Jakarta_Sans } from "next/font/google";
+import { ArrowUp } from "lucide-react";
 import Link from "next/link";
 import "./globals.css";
 import styles from "./layout.module.css";
 import { logoutAction } from "./actions/auth";
+import Icon from "@/components/ui/Icon";
 import { NavLink } from "@/components/ui/NavLink";
 import { PrimaryNav } from "@/components/ui/PrimaryNav";
 import { ThemeSwitch } from "@/components/ui/ThemeSwitch";
@@ -123,22 +125,70 @@ export default async function RootLayout({
         <footer className={styles.footer}>
           <div className={styles.footerInner}>
             <div className={styles.footerBrand}>
+              <span className={styles.logo} aria-hidden="true" />
               <p className={styles.footerName}>RATA Academy</p>
-              <p className={styles.footerNote}>Rwanda Assistive Technology Access. &copy; {new Date().getFullYear()}</p>
+              <p className={styles.footerNote}>
+                Accessible online courses from Rwanda Assistive Technology Access, so every learner can take
+                part on their own terms.
+              </p>
             </div>
-            <nav aria-label="Footer" className={styles.footerNav}>
-              <ul>
-                <li>
-                  <a className={styles.footerLink} href="#main">Back to top</a>
-                </li>
-                <li>
-                  <a className={styles.footerLink} href="mailto:accessibility@rata.rw">Report an accessibility problem</a>
-                </li>
-              </ul>
+            <nav aria-label="Footer" className={styles.footerCols}>
+              <div>
+                <h2 className={styles.footerHead}>Learn</h2>
+                <ul>
+                  <li>
+                    <Link className={styles.footerLink} href="/catalog">Courses</Link>
+                  </li>
+                  <li>
+                    <Link className={styles.footerLink} href="/preferences">Display settings</Link>
+                  </li>
+                </ul>
+              </div>
+              <div>
+                <h2 className={styles.footerHead}>Account</h2>
+                <ul>
+                  {user ? (
+                    <>
+                      <li>
+                        <Link className={styles.footerLink} href="/dashboard">Dashboard</Link>
+                      </li>
+                      <li>
+                        <Link className={styles.footerLink} href="/certificates">Your certificates</Link>
+                      </li>
+                      <li>
+                        <Link className={styles.footerLink} href="/account">Account settings</Link>
+                      </li>
+                    </>
+                  ) : (
+                    <>
+                      <li>
+                        <Link className={styles.footerLink} href="/login">Sign in</Link>
+                      </li>
+                      <li>
+                        <Link className={styles.footerLink} href="/register">Register</Link>
+                      </li>
+                    </>
+                  )}
+                </ul>
+              </div>
+              <div>
+                <h2 className={styles.footerHead}>Help</h2>
+                <ul>
+                  <li>
+                    <a className={styles.footerLink} href="mailto:accessibility@rata.rw">Report an accessibility problem</a>
+                  </li>
+                </ul>
+              </div>
             </nav>
+            <div className={styles.footerBottom}>
+              <p>&copy; {new Date().getFullYear()} Rwanda Assistive Technology Access</p>
+              <a className={styles.footerLink} href="#main">
+                Back to top
+                <Icon icon={ArrowUp} />
+              </a>
+            </div>
           </div>
-        </footer>
-      </body>
+        </footer>      </body>
     </html>
   );
 }

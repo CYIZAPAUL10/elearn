@@ -14,6 +14,7 @@ import Breadcrumb from "@/components/learner/Breadcrumb";
 import LoadError from "@/components/learner/LoadError";
 import CourseDetailsForm from "@/components/studio/CourseDetailsForm";
 import CoverImagePanel from "@/components/studio/CoverImagePanel";
+import CertificatePanel from "@/components/studio/CertificatePanel";
 import FocusOnLoad from "@/components/studio/FocusOnLoad";
 import MoveButtons from "@/components/studio/MoveButtons";
 import NoAccess from "@/components/studio/NoAccess";
@@ -240,6 +241,10 @@ export default async function StudioCoursePage({ params, searchParams }: Props) 
                 : ""}
             </p>
             <PublishPanel courseId={course.id} idleLabel="Check and publish" />
+          </section>
+          <section aria-labelledby="certificate-heading" className={styles.panel}>
+            <h2 id="certificate-heading">Certificate</h2>
+            <CertificatePanel courseId={course.id} />
           </section>
           <section aria-labelledby="people-heading" className={styles.panel}>
             <h2 id="people-heading">People and progress</h2>

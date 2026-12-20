@@ -34,7 +34,7 @@
   font-weight: 700;
   background: var(--color-hover);
   border: 0.0625rem solid var(--color-border);
-  border-radius: 62rem;
+  border-radius: var(--radius-1);
 }
 
 .manage {
