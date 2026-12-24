@@ -1,5 +1,6 @@
 import { randomBytes } from "node:crypto";
 import { Prisma } from "@prisma/client";
+import { env } from "../../config/env";
 import { audit } from "../../lib/audit";
 import { db } from "../../lib/db";
 import { CERTIFICATE_QUEUE, getBoss } from "../../lib/queue";
@@ -65,6 +66,10 @@ export async function queueCertificateIfComplete(userId: string, courseId: strin
     }
     if (!(await loadCompletion(userId, courseId)).complete) return;
     if (process.env.VITEST) return; // tests call issueCertificate directly and do not open a job queue
+    if (env.JOBS_MODE === "inline") {
+      await issueCertificate(e.id);
+      return;
+    }
     const boss = await getBoss();
     await boss.send(CERTIFICATE_QUEUE, { enrollmentId: e.id }, { retryLimit: 3 });
   } catch (err) {

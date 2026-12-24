@@ -18,7 +18,8 @@
     "seed:demo": "tsx scripts/seed-demo-course.ts",
     "load": "tsx scripts/load-test.ts",
     "worker:start": "node dist/worker.js",
-    "db:deploy": "prisma migrate deploy"
+    "db:deploy": "prisma migrate deploy",
+    "jobs:run": "node dist/run-jobs.js"
   },
   "keywords": [],
   "author": "",
@@ -29,6 +30,7 @@
     "@fastify/helmet": "^13.2.0",
     "@fastify/rate-limit": "^11.2.1",
     "@node-rs/argon2": "^2.2.2",
+    "@prisma/adapter-neon": "^6.19.3",
     "@prisma/client": "^6.19.3",
     "dotenv": "^18.0.9",
     "fastify": "^5.12.7",

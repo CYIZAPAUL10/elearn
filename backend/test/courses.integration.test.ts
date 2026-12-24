@@ -54,6 +54,7 @@ describe.skipIf(!process.env.AUTHZ_MATRIX)("courses, structure and publishing (r
 
   beforeAll(async () => {
     await app.ready();
+    await db.certificate.deleteMany({ where: { course: { title: { startsWith: "E2E " } } } });
     await db.course.deleteMany({ where: { title: { startsWith: "E2E " } } });
     for (const who of Object.keys(emails) as Who[]) {
       const user = await db.user.findUnique({ where: { email: emails[who] } });
@@ -64,6 +65,7 @@ describe.skipIf(!process.env.AUTHZ_MATRIX)("courses, structure and publishing (r
   }, 120_000);
 
   afterAll(async () => {
+    await db.certificate.deleteMany({ where: { course: { title: { startsWith: "E2E " } } } });
     await db.course.deleteMany({ where: { title: { startsWith: "E2E " } } });
     for (const who of Object.keys(sessions) as Who[]) await revokeSession(sessions[who]);
     await app.close();

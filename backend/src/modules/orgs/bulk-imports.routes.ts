@@ -1,11 +1,12 @@
 import type { FastifyInstance } from "fastify";
 import type { Prisma } from "@prisma/client";
 import { z } from "zod";
+import { env } from "../../config/env";
 import { db } from "../../lib/db";
 import { audit } from "../../lib/audit";
 import { BULK_IMPORT_QUEUE, getBoss } from "../../lib/queue";
 import { requireRole } from "../auth/policy";
-import type { RowError } from "./bulk-import.service";
+import { processBulkImport, type RowError } from "./bulk-import.service";
 import { buildErrorReport, parseInviteCsv } from "./csv";
 
 const body = z.object({ csv: z.string().min(1).max(250_000) });
@@ -65,8 +66,13 @@ export async function bulkImportRoutes(app: FastifyInstance) {
       });
 
       try {
-        const boss = await getBoss();
-        await boss.send(BULK_IMPORT_QUEUE, { importId: record.id }, { retryLimit: 0 });
+        if (env.JOBS_MODE === "inline") {
+          // Not awaited: the admin gets an answer at once and the import carries on.
+          void processBulkImport(record.id).catch((err) => req.log.error({ err }, "bulk import failed"));
+        } else {
+          const boss = await getBoss();
+          await boss.send(BULK_IMPORT_QUEUE, { importId: record.id }, { retryLimit: 0 });
+        }
       } catch (err) {
         req.log.error({ err }, "could not queue bulk import");
         await db.bulkImport.delete({ where: { id: record.id } });

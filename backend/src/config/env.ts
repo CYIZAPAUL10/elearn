@@ -8,6 +8,8 @@ const schema = z
     PORT: z.coerce.number().default(4000),
     DATABASE_URL: z.string().min(1),
     DIRECT_URL: z.string().min(1),
+    // "queue": the worker process runs background jobs. "inline": the API runs them itself.
+    JOBS_MODE: z.enum(["queue", "inline"]).default("queue"),
     WEB_ORIGIN: z.string().url().default("http://localhost:3000"),
         // How many proxies sit in front of the API. 1 locally; set on the host. 0 trusts no proxy headers.
     TRUST_PROXY_HOPS: z.coerce.number().int().min(0).max(5).default(1),
