@@ -23,6 +23,7 @@ import { enrollmentRoutes } from "./modules/content/enrollments.routes";
 import { reportRoutes } from "./modules/reports/reports.routes";
 import { atRoutes } from "./modules/at/at.routes";
 import { accountRoutes } from "./modules/account/account.routes";
+import { requireAccessKey } from "./lib/access-key";
 import { serializeRequest } from "./lib/log-redact";
 import { env } from "./config/env";
 
@@ -63,6 +64,7 @@ export function buildApp(options: { logLevel?: string } = {}) {
     });
   });
 
+  requireAccessKey(app, env.API_ACCESS_KEY); // first, so refused calls do no other work
   app.register(cookie);
   app.register(securityPlugin);
   app.register(authPlugin);

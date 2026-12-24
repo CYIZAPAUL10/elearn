@@ -1,5 +1,6 @@
 import "server-only";
 import { cache } from "react";
+import { apiKeyHeaders } from "./api-key";
 export type PublicCourse = {
   id: string;
   title: string;
@@ -27,7 +28,7 @@ const BASE = process.env.BACKEND_URL ?? "http://localhost:4000";
 // Public data carries no cookies, so it can be kept for a minute and shared by every visitor.
 async function getPublic<T>(path: string): Promise<PublicFetched<T>> {
   try {
-    const res = await fetch(`${BASE}/api${path}`, { next: { revalidate: 60 } });
+    const res = await fetch(`${BASE}/api${path}`, { headers: apiKeyHeaders(), next: { revalidate: 60 } });
     if (!res.ok) return { ok: false, status: res.status };
     return { ok: true, data: (await res.json()) as T };
   } catch {

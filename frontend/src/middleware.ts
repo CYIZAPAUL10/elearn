@@ -1,6 +1,16 @@
 import { NextResponse, type NextRequest } from "next/server";
+import { API_KEY_HEADER, apiKeyHeaders } from "./lib/api-key";
+// Browser calls to /api are passed on to the API by the rewrite in next.config.ts. This adds
+// the website's key on the way, and drops any key a visitor tried to send.
+function forwardToApi(request: NextRequest) {
+  const headers = new Headers(request.headers);
+  headers.delete(API_KEY_HEADER);
+  for (const [name, value] of Object.entries(apiKeyHeaders())) headers.set(name, value);
+  return NextResponse.next({ request: { headers } });
+}
 
 export function middleware(request: NextRequest) {
+  if (request.nextUrl.pathname.startsWith("/api/")) return forwardToApi(request);
   const nonce = Buffer.from(crypto.randomUUID()).toString("base64");
   const isDev = process.env.NODE_ENV === "development";
 
@@ -31,6 +41,7 @@ export function middleware(request: NextRequest) {
 
 export const config = {
   matcher: [
+    "/api/:path*",
     {
       source: "/((?!api|_next/static|_next/image|favicon.ico).*)",
       missing: [

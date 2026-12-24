@@ -14,6 +14,8 @@ const schema = z
         // How many proxies sit in front of the API. 1 locally; set on the host. 0 trusts no proxy headers.
     TRUST_PROXY_HOPS: z.coerce.number().int().min(0).max(5).default(1),
     CSRF_SECRET: z.string().min(32, "CSRF_SECRET must be at least 32 characters"),
+    // Shared with the website. Set it wherever the API has a public address.
+    API_ACCESS_KEY: z.string().min(32, "API_ACCESS_KEY must be at least 32 characters").optional(),
     GOOGLE_CLIENT_ID: z.string().optional(),
     GOOGLE_CLIENT_SECRET: z.string().optional(),
     EMAIL_PROVIDER: z.enum(["console", "resend"]).default("console"),
