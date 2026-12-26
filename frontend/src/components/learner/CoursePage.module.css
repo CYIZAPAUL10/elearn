@@ -252,3 +252,15 @@
   max-width: 70ch;
   line-height: 1.7;
 }
+
+.outcomeList {
+  max-width: 70ch;
+  margin: var(--space-3) 0 0;
+  padding-inline-start: var(--space-5);
+  line-height: 1.7;
+  list-style: disc;
+}
+
+.outcomeList li + li {
+  margin-top: var(--space-2);
+}

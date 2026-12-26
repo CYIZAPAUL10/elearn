@@ -4,6 +4,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { enrolAction } from "@/app/actions/enrol";
 import Breadcrumb from "@/components/learner/Breadcrumb";
+import OutcomeText from "@/components/learner/OutcomeText";
 import ShareButton from "@/components/learner/ShareButton";
 import { coverFor } from "@/components/learner/CourseCard";
 import styles from "@/components/learner/CoursePage.module.css";
@@ -137,7 +138,7 @@ export default async function CatalogCoursePage({ params, searchParams }: Props)
           {course.learningOutcome ? (
             <section className={styles.panel} aria-labelledby="outcome-heading">
               <h2 id="outcome-heading">What you will learn</h2>
-              <p>{course.learningOutcome}</p>
+              <OutcomeText text={course.learningOutcome} />
             </section>
           ) : null}
           {modules.length > 0 ? (
