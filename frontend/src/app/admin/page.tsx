@@ -1,22 +1,16 @@
 import type { Metadata } from "next";
 import AccessNotice from "@/components/ui/AccessNotice";
-import { Accessibility, ClipboardList, FileUp, GraduationCap, Users } from "lucide-react";
-import type { LucideIcon } from "lucide-react";
-import Link from "next/link";
 import { redirect } from "next/navigation";
 import { revokeJoinCodeAction } from "@/app/actions/admin";
 import InvitePeopleForm from "@/components/admin/InvitePeopleForm";
 import JoinCodeForm from "@/components/admin/JoinCodeForm";
 import ResetCodeForm from "@/components/admin/ResetCodeForm";
 import PageNotice from "@/components/auth/PageNotice";
-import Icon from "@/components/ui/Icon";
 import AdminHeader from "@/components/admin/AdminHeader";
 import UrlNotice from "@/components/ui/UrlNotice";
 import { apiFetch } from "@/lib/api";
 import { getCurrentUser, getOrganization } from "@/lib/session";
 import styles from "./admin.module.css";
-import tiles from "./tiles.module.css";
-import { getAtSummary } from "@/lib/at.server";
 export const metadata: Metadata = { title: "Manage your organisation" };
 type PendingInvitation = { id: string; email: string; roles: string[]; expiresAt: string };
 type JoinCode = { id: string; code: string; maxUses: number; usesCount: number; expiresAt: string };
@@ -71,68 +65,29 @@ export default async function AdminPage({
     load<Member>("/orgs/current/members", "members"),
     searchParams,
   ]);
-  const at = await getAtSummary();
   const flash = notice && Object.hasOwn(NOTICES, notice) ? NOTICES[notice] : null;
-  const tools: Array<{ href: string; label: string; icon: LucideIcon }> = [
-    { href: "/admin/enrolments", label: "Enrol people in courses", icon: GraduationCap },
-    { href: "/admin/people", label: "Manage people, roles and access", icon: Users },
-    { href: "/admin/import", label: "Import invitations from a file", icon: FileUp },
-    { href: "/admin/reports", label: "Progress and completion reports", icon: ClipboardList },
+  const figures: Array<{ label: string; value: number | null }> = [
+    { label: "People", value: members?.length ?? null },
+    { label: "Pending invitations", value: invitations?.length ?? null },
+    { label: "Active join codes", value: codes?.length ?? null },
   ];
-  if (at.ok) {
-    tools.push({ href: "/admin/at", label: "Assistive technology totals", icon: Accessibility });
-  }
   return (
     <div className="page-wide">
-      <AdminHeader kind="home">Manage {org?.name ?? "your organisation"}</AdminHeader>
+      <AdminHeader>Manage {org?.name ?? "your organisation"}</AdminHeader>
       {flash?.ok ? <UrlNotice message={flash.text} /> : null}
       {flash && !flash.ok ? <PageNotice message={flash.text} /> : null}
-      <nav aria-label="Organisation tools">
-        <ul className={tiles.tiles}>
-          {tools.map((t) => (
-            <li key={t.href}>
-              <Link className={tiles.tile} href={t.href}>
-                <span className={tiles.plate}>
-                  <Icon icon={t.icon} />
-                </span>
-                <span>{t.label}</span>
-              </Link>
-            </li>
-          ))}
-        </ul>
-      </nav>
+      <dl className={styles.stats}>
+        {figures.map((f) => (
+          <div key={f.label} className={styles.stat}>
+            <dt>{f.label}</dt>
+            <dd>{f.value ?? "Not available"}</dd>
+          </div>
+        ))}
+      </dl>
+      <div className={styles.columns}>
       <section aria-labelledby="invite-heading" className={styles.section}>
         <h2 id="invite-heading">Invite people by email</h2>
         <InvitePeopleForm />
-      </section>
-      <section aria-labelledby="pending-heading" className={styles.section}>
-        <h2 id="pending-heading">Pending invitations</h2>
-        {invitations === null ? (
-          <p>We could not load the invitations. Please try again later.</p>
-        ) : invitations.length === 0 ? (
-          <p>There are no pending invitations.</p>
-        ) : (
-          <div role="region" aria-labelledby="pending-heading" tabIndex={0} className={styles.scroll}>
-            <table className={styles.table}>
-              <thead>
-                <tr>
-                  <th scope="col">Email address</th>
-                  <th scope="col">Roles</th>
-                  <th scope="col">Expires</th>
-                </tr>
-              </thead>
-              <tbody>
-                {invitations.map((i) => (
-                  <tr key={i.id}>
-                    <td>{i.email}</td>
-                    <td>{i.roles.join(", ")}</td>
-                    <td>{formatDate(i.expiresAt)}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        )}
       </section>
       <section aria-labelledby="codes-heading" className={styles.section}>
         <h2 id="codes-heading">Join codes</h2>
@@ -174,6 +129,36 @@ export default async function AdminPage({
                         </button>
                       </form>
                     </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
+      </section>
+      </div>
+      <section aria-labelledby="pending-heading" className={styles.section}>
+        <h2 id="pending-heading">Pending invitations</h2>
+        {invitations === null ? (
+          <p>We could not load the invitations. Please try again later.</p>
+        ) : invitations.length === 0 ? (
+          <p>There are no pending invitations.</p>
+        ) : (
+          <div role="region" aria-labelledby="pending-heading" tabIndex={0} className={styles.scroll}>
+            <table className={styles.table}>
+              <thead>
+                <tr>
+                  <th scope="col">Email address</th>
+                  <th scope="col">Roles</th>
+                  <th scope="col">Expires</th>
+                </tr>
+              </thead>
+              <tbody>
+                {invitations.map((i) => (
+                  <tr key={i.id}>
+                    <td>{i.email}</td>
+                    <td>{i.roles.join(", ")}</td>
+                    <td>{formatDate(i.expiresAt)}</td>
                   </tr>
                 ))}
               </tbody>

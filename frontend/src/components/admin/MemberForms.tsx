@@ -232,7 +232,9 @@ export function DeleteMemberForm({ id }: { id: string }) {
         defaultValue={state?.values?.confirm}
         error={state?.errors?.confirm?.[0]}
       />
-      <SubmitButton>Delete this person permanently</SubmitButton>
+      <button type="submit" className={`${formStyles.secondaryButton} ${formStyles.danger}`}>
+        Delete this person permanently
+      </button>
     </form>
   );
 }

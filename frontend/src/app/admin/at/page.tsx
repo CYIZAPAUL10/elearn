@@ -2,7 +2,6 @@ import type { Metadata } from "next";
 import AccessNotice from "@/components/ui/AccessNotice";
 import { redirect } from "next/navigation";
 import styles from "@/app/admin/admin.module.css";
-import Breadcrumb from "@/components/learner/Breadcrumb";
 import AdminHeader from "@/components/admin/AdminHeader";
 import { countLabel } from "@/lib/at";
 import { getAtSummary } from "@/lib/at.server";
@@ -24,8 +23,7 @@ export default async function AtTotalsPage() {
 
   return (
     <>
-      <Breadcrumb items={[{ label: "Manage your organisation", href: "/admin" }, { label: "Assistive technology" }]} />
-      <AdminHeader kind="at">Assistive technology totals</AdminHeader>
+      <AdminHeader>Assistive technology totals</AdminHeader>
       {!result.ok ? (
         <p>
           {result.status === 404
@@ -34,7 +32,7 @@ export default async function AtTotalsPage() {
         </p>
       ) : (
         <>
-          <p>
+          <p className={styles.lead}>
             Learners can choose to share which assistive technology they use. You see totals only. Names and
             individual choices are never shown, and any number below {result.data.min} is hidden.
           </p>

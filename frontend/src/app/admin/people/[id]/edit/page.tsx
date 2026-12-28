@@ -7,6 +7,7 @@ import { DetailsForm, SetPasswordForm } from "@/components/admin/MemberForms";
 import Breadcrumb from "@/components/learner/Breadcrumb";
 import LoadError from "@/components/learner/LoadError";
 import AccessNotice from "@/components/ui/AccessNotice";
+import form from "@/components/ui/Form.module.css";
 import UrlNotice from "@/components/ui/UrlNotice";
 import { isUuid } from "@/lib/learning";
 import { getPeople } from "@/lib/people.server";
@@ -46,7 +47,7 @@ export default async function EditPersonPage({
           { label: "Edit" },
         ]}
       />
-      <AdminHeader kind="people">Edit {m.displayName}</AdminHeader>
+      <AdminHeader>Edit {m.displayName}</AdminHeader>
       {isSelf ? (
         <p>
           This is your own account. Change your name and password on <Link href="/account">your account page</Link>.
@@ -76,7 +77,7 @@ export default async function EditPersonPage({
               member&rdquo;.
             </p>
             <p>
-              <Link href={`/admin/people/${m.id}/delete`}>Delete {m.displayName}&hellip;</Link>
+              <Link className={`${form.secondaryButton} ${form.danger}`} href={`/admin/people/${m.id}/delete`}>Delete {m.displayName}&hellip;</Link>
             </p>
           </section>
         </>

@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { TriangleAlert } from "lucide-react";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import styles from "@/app/admin/admin.module.css";
@@ -7,6 +8,7 @@ import { DeleteMemberForm } from "@/components/admin/MemberForms";
 import Breadcrumb from "@/components/learner/Breadcrumb";
 import LoadError from "@/components/learner/LoadError";
 import AccessNotice from "@/components/ui/AccessNotice";
+import Icon from "@/components/ui/Icon";
 import { isUuid } from "@/lib/learning";
 import { getPeople } from "@/lib/people.server";
 import { getCurrentUser } from "@/lib/session";
@@ -34,12 +36,13 @@ export default async function DeletePersonPage({ params }: { params: Promise<{ i
           { label: "Delete" },
         ]}
       />
-      <AdminHeader kind="people">Delete {m.displayName}</AdminHeader>
+      <AdminHeader>Delete {m.displayName}</AdminHeader>
       {m.id === user.id ? (
         <p>You cannot delete your own account here.</p>
       ) : (
         <>
-          <p>
+          <p className={styles.warning}>
+            <Icon icon={TriangleAlert} before />
             <strong>This cannot be undone.</strong> The person is signed out at once.
           </p>
           <section aria-labelledby="gone-heading" className={styles.section}>
