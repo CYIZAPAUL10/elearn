@@ -30,7 +30,7 @@ export default function MoveButtons({
         name="direction"
         value="up"
         id={`move-up-${itemId}`}
-        className={`${styles.smallButton} ${styles.moveButton}`}
+        className={styles.smallButton}
         disabled={position === 1}
       >
         <Icon icon={ArrowUp} />
@@ -41,7 +41,7 @@ export default function MoveButtons({
         name="direction"
         value="down"
         id={`move-down-${itemId}`}
-        className={`${styles.smallButton} ${styles.moveButton}`}
+        className={styles.smallButton}
         disabled={position === total}
       >
         <Icon icon={ArrowDown} />

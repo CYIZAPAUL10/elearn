@@ -610,6 +610,7 @@ export default function LessonEditor({ courseId, lessonId, csrfToken, initial, n
         Press Ctrl+S to save now. Everything is saved automatically 30 seconds after your first change and when you
         leave the text. Press Tab to leave the text area.
       </p>
+      <div className={styles.panels}>
       {editor ? <FindPanel editor={editor} open={findOpen} onOpenChange={setFindOpen} focusTick={findTick} /> : null}
       <OutlinePanel items={outline} onGo={jumpTo} />
       <CheckPanel
@@ -623,6 +624,7 @@ export default function LessonEditor({ courseId, lessonId, csrfToken, initial, n
         onCheck={onCheckPressed}
         onGoToIssue={goToIssue}
       />
+      </div>
 
       {/* One polite message per event: Saved, Not saved, retrying, and so on. */}
       <p role="status" aria-live="polite" className="visually-hidden">

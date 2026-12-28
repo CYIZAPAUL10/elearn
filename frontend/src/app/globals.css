@@ -89,3 +89,22 @@ select,
 textarea {
   letter-spacing: inherit;
 }
+
+/* File pickers follow the text size, and their button is as easy to press as any other */
+input[type="file"] {
+  max-width: 100%;
+  font: inherit;
+}
+
+input[type="file"]::file-selector-button {
+  min-height: var(--target-min);
+  margin-inline-end: var(--space-3);
+  padding: var(--space-1) var(--space-4);
+  font: inherit;
+  font-weight: 600;
+  color: var(--color-text);
+  cursor: pointer;
+  background: var(--color-surface);
+  border: 0.0625rem solid var(--color-border);
+  border-radius: var(--radius-2);
+}

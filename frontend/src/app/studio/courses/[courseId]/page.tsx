@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { BookOpen, Clock, Layers, ListChecks, Pencil, Trash2 } from "lucide-react";
+import { Archive, BookOpen, Clock, Layers, ListChecks, Pencil, PencilLine, Trash2 } from "lucide-react";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import {
@@ -9,8 +9,8 @@ import {
   renameModuleAction,
 } from "@/app/actions/studio";
 import PageNotice from "@/components/auth/PageNotice";
-import { coverFor } from "@/components/learner/CourseCard";
 import Breadcrumb from "@/components/learner/Breadcrumb";
+import banner from "@/components/learner/CoursePage.module.css";
 import LoadError from "@/components/learner/LoadError";
 import CourseDetailsForm from "@/components/studio/CourseDetailsForm";
 import CoverImagePanel from "@/components/studio/CoverImagePanel";
@@ -20,9 +20,9 @@ import MoveButtons from "@/components/studio/MoveButtons";
 import NoAccess from "@/components/studio/NoAccess";
 import PublishPanel from "@/components/studio/PublishPanel";
 import SingleFieldForm from "@/components/studio/SingleFieldForm";
+import form from "@/components/ui/Form.module.css";
 import Icon from "@/components/ui/Icon";
 import StatusChip from "@/components/ui/StatusChip";
-import SubmitButton from "@/components/ui/SubmitButton";
 import UrlNotice from "@/components/ui/UrlNotice";
 import { formatDate } from "@/lib/format";
 import { isUuid } from "@/lib/learning";
@@ -93,97 +93,92 @@ export default async function StudioCoursePage({ params, searchParams }: Props) 
       <Breadcrumb
         items={[{ label: "Course studio", href: "/studio" }, { label: course.title }]}
       />
-      <header className={styles.hero}>
-        <div className={styles.heroText}>
-          <p className={styles.eyebrow}>Course studio</p>
-          <h1 className={styles.title}>{course.title}</h1>
-          <p className={styles.description}>
-            Status: <strong>{STATE_LABEL[course.state]}</strong>
-            {course.publishedAt
-              ? `. Last published ${formatDate(course.publishedAt)}.`
-              : ". Not published yet."}
-          </p>
-          <ul className={styles.meta}>
-            <li className={styles.metaItem}>
-              <Icon icon={Layers} />
-              {modules.length} {modules.length === 1 ? "module" : "modules"}
+      <header className={banner.hero}>
+        <p className={styles.state}>
+          <StatusChip
+            tone={course.state === "published" ? "done" : "new"}
+            icon={course.state === "archived" ? Archive : course.state === "draft" ? PencilLine : undefined}
+          >
+            {STATE_LABEL[course.state]}
+          </StatusChip>
+          <span>
+            {course.publishedAt ? `Last published ${formatDate(course.publishedAt)}` : "Not published yet"}
+          </span>
+        </p>
+        <h1 className={banner.title}>{course.title}</h1>
+        <ul className={banner.meta}>
+          <li className={banner.metaItem}>
+            <Icon icon={Layers} />
+            {modules.length} {modules.length === 1 ? "module" : "modules"}
+          </li>
+          <li className={banner.metaItem}>
+            <Icon icon={BookOpen} />
+            {lessons.length} {lessons.length === 1 ? "lesson" : "lessons"}
+          </li>
+          {lessons.length > 0 && waiting > 0 ? (
+            <li className={banner.metaItem}>
+              <Icon icon={Clock} />
+              {waiting} waiting to publish
             </li>
-            <li className={styles.metaItem}>
-              <Icon icon={BookOpen} />
-              {lessons.length} {lessons.length === 1 ? "lesson" : "lessons"}
-            </li>
-            {lessons.length > 0 && waiting > 0 ? (
-              <li className={styles.metaItem}>
-                <Icon icon={Clock} />
-                {waiting} waiting to publish
-              </li>
-            ) : null}
-          </ul>
-        </div>
-        <Icon icon={coverFor(course.id)} className={styles.heroIcon} />
+          ) : null}
+        </ul>
       </header>
-      <div className={styles.setup}>
-        <section aria-labelledby="details-heading" className={styles.panel}>
-          <h2 id="details-heading">Course details</h2>
-          <CourseDetailsForm course={course} />
-        </section>
-        <section aria-labelledby="cover-heading" className={styles.panel}>
-          <h2 id="cover-heading">Course picture</h2>
-          <CoverImagePanel courseId={course.id} />
-        </section>
-      </div>
       <div className={styles.layout}>
-        <section aria-labelledby="structure-heading">
-          <h2 id="structure-heading" className={styles.sectionTitle}>Modules and lessons</h2>
-          {modules.length === 0 ? <p>This course has no modules yet. Add the first one below.</p> : null}
-          {modules.map((m, mi) => (
-            <section
-              key={m.id}
-              aria-labelledby={`module-${m.id}`}
-              className={`${styles.module} ${styles.moduleAccent}`}
-            >
-              <p className={styles.moduleNo}>Module {mi + 1}</p>
-              <h3 id={`module-${m.id}`} className={styles.moduleTitle}>{m.title}</h3>
-              <div className={styles.toolbar}>
-                <MoveButtons
-                  kind="module"
-                  courseId={course.id}
-                  itemId={m.id}
-                  name={`module ${m.title}`}
-                  position={mi + 1}
-                  total={modules.length}
-                />
-                <Link className={styles.dangerAction} href={`/studio/courses/${course.id}/delete?module=${m.id}`} prefetch={false}>
-                  <Icon icon={Trash2} />
-                  Delete<span className="visually-hidden"> module {m.title}</span>
-                </Link>
-                <Link className={styles.linkAction} href={`/studio/courses/${course.id}/modules/${m.id}/quiz`} prefetch={false}>
-                  <Icon icon={ListChecks} />
-                  Edit quiz<span className="visually-hidden"> for module {m.title}</span>
-                </Link>
-              </div>
-              <details className={styles.details}>
-                <summary className={styles.summaryRow}>
-                  <Icon icon={Pencil} />
-                  Rename<span className="visually-hidden"> module {m.title}</span>
-                </summary>
-                <SingleFieldForm
-                  action={renameModuleAction}
-                  idPrefix={`rename-${m.id}`}
-                  name="title"
-                  label={`New title for the module "${m.title}"`}
-                  buttonLabel="Rename module"
-                  hidden={{ courseId: course.id, moduleId: m.id }}
-                  defaultValue={m.title}
-                />
-              </details>
-              {m.lessons.length === 0 ? (
-                <p>This module has no lessons yet.</p>
-              ) : (
-                <ol className={styles.lessonList} role="list">
-                  {m.lessons.map((l, li) => (
-                    <li key={l.id}>
-                      <div className={styles.lessonRow}>
+        <div className={styles.main}>
+          <section aria-labelledby="structure-heading" className={styles.structure}>
+            <h2 id="structure-heading" className={styles.sectionTitle}>Modules and lessons</h2>
+            {modules.length === 0 ? (
+              <p className={styles.panel}>This course has no modules yet. Add the first one below.</p>
+            ) : null}
+            {modules.map((m, mi) => (
+              <section key={m.id} aria-labelledby={`module-${m.id}`} className={styles.module}>
+                <div className={styles.moduleHead}>
+                  <div className={styles.moduleName}>
+                    <p className={styles.moduleNo}>Module {mi + 1}</p>
+                    <h3 id={`module-${m.id}`} className={styles.moduleTitle}>{m.title}</h3>
+                  </div>
+                  <div className={styles.toolbar}>
+                    <Link className={styles.linkAction} href={`/studio/courses/${course.id}/modules/${m.id}/quiz`} prefetch={false}>
+                      <Icon icon={ListChecks} />
+                      Edit quiz<span className="visually-hidden"> for module {m.title}</span>
+                    </Link>
+                    <MoveButtons
+                      kind="module"
+                      courseId={course.id}
+                      itemId={m.id}
+                      name={`module ${m.title}`}
+                      position={mi + 1}
+                      total={modules.length}
+                    />
+                    <Link className={styles.dangerAction} href={`/studio/courses/${course.id}/delete?module=${m.id}`} prefetch={false}>
+                      <Icon icon={Trash2} />
+                      Delete<span className="visually-hidden"> module {m.title}</span>
+                    </Link>
+                  </div>
+                </div>
+                <details className={styles.rename}>
+                  <summary>
+                    <Icon icon={Pencil} />
+                    Rename<span className="visually-hidden"> module {m.title}</span>
+                  </summary>
+                  <div className={styles.oneLine}>
+                    <SingleFieldForm
+                      action={renameModuleAction}
+                      idPrefix={`rename-${m.id}`}
+                      name="title"
+                      label={`New title for the module "${m.title}"`}
+                      buttonLabel="Rename module"
+                      hidden={{ courseId: course.id, moduleId: m.id }}
+                      defaultValue={m.title}
+                    />
+                  </div>
+                </details>
+                {m.lessons.length === 0 ? (
+                  <p className={styles.noLessons}>This module has no lessons yet.</p>
+                ) : (
+                  <ol className={styles.lessonList} role="list">
+                    {m.lessons.map((l, li) => (
+                      <li key={l.id} className={styles.lessonRow}>
                         <span className={styles.num} aria-hidden="true">{li + 1}</span>
                         <span className={styles.lessonMain}>
                           <Link href={`/studio/courses/${course.id}/lessons/${l.id}`} prefetch={false}>
@@ -191,45 +186,53 @@ export default async function StudioCoursePage({ params, searchParams }: Props) 
                           </Link>
                           <StatusChip tone={lessonTone(l)}>{lessonStatus(l)}</StatusChip>
                         </span>
-                        <MoveButtons
-                          kind="lesson"
-                          courseId={course.id}
-                          itemId={l.id}
-                          name={l.title}
-                          position={li + 1}
-                          total={m.lessons.length}
-                        />
-                        <Link className={styles.dangerAction} href={`/studio/courses/${course.id}/delete?lesson=${l.id}`} prefetch={false}>
-                          <Icon icon={Trash2} />
-                          Delete<span className="visually-hidden"> lesson {l.title}</span>
-                        </Link>
-                      </div>
-                    </li>
-                  ))}
-                </ol>
-              )}
+                        <span className={styles.toolbar}>
+                          <MoveButtons
+                            kind="lesson"
+                            courseId={course.id}
+                            itemId={l.id}
+                            name={l.title}
+                            position={li + 1}
+                            total={m.lessons.length}
+                          />
+                          <Link className={styles.dangerAction} href={`/studio/courses/${course.id}/delete?lesson=${l.id}`} prefetch={false}>
+                            <Icon icon={Trash2} />
+                            Delete<span className="visually-hidden"> lesson {l.title}</span>
+                          </Link>
+                        </span>
+                      </li>
+                    ))}
+                  </ol>
+                )}
+                <div className={`${styles.oneLine} ${styles.addLesson}`}>
+                  <SingleFieldForm
+                    action={addLessonAction}
+                    idPrefix={`add-lesson-${m.id}`}
+                    name="title"
+                    label={`Title of a new lesson in "${m.title}"`}
+                    buttonLabel="Add lesson"
+                    hidden={{ courseId: course.id, moduleId: m.id }}
+                  />
+                </div>
+              </section>
+            ))}
+            <div className={`${styles.panel} ${styles.oneLine}`}>
               <SingleFieldForm
-                action={addLessonAction}
-                idPrefix={`add-lesson-${m.id}`}
+                action={addModuleAction}
+                idPrefix="add-module"
                 name="title"
-                label={`Title of a new lesson in "${m.title}"`}
-                buttonLabel="Add lesson"
-                hidden={{ courseId: course.id, moduleId: m.id }}
+                label="Title of a new module"
+                hint={"A module groups lessons, for example \u201cGetting started\u201d."}
+                buttonLabel="Add module"
+                hidden={{ courseId: course.id }}
               />
-            </section>
-          ))}
-          <div className={styles.panel}>
-            <SingleFieldForm
-              action={addModuleAction}
-              idPrefix="add-module"
-              name="title"
-              label="Title of a new module"
-              hint={"A module groups lessons, for example \u201cGetting started\u201d."}
-              buttonLabel="Add module"
-              hidden={{ courseId: course.id }}
-            />
-          </div>
-        </section>
+            </div>
+          </section>
+          <section aria-labelledby="details-heading" className={styles.panel}>
+            <h2 id="details-heading">Course details</h2>
+            <CourseDetailsForm course={course} />
+          </section>
+        </div>
         <div className={styles.side}>
           <section aria-labelledby="publish-heading" className={styles.panel}>
             <h2 id="publish-heading">Publish</h2>
@@ -241,6 +244,10 @@ export default async function StudioCoursePage({ params, searchParams }: Props) 
                 : ""}
             </p>
             <PublishPanel courseId={course.id} idleLabel="Check and publish" />
+          </section>
+          <section aria-labelledby="cover-heading" className={styles.panel}>
+            <h2 id="cover-heading">Course picture</h2>
+            <CoverImagePanel courseId={course.id} />
           </section>
           <section aria-labelledby="certificate-heading" className={styles.panel}>
             <h2 id="certificate-heading">Certificate</h2>
@@ -266,7 +273,10 @@ export default async function StudioCoursePage({ params, searchParams }: Props) 
               </p>
               <form action={archiveCourseAction}>
                 <input type="hidden" name="courseId" value={course.id} />
-                <SubmitButton>Archive this course</SubmitButton>
+                <button type="submit" className={form.secondaryButton}>
+                  <Icon icon={Archive} before />
+                  Archive this course
+                </button>
               </form>
             </section>
           ) : null}

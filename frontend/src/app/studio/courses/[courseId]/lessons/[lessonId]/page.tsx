@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import { PencilLine } from "lucide-react";
 import { headers } from "next/headers";
 import { notFound, redirect } from "next/navigation";
 import { getEditorCsrfToken } from "@/app/actions/editor";
@@ -8,7 +7,6 @@ import LessonEditor from "@/components/editor/LessonEditor";
 import Breadcrumb from "@/components/learner/Breadcrumb";
 import LoadError from "@/components/learner/LoadError";
 import NoAccess from "@/components/studio/NoAccess";
-import Icon from "@/components/ui/Icon";
 import { isUuid } from "@/lib/learning";
 import { getCurrentUser } from "@/lib/session";
 import { getEditableLesson, getStudioCourse } from "@/lib/studio";
@@ -49,13 +47,11 @@ export default async function EditLessonPage({ params }: Props) {
           { label: lesson.title },
         ]}
       />
-      <header className={`${styles.hero} ${styles.heroCompact}`}>
-        <div className={styles.heroText}>
-          <p className={styles.eyebrow}>Course studio</p>
-          <h1 className={styles.title}>Edit lesson</h1>
-          <p className={styles.description}>{lesson.title}. Your changes are saved automatically.</p>
+      <header className={styles.head}>
+        <div className={styles.headText}>
+          <h1>Edit lesson</h1>
+          <p>Your changes are saved automatically.</p>
         </div>
-        <Icon icon={PencilLine} className={styles.heroIcon} />
       </header>
       <LessonEditor
         courseId={courseId}

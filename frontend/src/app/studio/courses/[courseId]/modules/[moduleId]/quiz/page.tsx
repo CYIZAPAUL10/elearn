@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { notFound, redirect } from "next/navigation";
 import { getEditorCsrfToken } from "@/app/actions/editor";
+import styles from "@/app/studio/studio.module.css";
 import Breadcrumb from "@/components/learner/Breadcrumb";
 import LoadError from "@/components/learner/LoadError";
 import NoAccess from "@/components/studio/NoAccess";
@@ -42,7 +43,11 @@ export default async function QuizPage({ params }: Props) {
           { label: `Quiz for ${mod.title}` },
         ]}
       />
-      <h1>Quiz for module: {mod.title}</h1>
+      <header className={styles.head}>
+        <div className={styles.headText}>
+          <h1>Quiz for module: {mod.title}</h1>
+        </div>
+      </header>
       <QuizEditor courseId={courseId} moduleId={moduleId} csrfToken={csrfToken} />
     </div>
   );

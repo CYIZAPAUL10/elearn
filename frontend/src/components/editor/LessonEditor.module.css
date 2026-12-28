@@ -1,5 +1,20 @@
 .editor {
-  max-width: 60rem;
+  margin-top: var(--space-4);
+}
+
+/* The panels under the text sit side by side while there is room */
+.panels {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-4);
+  align-items: flex-start;
+}
+
+.panels > * {
+  flex: 1 1 20em;
+  min-width: 0;
+  max-width: 100%;
+  margin: 0;
 }
 
 .field {
@@ -22,7 +37,7 @@
   font-weight: 700;
   color: var(--color-text);
   background: var(--color-surface);
-  border: 0.125rem solid var(--color-border);
+  border: 0.0625rem solid var(--color-border);
   border-radius: var(--radius-3);
 }
 
@@ -37,12 +52,11 @@
 
 .content {
   min-height: 24rem;
-  padding: var(--space-6);
+  padding: var(--space-5);
   background: var(--color-surface);
-  border: 0.125rem solid var(--color-border);
+  border: 0.0625rem solid var(--color-border);
   border-top: 0;
   border-radius: 0 0 var(--radius-3) var(--radius-3);
-  box-shadow: var(--shadow-card);
 }
 
 .content:focus-visible {
@@ -96,7 +110,6 @@
   background: var(--color-surface);
   border: 0.0625rem solid var(--color-border-soft);
   border-radius: var(--radius-3);
-  box-shadow: var(--shadow-card);
 }
 
 .status {
@@ -113,7 +126,7 @@
   font: inherit;
   font-weight: 700;
   cursor: pointer;
-  border: 0.125rem solid transparent;
+  border: 0.0625rem solid transparent;
   border-radius: var(--radius-3);
 }
 
@@ -156,7 +169,6 @@
   background: var(--color-surface);
   border: 0.0625rem solid var(--color-border-soft);
   border-radius: var(--radius-3);
-  box-shadow: var(--shadow-card);
 }
 
 /* A thicker border as well as the heading: the state never relies on colour */
