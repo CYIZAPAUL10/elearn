@@ -3,7 +3,6 @@
 import { useActionState, useEffect, useRef } from "react";
 import { deleteAccountAction } from "@/app/actions/delete-account";
 import formStyles from "@/components/ui/Form.module.css";
-import SubmitButton from "@/components/ui/SubmitButton";
 
 export default function DeleteForm({ phrase, needsPassword }: { phrase: string; needsPassword: boolean }) {
   const [state, formAction] = useActionState(deleteAccountAction, null);
@@ -68,7 +67,9 @@ export default function DeleteForm({ phrase, needsPassword }: { phrase: string; 
         </div>
       ) : null}
 
-      <SubmitButton>Delete my account permanently</SubmitButton>
+      <button type="submit" className={`${formStyles.secondaryButton} ${formStyles.danger}`}>
+        Delete my account permanently
+      </button>
       {state?.message ? (
         <p ref={errorRef} tabIndex={-1} className={formStyles.error}>
           <span>Error: </span>

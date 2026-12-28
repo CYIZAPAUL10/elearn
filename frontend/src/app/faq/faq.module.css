@@ -1,0 +1,85 @@
+.title {
+  margin: 0;
+}
+
+.lead {
+  margin: var(--space-2) 0 var(--space-4);
+  color: var(--color-text-muted);
+}
+
+/* The widths follow the text size, so large text gives one column */
+.groups {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-4);
+  align-items: flex-start;
+}
+
+.group {
+  flex: 1 1 26em;
+  min-width: 0;
+  max-width: 100%;
+  overflow: hidden;
+  background: var(--color-surface);
+  border: 0.0625rem solid var(--color-border-soft);
+  border-radius: var(--radius-3);
+}
+
+.group h2 {
+  margin: 0;
+  padding: var(--space-4) var(--space-5);
+  font-size: var(--step-1);
+}
+
+.item {
+  border-top: 0.0625rem solid var(--color-border-soft);
+}
+
+.question {
+  display: flex;
+  gap: var(--space-3);
+  align-items: center;
+  justify-content: space-between;
+  min-height: 3.25rem;
+  padding: var(--space-2) var(--space-5);
+  cursor: pointer;
+  list-style: none;
+}
+
+.question::-webkit-details-marker {
+  display: none;
+}
+
+.question:hover {
+  background: var(--color-hover);
+}
+
+.question:focus-visible {
+  outline-offset: -0.1875rem;
+  box-shadow: none;
+}
+
+.question h3 {
+  min-width: 0;
+  margin: 0;
+  font-size: var(--step-0);
+  font-weight: 600;
+  line-height: 1.4;
+}
+
+.question svg {
+  flex: none;
+}
+
+.item[open] .question svg {
+  transform: rotate(180deg);
+}
+
+.answer {
+  max-width: var(--reading-width);
+  padding: 0 var(--space-5) var(--space-4);
+}
+
+.answer p {
+  margin: 0;
+}

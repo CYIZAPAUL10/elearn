@@ -99,9 +99,6 @@ export default async function RootLayout({
                         <NavLink href="/catalog">Courses</NavLink>
                       </li>
                       <li>
-                        <NavLink href="/preferences">Display settings</NavLink>
-                      </li>
-                      <li>
                         <NavLink href="/login" className={styles.outlined}>
                           Sign in
                         </NavLink>
@@ -181,6 +178,9 @@ export default async function RootLayout({
               <div>
                 <h2 className={styles.footerHead}>Help</h2>
                 <ul>
+                  <li>
+                    <Link className={styles.footerLink} href="/faq">FAQs</Link>
+                  </li>
                   <li>
                     <a className={styles.footerLink} href="mailto:accessibility@rata.rw">Report an accessibility problem</a>
                   </li>
