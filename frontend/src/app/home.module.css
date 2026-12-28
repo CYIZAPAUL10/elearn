@@ -1,37 +1,175 @@
-.features {
-  margin-top: var(--space-8);
-}
-
-.plate {
-  display: inline-flex;
+/* The widths follow the text size, so large text moves the photo below the words */
+.hero {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-8) calc(var(--space-8) * 1.75);
   align-items: center;
-  justify-content: center;
-  width: 3rem;
-  height: 3rem;
-  color: var(--color-on-primary);
-  background: var(--color-primary);
-  border-radius: var(--radius-2);
 }
 
-.plate svg {
-  width: 1.5rem;
-  height: 1.5rem;
+.intro {
+  flex: 1 1 25em;
+  min-width: 0;
 }
 
-.featureTitle {
+.eyebrow {
+  margin: 0 0 var(--space-2);
+  font-weight: 700;
+  color: var(--color-link);
+}
+
+.title {
   margin: 0;
+  font-size: calc(clamp(2rem, 1.2rem + 2.6vw, 3.25rem) * var(--text-scale));
+  line-height: 1.1;
+}
+
+.lead {
+  max-width: 34rem;
+  margin: var(--space-4) 0 0;
   font-size: var(--step-1);
-}
-
-.featureText {
-  margin: 0;
   color: var(--color-text-muted);
 }
 
-.featured {
-  margin-top: var(--space-8);
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+  margin-top: var(--space-6);
 }
 
-.featured h2 {
-  margin-top: 0;
+.primary,
+.secondary {
+  display: inline-flex;
+  gap: var(--space-2);
+  align-items: center;
+  min-height: 3rem;
+  padding: var(--space-2) var(--space-5);
+  font-weight: 700;
+  text-decoration: none;
+  border: 0.0625rem solid var(--color-primary);
+  border-radius: var(--radius-2);
+}
+
+.primary {
+  color: var(--color-on-primary);
+  background: var(--color-primary);
+}
+
+.primary:hover {
+  filter: brightness(1.15);
+}
+
+.secondary {
+  color: var(--color-text);
+  background: var(--color-surface);
+  border-color: var(--color-border);
+}
+
+.secondary:hover {
+  background: var(--color-hover);
+}
+
+.worksHead {
+  margin: var(--space-8) 0 var(--space-3);
+  font-family: var(--font-body);
+  font-size: var(--step-0);
+  font-weight: 600;
+  color: var(--color-text-muted);
+}
+
+.works {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3) var(--space-6);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.works li {
+  display: inline-flex;
+  gap: var(--space-2);
+  align-items: center;
+  font-weight: 600;
+}
+
+.works svg {
+  color: var(--color-link);
+}
+
+.picture {
+  position: relative;
+  flex: 1 1 min(100%, 30rem);
+  max-width: 44rem;
+  min-width: 0;
+}
+
+.photo {
+  display: block;
+  width: 100%;
+  height: auto;
+  border: 0.0625rem solid var(--color-border-soft);
+  border-radius: var(--radius-4);
+  box-shadow: var(--shadow-card);
+}
+
+.note {
+  display: flex;
+  gap: var(--space-2);
+  align-items: center;
+  margin: var(--space-3) 0 0;
+  font-weight: 600;
+}
+
+.note svg {
+  color: var(--color-link);
+}
+
+.featured {
+  margin-top: calc(var(--space-8) * 2);
+}
+
+.featuredHead {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1) var(--space-6);
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: var(--space-4);
+}
+
+.featuredHead h2 {
+  margin: 0;
+}
+
+.seeAll {
+  display: inline-flex;
+  gap: var(--space-2);
+  align-items: center;
+  min-height: var(--target-min);
+  font-weight: 600;
+}
+
+@media (width >= 62rem) {
+  /* The notes sit on the photo's corners, on a solid card so they stay readable */
+  .note {
+    position: absolute;
+    max-width: 80%;
+    margin: 0;
+    padding: var(--space-3) var(--space-4);
+    background: var(--color-surface);
+    border: 0.0625rem solid var(--color-border-soft);
+    border-radius: var(--radius-3);
+    box-shadow: var(--shadow-pop);
+  }
+
+  .noteTop {
+    inset-block-start: var(--space-6);
+    inset-inline-start: calc(var(--space-8) * -1);
+  }
+
+  .noteBottom {
+    inset-block-end: var(--space-6);
+    inset-inline-end: calc(var(--space-4) * -1);
+  }
 }

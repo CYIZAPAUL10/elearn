@@ -12,7 +12,7 @@
   max-width: 38rem;
   padding: var(--space-6);
   background: var(--color-surface);
-  border: 0.125rem solid var(--color-border);
+  border: 0.0625rem solid var(--color-border-soft);
   border-radius: var(--radius-4);
 }
 

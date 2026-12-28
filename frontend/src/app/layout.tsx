@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { Atkinson_Hyperlegible, Inter, Plus_Jakarta_Sans } from "next/font/google";
-import { ArrowUp } from "lucide-react";
+import { ArrowUp, Search } from "lucide-react";
 import Link from "next/link";
 import "./globals.css";
 import styles from "./layout.module.css";
@@ -67,6 +67,13 @@ export default async function RootLayout({
                 <span className={styles.brandOrg}>Rwanda Assistive Technology Access</span>
               </span>
             </Link>
+            <form className={styles.search} role="search" aria-label="Site" action="/catalog">
+              <label className="visually-hidden" htmlFor="site-search">
+                Search courses
+              </label>
+              <Icon icon={Search} className={styles.searchIcon} />
+              <input id="site-search" className={styles.searchInput} type="search" name="q" placeholder="Search courses" maxLength={100} />
+            </form>
             <div className={styles.actions}>
               <nav aria-label="Primary" className={styles.nav}><PrimaryNav>
                 <ul>
@@ -92,17 +99,17 @@ export default async function RootLayout({
                         <NavLink href="/catalog">Courses</NavLink>
                       </li>
                       <li>
-                        <NavLink href="/login">Sign in</NavLink>
+                        <NavLink href="/preferences">Display settings</NavLink>
                       </li>
                       <li>
-                        <Link href="/register" className={styles.cta}>
+                        <NavLink href="/login" className={styles.outlined}>
+                          Sign in
+                        </NavLink>
+                      </li>
+                      <li>
+                        <NavLink href="/register" className={styles.cta}>
                           Register
-                        </Link>
-                      </li>
-                      <li>
-                        <Link href="/preferences" className={styles.outlined}>
-                          Display settings
-                        </Link>
+                        </NavLink>
                       </li>
                     </>
                   )}
@@ -188,7 +195,8 @@ export default async function RootLayout({
               </a>
             </div>
           </div>
-        </footer>      </body>
+        </footer>
+      </body>
     </html>
   );
 }

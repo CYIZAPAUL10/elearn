@@ -28,7 +28,7 @@ test("the header links to the display settings from any page", async ({ page }) 
 });
 
 const THEMES = [
-  { theme: "light", bg: "rgb(244, 246, 255)" },
+  { theme: "light", bg: "rgb(247, 249, 253)" },
   { theme: "dark", bg: "rgb(5, 3, 7)" },
   { theme: "high-contrast", bg: "rgb(0, 0, 0)" },
 ] as const;

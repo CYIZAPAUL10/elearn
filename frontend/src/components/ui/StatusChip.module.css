@@ -6,8 +6,8 @@
   font-size: 0.875rem;
   font-weight: 700;
   line-height: 1.4;
-  border: 0.125rem solid currentcolor;
-  border-radius: var(--radius-1);
+  border: 0.0625rem solid currentcolor;
+  border-radius: 62.5rem;
 }
 
 .chip svg {

@@ -6,7 +6,6 @@
   padding: var(--space-8);
   color: var(--header-text);
   background: var(--header-bg);
-  border: 0.125rem solid var(--color-border-soft);
   border-radius: var(--radius-4);
 }
 

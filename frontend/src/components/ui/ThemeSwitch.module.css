@@ -8,8 +8,8 @@
   color: var(--header-text);
   cursor: pointer;
   background: transparent;
-  border: 0.125rem solid var(--header-outline);
-  border-radius: var(--radius-1);
+  border: 0.0625rem solid var(--header-outline);
+  border-radius: var(--radius-2);
 }
 
 .button:hover {

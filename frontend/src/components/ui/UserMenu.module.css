@@ -12,8 +12,8 @@
   color: var(--header-text);
   cursor: pointer;
   background: transparent;
-  border: 0.125rem solid var(--header-outline);
-  border-radius: var(--radius-1);
+  border: 0.0625rem solid var(--header-outline);
+  border-radius: var(--radius-2);
 }
 
 .button:hover {
@@ -64,7 +64,7 @@
   overflow: hidden;
   color: var(--color-text);
   background: var(--color-surface);
-  border: 0.0625rem solid var(--color-border);
+  border: 0.0625rem solid var(--color-border-soft);
   border-radius: var(--radius-3);
   box-shadow: var(--shadow-pop);
 }
@@ -78,7 +78,7 @@
   gap: var(--space-3);
   align-items: center;
   padding: var(--space-4);
-  border-bottom: 0.0625rem solid var(--color-border);
+  border-bottom: 0.0625rem solid var(--color-border-soft);
 }
 
 .whoText {

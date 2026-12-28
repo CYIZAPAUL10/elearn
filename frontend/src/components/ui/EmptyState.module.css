@@ -6,7 +6,7 @@
   max-width: 40rem;
   padding: var(--space-6);
   background: var(--color-surface);
-  border: 0.125rem dashed var(--color-border);
+  border: 0.0625rem dashed var(--color-border);
   border-radius: var(--radius-3);
 }
 
@@ -30,7 +30,7 @@
   margin: 0;
   font-family: var(--font-display);
   font-size: var(--step-1);
-  font-weight: 800;
+  font-weight: 700;
 }
 
 .text {

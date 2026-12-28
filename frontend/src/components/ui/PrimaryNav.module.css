@@ -14,7 +14,7 @@
     color: var(--header-text);
     cursor: pointer;
     background: transparent;
-    border: 0.125rem solid var(--header-outline);
+    border: 0.0625rem solid var(--header-outline);
     border-radius: var(--radius-2);
   }
 
@@ -34,7 +34,7 @@
     z-index: 40;
     padding: var(--space-3) var(--space-4) var(--space-4);
     background: var(--header-bg);
-    border-bottom: 0.25rem solid var(--header-accent);
+    border-bottom: 0.0625rem solid var(--bar-line);
     box-shadow: var(--shadow-pop);
   }
 
