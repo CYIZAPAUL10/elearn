@@ -5,6 +5,10 @@ import {
   AlignJustify,
   AlignLeft,
   AlignRight,
+  BetweenHorizontalEnd,
+  BetweenHorizontalStart,
+  BetweenVerticalEnd,
+  BetweenVerticalStart,
   Bold,
   Code,
   Heading2,
@@ -24,6 +28,9 @@ import {
   Redo2,
   RemoveFormatting,
   Table,
+  TableColumnsSplit,
+  TableRowsSplit,
+  Trash2,
   Type,
   Underline,
   Undo2,
@@ -60,7 +67,15 @@ const ICONS: Record<string, LucideIcon> = {
   center: AlignCenter,
   right: AlignRight,
   justify: AlignJustify,
-  table: Table,
+  "heading-row": TableRowsSplit,
+  "heading-column": TableColumnsSplit,
+  "row-above": BetweenHorizontalEnd,
+  "row-below": BetweenHorizontalStart,
+  "column-before": BetweenVerticalEnd,
+  "column-after": BetweenVerticalStart,
+  "delete-row": Trash2,
+  "delete-column": Trash2,
+  "delete-table": Trash2,
 };
 function withShortcut(label: string, shortcutId: string | undefined, platform: Platform) {
   const s = SHORTCUTS.find((x) => x.id === shortcutId);
@@ -73,8 +88,14 @@ type Props = {
   onOpenHelp: () => void;
   onOpenImage: () => void;
   onOpenVideo: () => void;
+  onOpenTable: () => void;
+  onAnnounce: (text: string) => void;
 };
-export default function Ribbon({ editor, onOpenLink, onOpenHelp, onOpenImage, onOpenVideo }: Props) {
+export default function Ribbon({ editor, onOpenLink, onOpenHelp, onOpenImage, onOpenVideo, onOpenTable, onAnnounce }: Props) {
+  function perform(cmd: RibbonCommand) {
+    cmd.run(editor);
+    if (cmd.announce) onAnnounce(cmd.announce(editor));
+  }
   const [, refresh] = useReducer((n: number) => n + 1, 0);
   const platform: Platform = useMemo(() => detectPlatform(navigator.platform), []);
   // Pressed states follow the cursor, so the ribbon redraws on every change and move.
@@ -111,7 +132,8 @@ export default function Ribbon({ editor, onOpenLink, onOpenHelp, onOpenImage, on
                     className={styles.button}
                     aria-label={nameOf(cmd, platform)}
                     isSelected={cmd.active ? cmd.active(editor) : false}
-                    onChange={() => cmd.run(editor)}
+                    isDisabled={cmd.can ? !cmd.can(editor) : false}
+                    onChange={() => perform(cmd)}
                   >
                     {glyph ? <Icon icon={glyph} /> : null}
                     {cmd.label}
@@ -122,7 +144,7 @@ export default function Ribbon({ editor, onOpenLink, onOpenHelp, onOpenImage, on
                     className={styles.button}
                     aria-label={nameOf(cmd, platform)}
                     isDisabled={cmd.can ? !cmd.can(editor) : false}
-                    onPress={() => cmd.run(editor)}
+                    onPress={() => perform(cmd)}
                   >
                     {glyph ? <Icon icon={glyph} /> : null}
                     {cmd.label}
@@ -131,6 +153,10 @@ export default function Ribbon({ editor, onOpenLink, onOpenHelp, onOpenImage, on
               })}
               {group === "Insert" ? (
                 <>
+                  <Button className={styles.button} isDisabled={editor.isActive("table")} onPress={onOpenTable}>
+                    <Icon icon={Table} />
+                    Insert table
+                  </Button>
                   <Button
                     className={styles.button}
                     aria-label={withShortcut("Insert or edit a link", "link", platform)}

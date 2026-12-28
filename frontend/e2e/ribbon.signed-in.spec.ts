@@ -102,6 +102,12 @@ test("lists and tables never trap Tab", async ({ page }) => {
 
   await area.click();
   await page.getByRole("button", { name: /^Insert table/ }).click();
+  const dialog = page.getByRole("dialog", { name: "Insert a table" });
+  await dialog.getByLabel("Number of columns").fill("2");
+  await dialog.getByLabel("Number of rows").fill("5");
+  await dialog.getByRole("button", { name: "Insert table" }).click();
+  await expect(area.locator("tr")).toHaveCount(5);
+  await expect(area.locator("th")).toHaveCount(2);
   await expect(area.locator("table")).toHaveCount(1);
   await page.keyboard.press("Tab");
   await expect(area).not.toBeFocused();

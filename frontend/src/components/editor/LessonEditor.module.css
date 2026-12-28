@@ -52,6 +52,8 @@
 
 .content :global(table) {
   border-collapse: collapse;
+  width: 100%;
+  margin-block: var(--space-4);
   min-width: 100%;
 }
 
@@ -63,8 +65,19 @@
   border: 0.0625rem solid var(--color-border);
 }
 
+/* Heading cells: a tint and bold words, and a thick line under the heading row */
 .content :global(th) {
+  font-weight: 700;
   background: var(--color-hover);
+}
+
+.content :global(tr:first-child th) {
+  border-block-end: 0.1875rem solid var(--color-primary);
+}
+
+.content :global(th p),
+.content :global(td p) {
+  margin-block: 0;
 }
 
 .content :global(blockquote) {
