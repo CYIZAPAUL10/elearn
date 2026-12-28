@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Atkinson_Hyperlegible, Inter, Plus_Jakarta_Sans } from "next/font/google";
+import localFont from "next/font/local";
 import { ArrowUp, Search } from "lucide-react";
 import Link from "next/link";
 import "./globals.css";
@@ -14,21 +14,25 @@ import MustChangePassword from "@/components/account/MustChangePassword";
 import { prefsToAttributes } from "@/lib/prefs";
 import { resolvePrefs } from "@/lib/prefs.server";
 import { getCurrentUser } from "@/lib/session";
-const dyslexiaFont = Atkinson_Hyperlegible({
-  weight: ["400", "700"],
-  subsets: ["latin"],
+// The font files are kept in the project (src/app/fonts), so a build never depends on Google.
+const dyslexiaFont = localFont({
+  src: [
+    { path: "./fonts/atkinson-hyperlegible-latin-400.woff2", weight: "400", style: "normal" },
+    { path: "./fonts/atkinson-hyperlegible-latin-700.woff2", weight: "700", style: "normal" },
+  ],
   display: "swap",
   preload: false, // only downloaded when a learner picks the dyslexia-friendly font
   variable: "--font-dyslexia-face",
 });
-const bodyFont = Inter({
-  subsets: ["latin"],
+const bodyFont = localFont({
+  src: "./fonts/inter-latin.woff2",
+  weight: "100 900",
   display: "swap",
   variable: "--font-inter-face",
 });
-const displayFont = Plus_Jakarta_Sans({
-  weight: ["700", "800"],
-  subsets: ["latin"],
+const displayFont = localFont({
+  src: "./fonts/plus-jakarta-sans-latin.woff2",
+  weight: "200 800",
   display: "swap",
   variable: "--font-display-face",
 });
