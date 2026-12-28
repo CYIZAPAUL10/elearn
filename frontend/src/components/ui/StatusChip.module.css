@@ -3,11 +3,11 @@
   align-items: center;
   gap: var(--space-1);
   padding: 0.125rem var(--space-3);
-  font-size: 0.875rem;
+  font-size: calc(0.875rem * var(--text-scale));
   font-weight: 700;
   line-height: 1.4;
   border: 0.0625rem solid currentcolor;
-  border-radius: 62.5rem;
+  border-radius: var(--radius-1);
 }
 
 .chip svg {

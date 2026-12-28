@@ -102,13 +102,19 @@ test("a table lesson has a labelled scrollable region with column headers", asyn
   expect(results.violations).toEqual([]);
 });
 
-test("the course outline opens with the keyboard and marks the current lesson", async ({ page }) => {
+test("the course contents mark the current lesson, and a module closes and opens with the keyboard", async ({ page }) => {
   await openLesson(page, "Reading a table");
-  const summary = page.locator("summary", { hasText: "Course outline" });
+  const contents = page.getByRole("navigation", { name: "Course contents" });
+  const current = contents.locator('a[aria-current="page"]');
+  await expect(current).toHaveText("Reading a table");
+  await expect(current).toBeVisible();
+
+  const summary = contents.locator("details[open] > summary").first();
   await summary.focus();
   await page.keyboard.press("Enter");
-  await expect(page.locator("details.outline")).toHaveAttribute("open", "");
-  await expect(page.locator('.outline a[aria-current="page"]')).toHaveText("Reading a table");
+  await expect(current).toBeHidden();
+  await page.keyboard.press("Enter");
+  await expect(current).toBeVisible();
 });
 
 test("previous and next links lead to the neighbouring lessons", async ({ page }) => {

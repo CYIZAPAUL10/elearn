@@ -1,0 +1,131 @@
+.bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3) var(--space-6);
+  align-items: center;
+  margin-bottom: var(--space-6);
+  padding: var(--space-3) var(--space-5);
+  background: var(--color-surface);
+  border: 0.0625rem solid var(--color-border-soft);
+  border-radius: var(--radius-3);
+  box-shadow: var(--shadow-card);
+}
+
+.where {
+  flex: 1 1 16em;
+  min-width: 0;
+}
+
+.back {
+  display: inline-flex;
+  gap: var(--space-2);
+  align-items: center;
+  min-height: var(--target-min);
+}
+
+.course {
+  margin: 0;
+  font-weight: 700;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+
+.progress {
+  flex: 1 1 14em;
+  max-width: 100%;
+}
+
+.steps {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2) var(--space-3);
+}
+
+.step {
+  display: inline-flex;
+  gap: var(--space-2);
+  align-items: center;
+  min-height: var(--target-min);
+  padding: 0 var(--space-4);
+  font-weight: 600;
+  color: var(--color-text);
+  text-decoration: none;
+  border: 0.0625rem solid var(--color-border);
+  border-radius: var(--radius-2);
+}
+
+.step:hover {
+  background: var(--color-hover);
+}
+
+.forward {
+  color: var(--color-on-primary);
+  background: var(--color-primary);
+  border-color: var(--color-primary);
+}
+
+.forward:hover {
+  background: var(--color-primary);
+  filter: brightness(1.15);
+}
+
+/* The widths follow the text size, so large text moves the contents below the lesson */
+.layout {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-6);
+  align-items: flex-start;
+}
+
+/* Wider than a plain reading column, and it still follows the learner's reading width setting */
+.main {
+  flex: 3 1 30em;
+  min-width: 0;
+  max-width: min(100%, calc(var(--reading-width) * 1.35));
+}
+
+.sheet {
+  padding: var(--space-6);
+  background: var(--color-surface);
+  border: 0.0625rem solid var(--color-border-soft);
+  border-radius: var(--radius-3);
+  box-shadow: var(--shadow-card);
+}
+
+.position {
+  margin: 0;
+  font-weight: 600;
+  color: var(--color-text-muted);
+}
+
+.title {
+  margin: var(--space-2) 0 0;
+  overflow-wrap: anywhere;
+}
+
+/* The sheet is the card here, so the lesson text needs none of its own */
+.sheet .body {
+  margin-top: var(--space-5);
+  padding: var(--space-5) 0 0;
+  background: none;
+  border: 0;
+  border-top: 0.0625rem solid var(--color-border-soft);
+  border-radius: 0;
+  box-shadow: none;
+}
+
+.main .complete {
+  margin-block: var(--space-6);
+}
+
+.done {
+  font-weight: 700;
+  color: var(--color-success);
+}
+
+@media (width <= 40rem) {
+  .bar,
+  .sheet {
+    padding-inline: var(--space-4);
+  }
+}

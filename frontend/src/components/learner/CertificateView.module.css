@@ -1,6 +1,11 @@
 .paper {
   --accent: #10173b;
 
+  /* Certificates keep their own spacing, so a design never shifts with the site */
+  --space-5: 1.25rem;
+  --space-6: 1.5rem;
+  --space-8: 2rem;
+
   position: relative;
   isolation: isolate;
   display: flex;

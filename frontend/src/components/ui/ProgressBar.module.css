@@ -12,7 +12,7 @@
   color: var(--color-fill);
   background: var(--color-track);
   border: 0;
-  border-radius: 62.5rem;
+  border-radius: var(--radius-1);
   appearance: none;
 }
 
@@ -22,18 +22,24 @@
 
 .bar::-webkit-progress-value {
   background: var(--color-fill);
-  border-radius: 62.5rem;
+  border-radius: var(--radius-1);
 }
 
 .bar::-moz-progress-bar {
   background: var(--color-fill);
-  border-radius: 62.5rem;
+  border-radius: var(--radius-1);
 }
 
 .caption {
   margin: 0;
-  font-size: 0.9rem;
+  font-size: calc(0.9375rem * var(--text-scale));
   color: var(--color-text-muted);
+}
+
+/* On a navy panel: a bright bar on a faint track */
+.inverse {
+  --color-fill: var(--header-accent);
+  --color-track: rgb(255 255 255 / 25%);
 }
 
 .inverse .caption {
