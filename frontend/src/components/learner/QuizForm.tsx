@@ -20,7 +20,7 @@ export default function QuizForm({ courseId, moduleId, attempt }: Props) {
         return (
           <fieldset key={q.id} className={styles.question} aria-describedby={hint}>
             <legend>
-              Question {i + 1} of {n}. {q.prompt}{" "}
+              <span className={styles.number}>Question {i + 1} of {n}.</span> {q.prompt}{" "}
               <span className={styles.points}>({q.points} {q.points === 1 ? "point" : "points"})</span>
             </legend>
             <input type="hidden" name={`t-${q.id}`} value={q.type} />

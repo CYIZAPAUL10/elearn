@@ -1,14 +1,24 @@
-.panel {
-  padding: var(--space-5) var(--space-6);
+.columns {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-5);
+  align-items: flex-start;
   margin-top: var(--space-5);
+}
+
+.panel {
+  flex: 1 1 22em;
+  min-width: 0;
+  max-width: 100%;
+  padding: var(--space-5) var(--space-6);
   background: var(--color-surface);
   border: 0.0625rem solid var(--color-border-soft);
   border-radius: var(--radius-3);
-  box-shadow: var(--shadow-card);
 }
 
-.panel > :first-child {
+.panel h2 {
   margin-top: 0;
+  font-size: var(--step-1);
 }
 
 .panel > :last-child {

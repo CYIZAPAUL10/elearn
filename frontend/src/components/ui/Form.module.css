@@ -173,7 +173,7 @@
   min-height: var(--target-min);
   padding: 0 var(--space-3);
   font: inherit;
-  font-size: 0.9rem;
+  font-size: calc(0.9rem * var(--text-scale));
   font-weight: 700;
   color: var(--color-text);
   cursor: pointer;

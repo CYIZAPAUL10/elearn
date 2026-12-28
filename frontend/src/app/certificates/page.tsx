@@ -31,32 +31,36 @@ export default async function CertificatesPage() {
         <ul className={styles.grid}>
           {result.data.certificates.map((c) => (
             <li key={c.id} className={styles.card}>
-              <span className={styles.seal} aria-hidden="true">
-                <Icon icon={Award} />
-              </span>
-              <h2 className={styles.cardTitle}>
-                <Link href={`/certificates/${c.id}`} prefetch={false}>
-                  {c.courseTitle}
-                </Link>
-              </h2>
-              <p className={styles.meta}>
-                {c.organizationName}. Issued on <time dateTime={c.issuedAt}>{formatIssued(c.issuedAt)}</time>.
-              </p>
-              <StatusChip
-                tone={c.verificationEnabled ? "done" : "new"}
-                icon={c.verificationEnabled ? ShieldCheck : ShieldAlert}
-              >
-                {c.verificationEnabled ? "Public check is on" : "Public check is off"}
-              </StatusChip>
-              <p className={styles.actions}>
-                <Link className={styles.primary} href={`/certificates/${c.id}`} prefetch={false}>
-                  View<span className="visually-hidden"> the certificate for {c.courseTitle}</span>
-                </Link>
-                <a className={styles.secondary} href={`/certificates/${c.id}/pdf`}>
-                  <Icon icon={Download} />
-                  Download PDF<span className="visually-hidden"> for {c.courseTitle}</span>
-                </a>
-              </p>
+              <div className={styles.cover} aria-hidden="true">
+                <span className={styles.seal}>
+                  <Icon icon={Award} />
+                </span>
+              </div>
+              <div className={styles.body}>
+                <h2 className={styles.cardTitle}>
+                  <Link href={`/certificates/${c.id}`} prefetch={false}>
+                    {c.courseTitle}
+                  </Link>
+                </h2>
+                <p className={styles.meta}>
+                  {c.organizationName}. Issued on <time dateTime={c.issuedAt}>{formatIssued(c.issuedAt)}</time>.
+                </p>
+                <StatusChip
+                  tone={c.verificationEnabled ? "done" : "new"}
+                  icon={c.verificationEnabled ? ShieldCheck : ShieldAlert}
+                >
+                  {c.verificationEnabled ? "Public check is on" : "Public check is off"}
+                </StatusChip>
+                <p className={styles.actions}>
+                  <Link className={styles.primary} href={`/certificates/${c.id}`} prefetch={false}>
+                    View<span className="visually-hidden"> the certificate for {c.courseTitle}</span>
+                  </Link>
+                  <a className={styles.secondary} href={`/certificates/${c.id}/pdf`}>
+                    <Icon icon={Download} />
+                    Download PDF<span className="visually-hidden"> for {c.courseTitle}</span>
+                  </a>
+                </p>
+              </div>
             </li>
           ))}
         </ul>

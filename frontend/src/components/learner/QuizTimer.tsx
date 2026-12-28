@@ -92,14 +92,14 @@ export default function QuizTimer(p: Props) {
         {extended ? ", doubled at your request" : ""}.
         {left !== null ? <> Time left: <strong>{formatRemaining(left)}</strong>.</> : null}
       </p>
-      <p>
+      <p className={styles.timerActions}>
         <button
           type="button"
-          className={formStyles.button}
+          className={formStyles.secondaryButton}
           onClick={() => left !== null && setAnnounce(`${speakRemaining(left)} left.`)}
         >
           How much time is left?
-        </button>{" "}
+        </button>
         {!extended ? (
           <button type="button" className={formStyles.button} disabled={busy} onClick={() => void requestMore()}>
             Request more time

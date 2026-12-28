@@ -1,6 +1,7 @@
-import { Check, X } from "lucide-react";
+import { Check, CircleCheck, RotateCcw, X } from "lucide-react";
 import Link from "next/link";
 import { startQuizAction } from "@/app/actions/learning";
+import formStyles from "@/components/ui/Form.module.css";
 import Icon from "@/components/ui/Icon";
 import SubmitButton from "@/components/ui/SubmitButton";
 import type { ResultView } from "@/lib/quiz";
@@ -15,16 +16,23 @@ export default function QuizResult({ courseId, moduleId, result }: Props) {
     <>
       <FocusById id="result-heading" />
       <section aria-labelledby="result-heading" className={styles.result}>
-        <h2 id="result-heading" tabIndex={-1}>Your result</h2>
-        {result.timedOut ? (
-          <p>Time ran out, so the answers you had saved were submitted.</p>
-        ) : null}
-        {result.late ? <p>You submitted after the time limit had ended.</p> : null}
-        <p role="status">
-          Result: <strong>{attempt.passed ? "Passed" : "Not passed"}</strong>. You scored {attempt.scorePct}% ({result.earned} of{" "}
-          {result.total} {result.total === 1 ? "point" : "points"}). The pass mark is {result.passMark}%. You answered {right} of{" "}
-          {items.length} {items.length === 1 ? "question" : "questions"} correctly.
-        </p>
+        <div className={styles.verdict}>
+          {/* The same score is in the text beside it, so this large copy is only for the eye */}
+          <span className={attempt.passed ? `${styles.score} ${styles.passed}` : styles.score} aria-hidden="true">
+            <Icon icon={attempt.passed ? CircleCheck : RotateCcw} />
+            {attempt.scorePct}%
+          </span>
+          <div className={styles.verdictText}>
+            <h2 id="result-heading" tabIndex={-1}>Your result</h2>
+            {result.timedOut ? <p>Time ran out, so the answers you had saved were submitted.</p> : null}
+            {result.late ? <p>You submitted after the time limit had ended.</p> : null}
+            <p role="status">
+              Result: <strong>{attempt.passed ? "Passed" : "Not passed"}</strong>. You scored {attempt.scorePct}% ({result.earned}{" "}
+              of {result.total} {result.total === 1 ? "point" : "points"}). The pass mark is {result.passMark}%. You answered{" "}
+              {right} of {items.length} {items.length === 1 ? "question" : "questions"} correctly.
+            </p>
+          </div>
+        </div>
         <ol className={styles.items}>
           {items.map((it, i) => (
             <li key={it.questionId} className={`${styles.item} ${it.correct ? styles.itemRight : styles.itemWrong}`}>
@@ -37,23 +45,25 @@ export default function QuizResult({ courseId, moduleId, result }: Props) {
           ))}
         </ol>
       </section>
-      {canRetry ? (
-        <form action={startQuizAction}>
-          <input type="hidden" name="courseId" value={courseId} />
-          <input type="hidden" name="moduleId" value={moduleId} />
-          <p>
-            {result.attemptsLeft === null
-              ? "You can try this quiz again."
-              : `You have ${result.attemptsLeft} ${result.attemptsLeft === 1 ? "attempt" : "attempts"} left.`}
-          </p>
-          <SubmitButton>Try again</SubmitButton>
-        </form>
-      ) : (
-        <p>You have used all the attempts allowed for this quiz.</p>
-      )}
       <p>
-        <Link href={`/courses/${courseId}`} prefetch={false}>Back to the course</Link>
+        {result.attemptsLeft === null
+          ? "You can try this quiz again."
+          : canRetry
+            ? `You have ${result.attemptsLeft} ${result.attemptsLeft === 1 ? "attempt" : "attempts"} left.`
+            : "You have used all the attempts allowed for this quiz."}
       </p>
+      <div className={styles.next}>
+        {canRetry ? (
+          <form action={startQuizAction}>
+            <input type="hidden" name="courseId" value={courseId} />
+            <input type="hidden" name="moduleId" value={moduleId} />
+            <SubmitButton>Try again</SubmitButton>
+          </form>
+        ) : null}
+        <Link className={formStyles.secondaryButton} href={`/courses/${courseId}`} prefetch={false}>
+          Back to the course
+        </Link>
+      </div>
     </>
   );
 }

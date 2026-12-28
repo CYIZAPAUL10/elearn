@@ -66,7 +66,7 @@ test("a learner sees no Admin link", async ({ page }) => {
 test("the dashboard lists the course with its progress", async ({ page }) => {
   await page.goto("/dashboard");
   await expect(page.getByRole("link", { name: DEMO }).first()).toBeVisible();
-  await expect(page.getByRole("progressbar", { name: /Progress in Demo/ })).toBeVisible();
+  await expect(page.getByRole("progressbar", { name: /^Demo: Reading the web.* progress$/ })).toBeVisible();
   await expectGoodHeadings(page);
 });
 
