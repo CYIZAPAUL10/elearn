@@ -1,9 +1,11 @@
 import type { Metadata } from "next";
+import { Trash2 } from "lucide-react";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { deleteAction } from "@/app/actions/studio";
 import NoAccess from "@/components/studio/NoAccess";
-import SubmitButton from "@/components/ui/SubmitButton";
+import CenterCard from "@/components/ui/CenterCard";
+import form from "@/components/ui/Form.module.css";
 import { isUuid } from "@/lib/learning";
 import { getCurrentUser } from "@/lib/session";
 import { getStudioCourse } from "@/lib/studio";
@@ -59,10 +61,7 @@ export default async function DeletePage({ params, searchParams }: Props) {
   if (!kind) notFound();
 
   return (
-    <>
-      <h1>
-        Delete the {kind} “{name}”?
-      </h1>
+    <CenterCard icon={Trash2} title={`Delete the ${kind} \u201c${name}\u201d?`}>
       {kind === "module" ? (
         <p>
           This module has {lessonCount} lesson{lessonCount === 1 ? "" : "s"}. Deleting the module
@@ -82,17 +81,17 @@ export default async function DeletePage({ params, searchParams }: Props) {
         <p>Nothing here has been published, so no learner is affected.</p>
       )}
 
-      <form action={deleteAction}>
+      <form action={deleteAction} className={form.actions}>
         <input type="hidden" name="kind" value={kind} />
         <input type="hidden" name="courseId" value={courseId} />
         <input type="hidden" name="itemId" value={itemId} />
-        <SubmitButton>Delete {kind}</SubmitButton>
-      </form>
-      <p>
-        <Link href={`/studio/courses/${courseId}`} prefetch={false}>
+        <button type="submit" className={`${form.secondaryButton} ${form.danger}`}>
+          Delete {kind}
+        </button>
+        <Link className={form.secondaryButton} href={`/studio/courses/${courseId}`} prefetch={false}>
           Cancel and go back to the course
         </Link>
-      </p>
-    </>
+      </form>
+    </CenterCard>
   );
 }

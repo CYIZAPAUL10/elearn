@@ -69,7 +69,7 @@ export default async function CertificatePage({ params, searchParams }: Props) {
         headingId="certificate-heading"
       />
       {c.superseded ? null : (
-        <>
+        <div className={styles.columns}>
           <section aria-labelledby="download-heading" className={styles.panel}>
             <h2 id="download-heading">Download</h2>
             <p>
@@ -101,12 +101,12 @@ export default async function CertificatePage({ params, searchParams }: Props) {
             <form action={setVerificationAction}>
               <input type="hidden" name="id" value={c.id} />
               <input type="hidden" name="enabled" value={c.verificationEnabled ? "false" : "true"} />
-              <button type="submit" className={form.button}>
+              <button type="submit" className={c.verificationEnabled ? form.secondaryButton : form.button}>
                 {c.verificationEnabled ? "Turn off public verification" : "Turn on public verification"}
               </button>
             </form>
           </section>
-        </>
+        </div>
       )}
     </div>
   );

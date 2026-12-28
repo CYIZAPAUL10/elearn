@@ -9,9 +9,9 @@
   flex: none;
   align-items: center;
   justify-content: center;
-  width: 2.25rem;
-  height: 2.25rem;
-  font-size: 0.85rem;
+  width: 2.6em;
+  height: 2.6em;
+  font-size: calc(0.875rem * var(--text-scale));
   font-weight: 800;
   color: var(--header-accent-text);
   background: var(--header-accent);
@@ -29,8 +29,8 @@
 
 .chip {
   display: inline-block;
-  padding: 0.125rem var(--space-3);
-  font-size: 0.85rem;
+  padding: 0.125rem var(--space-2);
+  font-size: calc(0.875rem * var(--text-scale));
   font-weight: 700;
   background: var(--color-hover);
   border: 0.0625rem solid var(--color-border);
@@ -45,7 +45,7 @@
   font-weight: 600;
   text-decoration: none;
   background: var(--color-surface);
-  border: 0.125rem solid var(--color-border);
+  border: 0.0625rem solid var(--color-border);
   border-radius: var(--radius-2);
 }
 
@@ -63,10 +63,15 @@
   flex-wrap: wrap;
   gap: var(--space-3);
   align-items: flex-end;
-  margin-block: var(--space-5) var(--space-2);
+  margin-block: var(--space-4) 0;
 }
 
 .searchField {
-  flex: 1 1 18rem;
+  flex: 1 1 18em;
+  max-width: 36em;
   min-width: 0;
+}
+
+.found {
+  margin-block: var(--space-2) 0;
 }

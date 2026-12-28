@@ -1,13 +1,29 @@
+/* The widths follow the text size, so large text puts the panels under each other */
+.columns {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-6);
+  align-items: flex-start;
+  margin-top: var(--space-6);
+}
+
 .panel {
-  margin-block: var(--space-5);
+  flex: 1 1 22em;
+  min-width: 0;
+  max-width: 100%;
   padding: var(--space-5) var(--space-6);
   background: var(--color-surface);
   border: 0.0625rem solid var(--color-border-soft);
   border-radius: var(--radius-3);
-  box-shadow: var(--shadow-card);
 }
 
-.facts {
+.panel h2 {
+  margin: 0 0 var(--space-4);
+  font-size: var(--step-1);
+}
+
+.facts,
+.attempts {
   display: flex;
   flex-direction: column;
   gap: var(--space-3);
@@ -24,24 +40,28 @@
 
 .fact svg {
   margin-top: 0.2em;
+  color: var(--color-link);
 }
 
 .attempts {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-3);
-  margin: 0;
-  padding: 0;
-  list-style: none;
+  gap: 0;
 }
 
 .attempt {
-  padding: var(--space-3) var(--space-4);
-  background: var(--color-surface);
-  border: 0.0625rem solid var(--color-border-soft);
-  border-radius: var(--radius-2);
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1) var(--space-4);
+  align-items: center;
+  padding-block: var(--space-3);
+  border-top: 0.0625rem solid var(--color-border-soft);
 }
 
-.actions {
-  margin-top: var(--space-5);
+.attemptText {
+  flex: 1 1 12em;
+}
+
+.attempt a {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--target-min);
 }

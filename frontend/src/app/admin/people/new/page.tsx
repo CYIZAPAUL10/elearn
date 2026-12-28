@@ -21,7 +21,7 @@ export default async function NewPersonPage() {
           { label: "Add a person" },
         ]}
       />
-      <AdminHeader kind="people">Add a person</AdminHeader>
+      <AdminHeader>Add a person</AdminHeader>
       <p>
         You choose a temporary password. Give it to the person in person or by phone. They must replace it with
         their own password the first time they sign in. The password is not shown again.

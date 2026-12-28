@@ -40,7 +40,7 @@ export default function CourseCard({ course: c }: { course: CourseCardData }) {
   );
   return (
     <li className={`${grid.card} ${styles.card}`}>
-      <div className={c.coverUrl ? `${styles.cover} ${styles.hasImage}` : styles.cover} aria-hidden="true">
+      <div className={styles.cover} aria-hidden="true">
         {picture}
       </div>
       <div>
@@ -64,11 +64,8 @@ export default function CourseCard({ course: c }: { course: CourseCardData }) {
       {c.description ? <p className={styles.description}>{c.description}</p> : null}
       <div className={styles.bottom}>
         <ProgressBar label={`${c.title} progress`} percent={c.percent} caption={caption} />
-        {c.complete ? <p className={styles.note}>You have completed this course.</p> : null}
         {finishedLessons ? (
-          <p className={styles.note}>
-            You have finished all the lessons. Pass the required quizzes to complete the course.
-          </p>
+          <p className={styles.note}>Pass the required quizzes to complete the course.</p>
         ) : null}
         {c.continueLessonId ? (
           <Link className={styles.cta} href={`/courses/${c.id}/lessons/${c.continueLessonId}`} prefetch={false}>

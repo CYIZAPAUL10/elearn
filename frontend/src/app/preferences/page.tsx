@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import account from "@/components/account/Account.module.css";
 import PreferencesForm from "@/components/prefs/PreferencesForm";
 import { resolvePrefs } from "@/lib/prefs.server";
 import { getCurrentUser } from "@/lib/session";
@@ -11,7 +12,7 @@ export default async function PreferencesPage() {
 
   return (
     <div className="page-wide">
-      <h1>Display settings</h1>
+      <h1 className={account.title}>Display settings</h1>
       <p>
         Choose how pages look. Your choices show at once, and nothing is kept until you press Save.
         {user

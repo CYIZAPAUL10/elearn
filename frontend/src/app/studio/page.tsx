@@ -27,21 +27,21 @@ export default async function StudioPage() {
   const admin = user.roles.includes("admin");
   return (
     <div className="page-wide">
-      <header className={styles.hero}>
-        <div className={styles.heroText}>
-          <h1 className={styles.title}>Course studio</h1>
-          <p className={styles.description}>
+      <header className={styles.head}>
+        <div className={styles.headText}>
+          <h1>Course studio</h1>
+          <p>
             Build courses here. Learners see a course only after you publish it and your organisation
             enrols them.
           </p>
-          <a className={styles.heroButton} href="#create-heading">
-            <Icon icon={Plus} />
-            New course
-          </a>
         </div>
+        <a className={styles.mainAction} href="#create-heading">
+          <Icon icon={Plus} />
+          New course
+        </a>
       </header>
       <section aria-labelledby="courses-heading" className={styles.sectionGap}>
-        <h2 id="courses-heading">{admin ? "All courses" : "Your courses"}</h2>
+        <h2 id="courses-heading" className={styles.sectionTitle}>{admin ? "All courses" : "Your courses"}</h2>
         {!result.ok ? (
           <p>We could not load the courses. Please try again in a few minutes.</p>
         ) : result.data.courses.length === 0 ? (
@@ -52,13 +52,14 @@ export default async function StudioPage() {
           <ul className={styles.list}>
             {result.data.courses.map((c) => (
               <li key={c.id} className={styles.courseCard}>
-                <div className={c.coverUrl ? `${styles.cardCover} ${styles.cardCoverImage}` : styles.cardCover} aria-hidden="true">
+                <div className={styles.cardCover} aria-hidden="true">
                   {c.coverUrl ? (
                     <img className={styles.cardImg} src={c.coverUrl} alt="" width={800} height={450} loading="lazy" />
                   ) : (
                     <Icon icon={coverFor(c.id)} />
                   )}
-                </div>                <div className={styles.cardBody}>
+                </div>
+                <div className={styles.cardBody}>
                   <div>
                     <StatusChip
                       tone={stateTone(c.state)}
@@ -72,14 +73,14 @@ export default async function StudioPage() {
                       {c.title}
                     </Link>
                   </h3>
-                  <p className={styles.meta}>Updated {formatDate(c.updatedAt)}.</p>
+                  <p className={styles.cardNote}>Updated {formatDate(c.updatedAt)}</p>
                 </div>
               </li>
             ))}
           </ul>
         )}
       </section>
-      <section aria-labelledby="create-heading" className={styles.panel}>
+      <section aria-labelledby="create-heading" className={`${styles.panel} ${styles.create}`}>
         <h2 id="create-heading">Create a course</h2>
         <SingleFieldForm
           action={createCourseAction}

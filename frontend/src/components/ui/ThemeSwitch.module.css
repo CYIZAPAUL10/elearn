@@ -2,14 +2,14 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  min-width: 2.75rem;
-  min-height: 2.75rem;
-  padding: 0 var(--space-2);
+  width: 2.75rem;
+  height: 2.75rem;
+  padding: 0;
   color: var(--header-text);
   cursor: pointer;
   background: transparent;
-  border: 0.125rem solid var(--header-outline);
-  border-radius: var(--radius-1);
+  border: 0.0625rem solid var(--header-outline);
+  border-radius: 50%;
 }
 
 .button:hover {

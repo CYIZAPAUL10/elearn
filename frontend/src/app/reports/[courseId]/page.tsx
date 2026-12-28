@@ -59,10 +59,10 @@ export default async function CourseReportPage({ params, searchParams }: Props) 
             : [{ label: "Course studio", href: "/studio" }, { label: course.title }]
         }
       />
-      <AdminHeader kind="reports" eyebrow="Course report">Report: {course.title}</AdminHeader>
-      <p>Course state: {STATE_LABEL[course.state]}.</p>
-      <section aria-labelledby="summary-heading" className={styles.section}>
-        <h2 id="summary-heading">Summary</h2>
+      <AdminHeader>Report: {course.title}</AdminHeader>
+      <p className={styles.lead}>Course state: {STATE_LABEL[course.state]}.</p>
+      <section aria-labelledby="summary-heading">
+        <h2 id="summary-heading" className="visually-hidden">Summary</h2>
         <dl className={styles.stats}>
           <div className={styles.stat}><dt>Enrolled</dt><dd>{summary.enrolled}</dd></div>
           <div className={styles.stat}><dt>Not started</dt><dd>{summary.notStarted}</dd></div>
@@ -80,12 +80,12 @@ export default async function CourseReportPage({ params, searchParams }: Props) 
         ) : (
           <>
             {isAdmin ? (
-              <p>
+              <p className={rs.export}>
                 <a className={rs.download} href={`/reports/${course.id}/export`}>
                   <Icon icon={Download} />
                   Download this report as a CSV file
                 </a>
-                . It opens in Excel and Google Sheets.
+                <span>It opens in Excel and Google Sheets.</span>
               </p>
             ) : null}
             {truncated ? <p>This course has more than 500 people enrolled. Only the first 500 are shown.</p> : null}

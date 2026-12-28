@@ -1,0 +1,39 @@
+.title {
+  margin: 0;
+}
+
+.lead {
+  margin: var(--space-2) 0 var(--space-6);
+  color: var(--color-text-muted);
+}
+
+.filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-4);
+  align-items: flex-end;
+  padding: var(--space-5);
+  background: var(--color-surface);
+  border: 0.0625rem solid var(--color-border-soft);
+  border-radius: var(--radius-3);
+  box-shadow: var(--shadow-card);
+}
+
+.query {
+  flex: 1 1 18rem;
+  min-width: 0;
+}
+
+.sort {
+  flex: 0 1 14rem;
+  min-width: 0;
+}
+
+.query input {
+  max-width: none;
+}
+
+.count {
+  margin: var(--space-6) 0 var(--space-4);
+  font-weight: 600;
+}

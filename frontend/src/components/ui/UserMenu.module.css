@@ -7,13 +7,13 @@
   gap: var(--space-1);
   align-items: center;
   min-height: var(--target-min);
-  padding: 0 var(--space-2) 0 var(--space-1);
+  padding: 0.1875rem var(--space-2) 0.1875rem 0.25rem;
   font: inherit;
   color: var(--header-text);
   cursor: pointer;
   background: transparent;
-  border: 0.125rem solid var(--header-outline);
-  border-radius: var(--radius-1);
+  border: 0.0625rem solid var(--header-outline);
+  border-radius: 62.5rem;
 }
 
 .button:hover {
@@ -30,9 +30,9 @@
   flex: none;
   align-items: center;
   justify-content: center;
-  width: 2rem;
-  height: 2rem;
-  font-size: 0.85rem;
+  width: calc(2rem * var(--text-scale));
+  height: calc(2rem * var(--text-scale));
+  font-size: calc(0.85rem * var(--text-scale));
   font-weight: 800;
   color: var(--header-accent-text);
   background: var(--header-accent);
@@ -40,9 +40,9 @@
 }
 
 .avatarLarge {
-  width: 3rem;
-  height: 3rem;
-  font-size: 1.1rem;
+  width: calc(3rem * var(--text-scale));
+  height: calc(3rem * var(--text-scale));
+  font-size: calc(1.1rem * var(--text-scale));
 }
 
 .chevron {
@@ -59,12 +59,12 @@
   inset-inline-end: 0;
   top: calc(100% + var(--space-2));
   z-index: 50;
-  width: 17rem;
+  width: calc(17rem * var(--text-scale));
   max-width: calc(100vw - 2rem);
   overflow: hidden;
   color: var(--color-text);
   background: var(--color-surface);
-  border: 0.0625rem solid var(--color-border);
+  border: 0.0625rem solid var(--color-border-soft);
   border-radius: var(--radius-3);
   box-shadow: var(--shadow-pop);
 }
@@ -78,7 +78,7 @@
   gap: var(--space-3);
   align-items: center;
   padding: var(--space-4);
-  border-bottom: 0.0625rem solid var(--color-border);
+  border-bottom: 0.0625rem solid var(--color-border-soft);
 }
 
 .whoText {
@@ -93,7 +93,7 @@
 
 .role {
   margin: 0;
-  font-size: 0.9rem;
+  font-size: calc(0.9rem * var(--text-scale));
   color: var(--color-text-muted);
 }
 
@@ -126,6 +126,13 @@
 
 .item:hover {
   background: var(--color-hover);
+}
+
+/* The page you are on: a bar, a tint and bolder text, never colour alone */
+.item[aria-current="page"] {
+  font-weight: 700;
+  background: var(--color-hover);
+  box-shadow: inset 0.25rem 0 0 var(--color-primary);
 }
 
 /* The card is light, so its focus ring is dark, not the header's light one */

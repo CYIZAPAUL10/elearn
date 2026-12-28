@@ -1,4 +1,4 @@
-import { BookOpen, Clock, LockOpen } from "lucide-react";
+import { BookOpen, Clock } from "lucide-react";
 import Link from "next/link";
 import Icon from "@/components/ui/Icon";
 import type { PublicCourse } from "@/lib/public-courses";
@@ -16,22 +16,12 @@ export default function PublicCourseCard({ course: c }: { course: PublicCourse }
   );
   return (
     <li className={styles.card}>
-      <div className={c.coverUrl ? `${styles.cover} ${styles.hasImage}` : styles.cover} aria-hidden="true">
+      <div className={styles.cover} aria-hidden="true">
         {cover}
-        <span className={styles.badge}>Course</span>
       </div>
       <div className={styles.body}>
-        <h3 className={styles.title}>
-          <Link href={`/catalog/${c.id}`} prefetch={false}>
-            {c.title}
-          </Link>
-        </h3>
-        {c.description ? <p className={styles.description}>{c.description}</p> : null}
+        <h3 className={styles.title}>{c.title}</h3>
         <ul className={styles.stats}>
-          <li className={styles.stat}>
-            <Icon icon={BookOpen} />
-            {lessonsLabel(c.lessonCount)}
-          </li>
           {time ? (
             <li className={styles.stat}>
               <Icon icon={Clock} />
@@ -39,10 +29,14 @@ export default function PublicCourseCard({ course: c }: { course: PublicCourse }
             </li>
           ) : null}
           <li className={styles.stat}>
-            <Icon icon={LockOpen} />
-            Open to join
+            <Icon icon={BookOpen} />
+            {lessonsLabel(c.lessonCount)}
           </li>
         </ul>
+        {c.description ? <p className={styles.description}>{c.description}</p> : null}
+        <Link className={styles.view} href={`/catalog/${c.id}`} prefetch={false}>
+          View course<span className="visually-hidden">: {c.title}</span>
+        </Link>
       </div>
     </li>
   );

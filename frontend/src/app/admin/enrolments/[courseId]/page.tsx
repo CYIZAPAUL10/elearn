@@ -73,7 +73,7 @@ export default async function CourseEnrolmentPage({ params, searchParams }: Prop
           { label: course.title },
         ]}
       />
-      <AdminHeader kind="enrol">Enrolment: {course.title}</AdminHeader>
+      <AdminHeader>Enrolment: {course.title}</AdminHeader>
       {notice === "withdrawn" ? (
         <UrlNotice message="The person was withdrawn. Their progress is kept, and you can enrol them again." />
       ) : null}

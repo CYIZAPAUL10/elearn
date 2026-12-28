@@ -6,7 +6,7 @@
 }
 
 .card {
-  flex: 1 1 22rem;
+  flex: 1 1 22em;
   min-width: 0;
   padding: var(--space-8);
   background: var(--color-surface);
@@ -19,24 +19,28 @@
   margin-top: 0;
 }
 
+.card form > button {
+  width: 100%;
+  max-width: calc(36rem * var(--text-scale));
+}
+
 .aside {
   display: flex;
-  flex: 1 1 20rem;
+  flex: 1 1 20em;
   flex-direction: column;
   gap: var(--space-4);
   justify-content: center;
   min-width: 0;
   padding: var(--space-8);
   color: var(--header-text);
-  background: var(--header-bg);
-  border: 0.125rem solid var(--color-border-soft);
+  background: radial-gradient(circle at 90% 5%, color-mix(in srgb, var(--header-accent) 25%, transparent), transparent 55%), var(--header-bg);
   border-radius: var(--radius-4);
   order: -1;
 }
 
 .eyebrow {
   margin: 0;
-  font-size: 0.9rem;
+  font-size: calc(0.9rem * var(--text-scale));
   font-weight: 600;
   color: var(--header-accent);
 }

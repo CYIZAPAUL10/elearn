@@ -13,7 +13,7 @@ test.describe("on a phone", () => {
     await expect(nav.getByRole("link", { name: "Courses" })).toBeHidden();
     await menu.click();
     await expect(menu).toHaveAttribute("aria-expanded", "true");
-    for (const name of ["Courses", "Sign in", "Register", "Display settings"]) {
+    for (const name of ["Courses", "Sign in", "Register"]) {
       await expect(nav.getByRole("link", { name })).toBeVisible();
     }
     const results = await new AxeBuilder({ page }).withTags(tags).analyze();

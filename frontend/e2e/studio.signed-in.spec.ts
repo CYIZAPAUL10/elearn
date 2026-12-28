@@ -16,9 +16,9 @@ test("the studio page is accessible and offers the create form", async ({ page }
 
 test("the header leads instructors to the studio", async ({ page }) => {
   await page.goto("/dashboard");
-  await expect(
-    page.getByRole("navigation", { name: "Primary" }).getByRole("link", { name: "Course studio" }),
-  ).toBeVisible();
+  await page.waitForLoadState("networkidle");
+  await page.getByRole("button", { name: "My account" }).click();
+  await expect(page.getByRole("banner").getByRole("link", { name: "Course studio" })).toBeVisible();
 });
 
 test("an instructor builds a course structure and meets the publish gate", async ({ page }) => {

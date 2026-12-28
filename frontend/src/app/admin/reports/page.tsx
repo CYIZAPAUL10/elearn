@@ -3,7 +3,6 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import styles from "@/app/admin/admin.module.css";
 import AdminHeader from "@/components/admin/AdminHeader";
-import Breadcrumb from "@/components/learner/Breadcrumb";
 import AccessNotice from "@/components/ui/AccessNotice";
 import StatusChip from "@/components/ui/StatusChip";
 import { getOrgReport } from "@/lib/reports.server";
@@ -26,9 +25,8 @@ export default async function ReportsPage() {
   const inProgress = (data?.courses ?? []).reduce((n, c) => n + c.inProgress, 0);
   return (
     <div className="page-wide">
-      <Breadcrumb items={[{ label: "Manage your organisation", href: "/admin" }, { label: "Reports" }]} />
-      <AdminHeader kind="reports">Progress and completion reports</AdminHeader>
-      <p>
+      <AdminHeader>Progress and completion reports</AdminHeader>
+      <p className={styles.lead}>
         These figures count people who are enrolled now. A person has completed a course when they have finished
         every required lesson and passed every required quiz.
       </p>
@@ -77,7 +75,7 @@ export default async function ReportsPage() {
                         ) : null}
                       </td>
                       <td>
-                        <Link className={rs.reportLink} href={`/reports/${c.id}`}>
+                        <Link className={styles.linkButton} href={`/reports/${c.id}`}>
                           View report<span className={styles.visuallyHidden}> for {c.title}</span>
                         </Link>
                       </td>

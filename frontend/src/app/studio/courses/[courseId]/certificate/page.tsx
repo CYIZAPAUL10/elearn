@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { getEditorCsrfToken } from "@/app/actions/editor";
+import styles from "@/app/studio/studio.module.css";
 import Breadcrumb from "@/components/learner/Breadcrumb";
 import LoadError from "@/components/learner/LoadError";
 import CertificateDesigner from "@/components/studio/CertificateDesigner";
@@ -35,11 +36,15 @@ export default async function CertificateDesignPage({ params }: Props) {
           { label: "Certificate design" },
         ]}
       />
-      <h1>Certificate design: {course.title}</h1>
-      <p>
-        Choose how the certificate looks. A design applies to certificates issued from now on. Certificates already
-        issued keep the design they were issued with.
-      </p>
+      <header className={styles.head}>
+        <div className={styles.headText}>
+          <h1>Certificate design: {course.title}</h1>
+          <p>
+            Choose how the certificate looks. A design applies to certificates issued from now on. Certificates already
+            issued keep the design they were issued with.
+          </p>
+        </div>
+      </header>
       <CertificateDesigner
         courseId={courseId}
         courseTitle={course.title}

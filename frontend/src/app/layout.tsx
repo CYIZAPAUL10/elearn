@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
-import { Atkinson_Hyperlegible, Inter, Plus_Jakarta_Sans } from "next/font/google";
-import { ArrowUp } from "lucide-react";
+import localFont from "next/font/local";
+import { ArrowUp, Search } from "lucide-react";
 import Link from "next/link";
 import "./globals.css";
 import styles from "./layout.module.css";
@@ -14,21 +14,25 @@ import MustChangePassword from "@/components/account/MustChangePassword";
 import { prefsToAttributes } from "@/lib/prefs";
 import { resolvePrefs } from "@/lib/prefs.server";
 import { getCurrentUser } from "@/lib/session";
-const dyslexiaFont = Atkinson_Hyperlegible({
-  weight: ["400", "700"],
-  subsets: ["latin"],
+// The font files are kept in the project (src/app/fonts), so a build never depends on Google.
+const dyslexiaFont = localFont({
+  src: [
+    { path: "./fonts/atkinson-hyperlegible-latin-400.woff2", weight: "400", style: "normal" },
+    { path: "./fonts/atkinson-hyperlegible-latin-700.woff2", weight: "700", style: "normal" },
+  ],
   display: "swap",
   preload: false, // only downloaded when a learner picks the dyslexia-friendly font
   variable: "--font-dyslexia-face",
 });
-const bodyFont = Inter({
-  subsets: ["latin"],
+const bodyFont = localFont({
+  src: "./fonts/inter-latin.woff2",
+  weight: "100 900",
   display: "swap",
   variable: "--font-inter-face",
 });
-const displayFont = Plus_Jakarta_Sans({
-  weight: ["700", "800"],
-  subsets: ["latin"],
+const displayFont = localFont({
+  src: "./fonts/plus-jakarta-sans-latin.woff2",
+  weight: "200 800",
   display: "swap",
   variable: "--font-display-face",
 });
@@ -67,52 +71,48 @@ export default async function RootLayout({
                 <span className={styles.brandOrg}>Rwanda Assistive Technology Access</span>
               </span>
             </Link>
+            <form className={styles.search} role="search" aria-label="Site" action="/catalog">
+              <label className="visually-hidden" htmlFor="site-search">
+                Search courses
+              </label>
+              <Icon icon={Search} className={styles.searchIcon} />
+              <input id="site-search" className={styles.searchInput} type="search" name="q" placeholder="Search courses" maxLength={100} />
+            </form>
             <div className={styles.actions}>
-              <nav aria-label="Primary" className={styles.nav}><PrimaryNav>
-                <ul>
-                  {user ? (
-                    <>
-                      <li>
-                        <NavLink href="/catalog">Courses</NavLink>
-                      </li>
-                      {canStudio ? (
-                        <li>
-                          <NavLink href="/studio">Course studio</NavLink>
-                        </li>
-                      ) : null}
-                      {isAdmin ? (
-                        <li>
-                          <NavLink href="/admin">Admin</NavLink>
-                        </li>
-                      ) : null}
-                    </>
-                  ) : (
-                    <>
+              <nav aria-label="Primary" className={styles.nav}>
+                {user ? (
+                  <ul>
+                    <li>
+                      <NavLink href="/catalog">Courses</NavLink>
+                    </li>
+                  </ul>
+                ) : (
+                  <PrimaryNav>
+                    <ul>
                       <li>
                         <NavLink href="/catalog">Courses</NavLink>
                       </li>
                       <li>
-                        <NavLink href="/login">Sign in</NavLink>
+                        <NavLink href="/login" className={styles.outlined}>
+                          Sign in
+                        </NavLink>
                       </li>
                       <li>
-                        <Link href="/register" className={styles.cta}>
+                        <NavLink href="/register" className={styles.cta}>
                           Register
-                        </Link>
+                        </NavLink>
                       </li>
-                      <li>
-                        <Link href="/preferences" className={styles.outlined}>
-                          Display settings
-                        </Link>
-                      </li>
-                    </>
-                  )}
-                </ul>
-              </PrimaryNav></nav>
+                    </ul>
+                  </PrimaryNav>
+                )}
+              </nav>
               <ThemeSwitch theme={prefs.theme} />
               {user ? (
                 <UserMenu
                   name={user.displayName}
                   roleLabel={isAdmin ? "Administrator" : canStudio ? "Instructor" : "Learner"}
+                  canStudio={canStudio}
+                  isAdmin={isAdmin}
                   signOutAction={logoutAction}
                 />
               ) : null}
@@ -175,6 +175,9 @@ export default async function RootLayout({
                 <h2 className={styles.footerHead}>Help</h2>
                 <ul>
                   <li>
+                    <Link className={styles.footerLink} href="/faq">FAQs</Link>
+                  </li>
+                  <li>
                     <a className={styles.footerLink} href="mailto:accessibility@rata.rw">Report an accessibility problem</a>
                   </li>
                 </ul>
@@ -188,7 +191,8 @@ export default async function RootLayout({
               </a>
             </div>
           </div>
-        </footer>      </body>
+        </footer>
+      </body>
     </html>
   );
 }

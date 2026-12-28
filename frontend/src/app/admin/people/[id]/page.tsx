@@ -75,7 +75,7 @@ export default async function ManagePersonPage({ params, searchParams }: Props) 
           { label: person.displayName },
         ]}
       />
-      <AdminHeader kind="people">Manage {person.displayName}</AdminHeader>
+      <AdminHeader>Manage {person.displayName}</AdminHeader>
 
       <dl className={styles.facts}>
         <dt>Signs in with</dt>

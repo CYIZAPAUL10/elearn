@@ -6,7 +6,6 @@ import styles from "@/app/admin/admin.module.css";
 import AdminHeader from "@/components/admin/AdminHeader";
 import AddPersonLink from "@/components/admin/AddPersonLink";
 import PageNotice from "@/components/auth/PageNotice";
-import Breadcrumb from "@/components/learner/Breadcrumb";
 import AccessNotice from "@/components/ui/AccessNotice";
 import form from "@/components/ui/Form.module.css";
 import StatusChip from "@/components/ui/StatusChip";
@@ -45,10 +44,8 @@ export default async function PeoplePage({
   return (
     <div className="page-wide">
       {notice === "not_found" ? <PageNotice message="That person was not found." /> : null}
-      <Breadcrumb items={[{ label: "Manage your organisation", href: "/admin" }, { label: "People" }]} />
-      <AdminHeader kind="people">People, roles and access</AdminHeader>
-      <AddPersonLink />
-      <p>
+      <AdminHeader action={<AddPersonLink />}>People, roles and access</AdminHeader>
+      <p className={styles.lead}>
         Change what a person can do, or stop an account from signing in. Nothing is deleted: a disabled
         person keeps their progress and certificates, and you can enable the account again.
       </p>
@@ -85,7 +82,7 @@ export default async function PeoplePage({
               <Link className={form.secondaryButton} href="/admin/people">Clear search</Link>
             ) : null}
           </form>
-          <p role="status">
+          <p role="status" className={ps.found}>
             {q ? `${shown.length} ${shown.length === 1 ? "person" : "people"} found for "${q}".` : ""}
           </p>
           {shown.length === 0 ? (

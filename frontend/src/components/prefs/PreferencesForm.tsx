@@ -85,7 +85,7 @@ export default function PreferencesForm({ initial, signedIn }: { initial: Prefs;
             {f.options.map(([value, label]) => {
               const id = `pref-${f.name}-${value}`;
               return (
-                <div key={value} className={styles.check}>
+                <div key={value} className={`${styles.check} ${layout.option}`}>
                   <input
                     type="radio"
                     id={id}
@@ -101,7 +101,7 @@ export default function PreferencesForm({ initial, signedIn }: { initial: Prefs;
         ))}
         <fieldset className={styles.fieldset}>
           <legend className={styles.label}>Links</legend>
-          <div className={styles.check}>
+          <div className={`${styles.check} ${layout.option}`}>
             <input type="checkbox" id="pref-underlineLinks" name="underlineLinks" defaultChecked={saved.underlineLinks} />
             <label htmlFor="pref-underlineLinks">Draw a thicker underline under every link</label>
           </div>

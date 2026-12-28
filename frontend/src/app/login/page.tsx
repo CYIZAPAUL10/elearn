@@ -4,6 +4,7 @@ import GoogleButton from "@/components/auth/GoogleButton";
 import LoginForm from "@/components/auth/LoginForm";
 import PageNotice from "@/components/auth/PageNotice";
 import AuthShell from "@/components/ui/AuthShell";
+import form from "@/components/ui/Form.module.css";
 import UrlNotice from "@/components/ui/UrlNotice";
 export const metadata: Metadata = { title: "Sign in" };
 const MESSAGES: Record<string, string> = {
@@ -30,7 +31,7 @@ export default async function LoginPage({
       ) : null}
       {message ? <PageNotice message={message} /> : null}
       <GoogleButton />
-      <p>Or sign in with your email or username.</p>
+      <p className={form.divider}>Or sign in with your email or username.</p>
       <LoginForm />
       <p>
         <Link href="/reset-password">I have a password reset code</Link>

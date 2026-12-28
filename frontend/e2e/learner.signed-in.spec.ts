@@ -59,14 +59,14 @@ for (const path of ["/admin", "/admin/import"]) {
 test("a learner sees no Admin link", async ({ page }) => {
   await page.goto("/dashboard");
   await expect(
-    page.getByRole("navigation", { name: "Primary" }).getByRole("link", { name: "Admin" }),
+    page.getByRole("banner").getByRole("link", { name: "Admin", includeHidden: true }),
   ).toHaveCount(0);
 });
 
 test("the dashboard lists the course with its progress", async ({ page }) => {
   await page.goto("/dashboard");
   await expect(page.getByRole("link", { name: DEMO }).first()).toBeVisible();
-  await expect(page.getByRole("progressbar", { name: /Progress in Demo/ })).toBeVisible();
+  await expect(page.getByRole("progressbar", { name: /^Demo: Reading the web.* progress$/ })).toBeVisible();
   await expectGoodHeadings(page);
 });
 
@@ -102,13 +102,19 @@ test("a table lesson has a labelled scrollable region with column headers", asyn
   expect(results.violations).toEqual([]);
 });
 
-test("the course outline opens with the keyboard and marks the current lesson", async ({ page }) => {
+test("the course contents mark the current lesson, and a module closes and opens with the keyboard", async ({ page }) => {
   await openLesson(page, "Reading a table");
-  const summary = page.locator("summary", { hasText: "Course outline" });
+  const contents = page.getByRole("navigation", { name: "Course contents" });
+  const current = contents.locator('a[aria-current="page"]');
+  await expect(current).toHaveText("Reading a table");
+  await expect(current).toBeVisible();
+
+  const summary = contents.locator("details[open] > summary").first();
   await summary.focus();
   await page.keyboard.press("Enter");
-  await expect(page.locator("details.outline")).toHaveAttribute("open", "");
-  await expect(page.locator('.outline a[aria-current="page"]')).toHaveText("Reading a table");
+  await expect(current).toBeHidden();
+  await page.keyboard.press("Enter");
+  await expect(current).toBeVisible();
 });
 
 test("previous and next links lead to the neighbouring lessons", async ({ page }) => {
@@ -180,6 +186,6 @@ test("a learner cannot use the course studio", async ({ page }) => {
     page.getByRole("heading", { level: 1, name: "You do not have access to this page" }),
   ).toBeVisible();
   await expect(
-    page.getByRole("navigation", { name: "Primary" }).getByRole("link", { name: "Course studio" }),
+    page.getByRole("banner").getByRole("link", { name: "Course studio", includeHidden: true }),
   ).toHaveCount(0);
 });

@@ -1,0 +1,144 @@
+.title {
+  margin: 0 0 var(--space-4);
+}
+
+/* The widths follow the text size, so large text puts the menu above the content */
+.layout {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-6);
+  align-items: flex-start;
+}
+
+.menu {
+  flex: 1 1 15em;
+  min-width: 0;
+  max-width: 100%;
+  overflow: hidden;
+  background: var(--color-surface);
+  border: 0.0625rem solid var(--color-border-soft);
+  border-radius: var(--radius-3);
+}
+
+.menu ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.menu li + li {
+  border-top: 0.0625rem solid var(--color-border-soft);
+}
+
+.menu a {
+  display: flex;
+  gap: var(--space-3);
+  align-items: center;
+  min-height: 3.25rem;
+  padding: var(--space-2) var(--space-4);
+  font-weight: 600;
+  color: var(--color-text);
+  text-decoration: none;
+  border-inline-start: 0.25rem solid transparent;
+}
+
+.menu a:hover {
+  background: var(--color-hover);
+}
+
+.menu a:focus-visible {
+  outline-offset: -0.1875rem;
+  box-shadow: none;
+}
+
+/* The page you are on: a bar, a tint and bolder text, never colour alone */
+.menu a[aria-current="page"] {
+  font-weight: 700;
+  background: var(--color-hover);
+  border-inline-start-color: var(--color-primary);
+}
+
+.menu svg {
+  color: var(--color-link);
+}
+
+.menu span {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.content {
+  display: flex;
+  flex: 3 1 30em;
+  flex-direction: column;
+  gap: var(--space-4);
+  min-width: 0;
+  max-width: 100%;
+}
+
+.card {
+  padding: var(--space-5) var(--space-6);
+  background: var(--color-surface);
+  border: 0.0625rem solid var(--color-border-soft);
+  border-radius: var(--radius-3);
+}
+
+.card h2 {
+  margin: 0;
+  font-size: var(--step-1);
+}
+
+.card p,
+.card ul {
+  max-width: var(--reading-width);
+  margin-block: var(--space-3) 0;
+}
+
+.card li + li {
+  margin-top: var(--space-2);
+}
+
+.card > p:first-child {
+  margin-top: 0;
+}
+
+.card form {
+  margin-top: var(--space-4);
+}
+
+.card form > :first-child {
+  margin-top: 0;
+}
+
+.warning {
+  margin: 0;
+  padding: var(--space-4);
+  color: var(--color-warning);
+  background: var(--color-warning-bg);
+  border: 0.0625rem solid currentcolor;
+  border-inline-start-width: 0.375rem;
+  border-radius: var(--radius-3);
+}
+
+.back {
+  margin: 0;
+}
+
+.choices {
+  min-width: 0;
+  margin: 0 0 var(--space-4);
+  padding: 0;
+  border: 0;
+}
+
+.choices legend {
+  padding: 0;
+  font-weight: 700;
+}
+
+.choiceList {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 18em), 1fr));
+  gap: 0 var(--space-6);
+  margin-top: var(--space-2);
+}

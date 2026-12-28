@@ -1,0 +1,109 @@
+.outline {
+  flex: 1 1 18em;
+  min-width: 0;
+  max-width: 100%;
+  overflow: hidden;
+  background: var(--color-surface);
+  border: 0.0625rem solid var(--color-border-soft);
+  border-radius: var(--radius-3);
+  box-shadow: var(--shadow-card);
+}
+
+.head {
+  padding: var(--space-4) var(--space-5);
+}
+
+.head h2 {
+  margin: 0;
+  font-size: var(--step-1);
+}
+
+.head p {
+  margin: var(--space-1) 0 0;
+  font-size: calc(0.9375rem * var(--text-scale));
+  color: var(--color-text-muted);
+}
+
+.module {
+  border-top: 0.0625rem solid var(--color-border-soft);
+}
+
+.moduleHead {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  justify-content: center;
+  min-height: 3.5rem;
+  padding: var(--space-3) calc(var(--space-5) + 2em) var(--space-3) var(--space-5);
+  cursor: pointer;
+  list-style: none;
+}
+
+.moduleHead::-webkit-details-marker {
+  display: none;
+}
+
+.moduleHead:hover {
+  background: var(--color-hover);
+}
+
+.moduleHead:focus-visible {
+  outline-offset: -0.1875rem;
+  box-shadow: none;
+}
+
+.moduleTitle {
+  font-weight: 700;
+  line-height: 1.4;
+}
+
+.count {
+  font-size: calc(0.9375rem * var(--text-scale));
+  color: var(--color-text-muted);
+}
+
+.chevron {
+  position: absolute;
+  inset-block-start: calc(50% - 0.625em);
+  inset-inline-end: var(--space-5);
+}
+
+.module[open] .chevron {
+  transform: rotate(180deg);
+}
+
+.lessons {
+  margin: 0;
+  padding: 0 0 var(--space-3);
+  list-style: none;
+}
+
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 var(--space-3);
+  align-items: center;
+  padding: var(--space-1) var(--space-5);
+  border-inline-start: 0.25rem solid transparent;
+}
+
+.row a {
+  display: flex;
+  flex: 1 1 8em;
+  align-items: center;
+  min-width: 0;
+  min-height: var(--target-min);
+  overflow-wrap: anywhere;
+}
+
+/* The lesson you are in: a bar, bold text and a tint, never colour alone */
+.current {
+  background: var(--color-hover);
+  border-inline-start-color: var(--color-primary);
+}
+
+.current a {
+  font-weight: 700;
+  color: var(--color-text);
+}

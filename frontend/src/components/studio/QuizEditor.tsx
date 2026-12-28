@@ -198,7 +198,7 @@ export default function QuizEditor({ courseId, moduleId, csrfToken }: Props) {
         </div>
       ) : null}
 
-      <section aria-labelledby="quiz-settings">
+      <section aria-labelledby="quiz-settings" className={styles.settings}>
         <h2 id="quiz-settings">Quiz settings</h2>
         <div className={formStyles.field}>
           <label htmlFor="quiz-title" className={formStyles.label}>Quiz title</label>
@@ -212,6 +212,7 @@ export default function QuizEditor({ courseId, moduleId, csrfToken }: Props) {
           <input id="quiz-required" type="checkbox" checked={settings.required} onChange={(e) => set("required", e.target.checked)} />
           <label htmlFor="quiz-required">Learners must pass this quiz to complete the course</label>
         </div>
+        <div className={styles.numbers}>
         <div className={formStyles.field}>
           <label htmlFor="quiz-pass" className={formStyles.label}>Pass mark, in percent</label>
           <input id="quiz-pass" className={formStyles.input} inputMode="numeric" value={settings.passMark} onChange={(e) => set("passMark", e.target.value)} />
@@ -223,6 +224,7 @@ export default function QuizEditor({ courseId, moduleId, csrfToken }: Props) {
         <div className={formStyles.field}>
           <label htmlFor="quiz-time" className={formStyles.label}>Time limit in minutes (leave empty for no time limit)</label>
           <input id="quiz-time" className={formStyles.input} inputMode="numeric" value={settings.timeLimitMinutes} onChange={(e) => set("timeLimitMinutes", e.target.value)} />
+        </div>
         </div>
       </section>
 

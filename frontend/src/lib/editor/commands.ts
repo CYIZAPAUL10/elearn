@@ -1,7 +1,8 @@
 import type { Editor } from "@tiptap/core";
+import { canChangeSize, changeSize, setHeadings, sizeText, tableAt } from "./table";
 
-export type RibbonGroup = "Clipboard" | "Styles" | "Text" | "Paragraph" | "Insert";
-export const RIBBON_GROUPS: readonly RibbonGroup[] = ["Clipboard", "Styles", "Text", "Paragraph", "Insert"];
+export type RibbonGroup = "Clipboard" | "Styles" | "Text" | "Paragraph" | "Insert" | "Table";
+export const RIBBON_GROUPS: readonly RibbonGroup[] = ["Clipboard", "Styles", "Text", "Paragraph", "Insert", "Table"];
 
 export type RibbonCommand = {
   id: string;
@@ -13,9 +14,41 @@ export type RibbonCommand = {
   run: (ed: Editor) => void;
   active?: (ed: Editor) => boolean;
   can?: (ed: Editor) => boolean;
+  announce?: (ed: Editor) => string; // said by a screen reader once it is done
 };
 
 const chain = (ed: Editor) => ed.chain().focus();
+const sizeNow = (what: string) => (ed: Editor) => {
+  const t = tableAt(ed.state.selection);
+  return t ? `${what}. The table now has ${sizeText(t.rows, t.cols)}.` : what;
+};
+const resize = (
+  id: string,
+  label: string,
+  step: Parameters<typeof changeSize>[1],
+  said: string,
+): RibbonCommand => ({
+  id,
+  label,
+  group: "Table",
+  toggle: false,
+  run: (ed) => changeSize(ed, step),
+  can: (ed) => canChangeSize(ed, step),
+  announce: sizeNow(said),
+});
+const headingCells = (which: "row" | "column"): RibbonCommand => {
+  const isOn = (ed: Editor) => tableAt(ed.state.selection)?.headings[which] ?? false;
+  return {
+    id: `heading-${which}`,
+    label: which === "row" ? "Heading row" : "Heading column",
+    group: "Table",
+    toggle: true,
+    run: (ed) => setHeadings(ed, { [which]: !isOn(ed) }),
+    active: isOn,
+    can: (ed) => tableAt(ed.state.selection) !== null,
+    announce: (ed) => `The first ${which} is ${isOn(ed) ? "now" : "no longer"} for headings.`,
+  };
+};
 const align = (value: string | null) => (ed: Editor) => {
   chain(ed).updateAttributes("paragraph", { textAlign: value }).run();
 };
@@ -78,6 +111,16 @@ export const COMMANDS: readonly RibbonCommand[] = [
   { id: "justify", label: "Justify", group: "Paragraph", shortcutId: "justify", toggle: true,
     run: align("justify"), active: isAligned("justify") },
 
-  { id: "table", label: "Insert table", group: "Insert", toggle: false,
-    run: (ed) => void chain(ed).insertTable({ rows: 3, cols: 3, withHeaderRow: true }).run() },
+  // "Insert table" opens a dialog, so its button is in the ribbon itself, beside link, image and video.
+  headingCells("row"),
+  headingCells("column"),
+  resize("row-above", "Add row above", "addRowBefore", "Row added"),
+  resize("row-below", "Add row below", "addRowAfter", "Row added"),
+  resize("column-before", "Add column before", "addColumnBefore", "Column added"),
+  resize("column-after", "Add column after", "addColumnAfter", "Column added"),
+  resize("delete-row", "Delete row", "deleteRow", "Row deleted"),
+  resize("delete-column", "Delete column", "deleteColumn", "Column deleted"),
+  { id: "delete-table", label: "Delete table", group: "Table", toggle: false,
+    run: (ed) => void chain(ed).deleteTable().run(), can: (ed) => tableAt(ed.state.selection) !== null,
+    announce: () => "Table deleted. Use Undo to bring it back." },
 ];

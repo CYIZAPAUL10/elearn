@@ -12,7 +12,7 @@
   max-width: 38rem;
   padding: var(--space-6);
   background: var(--color-surface);
-  border: 0.125rem solid var(--color-border);
+  border: 0.0625rem solid var(--color-border-soft);
   border-radius: var(--radius-4);
 }
 
@@ -34,6 +34,8 @@
 
 .title {
   margin: 0;
+  overflow-wrap: anywhere;
+  max-width: 100%;
 }
 
 .body {
@@ -61,6 +63,7 @@
   min-height: 2.75rem;
   padding: var(--space-2) var(--space-4);
   font-weight: 700;
+  text-decoration: none;
   color: var(--color-on-primary);
   background: var(--color-primary);
   border-radius: var(--radius-2);

@@ -13,7 +13,7 @@
   color: var(--color-text);
   cursor: pointer;
   background: var(--color-surface);
-  border: 0.125rem solid var(--color-border);
+  border: 0.0625rem solid var(--color-border);
   border-radius: var(--radius-2);
 }
 

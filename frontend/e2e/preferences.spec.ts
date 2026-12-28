@@ -23,12 +23,12 @@ test("the display settings page is accessible, with grouped options", async ({ p
 
 test("the header links to the display settings from any page", async ({ page }) => {
   await page.goto("/login");
-  await page.getByRole("navigation", { name: "Primary" }).getByRole("link", { name: "Display settings" }).click();
+  await page.getByRole("navigation", { name: "Footer" }).getByRole("link", { name: "Display settings" }).click();
   await expect(page.getByRole("heading", { level: 1, name: "Display settings" })).toBeVisible();
 });
 
 const THEMES = [
-  { theme: "light", bg: "rgb(244, 246, 255)" },
+  { theme: "light", bg: "rgb(247, 249, 253)" },
   { theme: "dark", bg: "rgb(5, 3, 7)" },
   { theme: "high-contrast", bg: "rgb(0, 0, 0)" },
 ] as const;
@@ -89,7 +89,7 @@ test("a tampered cookie falls back to the defaults and injects nothing", async (
   }
 });
 
-for (const path of ["/login", "/register", "/preferences"]) {
+for (const path of ["/login", "/register", "/preferences", "/faq"]) {
   test(`${path} does not scroll sideways at 320px with the largest text and spacing`, async ({ page, context }) => {
     await context.addCookies([cookie({ textScale: 200, letterSpacing: "wider", lineSpacing: "loose", fontFamily: "dyslexia" })]);
     await page.setViewportSize({ width: 320, height: 800 });

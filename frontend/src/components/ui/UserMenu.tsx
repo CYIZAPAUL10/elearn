@@ -1,6 +1,16 @@
 "use client";
-import { ChevronDown, LayoutDashboard, LogOut, SlidersHorizontal, UserRound } from "lucide-react";
+import {
+  ChevronDown,
+  LayoutDashboard,
+  LogOut,
+  Settings,
+  SlidersHorizontal,
+  SquarePen,
+  UserRound,
+  type LucideIcon,
+} from "lucide-react";
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { useId, useEffect, useRef, useState } from "react";
 import Icon from "./Icon";
 import styles from "./UserMenu.module.css";
@@ -12,18 +22,22 @@ function initialsOf(name: string) {
   return (first + last).toUpperCase();
 }
 /**
- * Account menu: a round avatar button that opens a card with the person's name and role,
- * a few links and Sign out. It is a disclosure.
+ * Account menu: a rounded avatar button that opens a card with the person's name and role,
+ * links (course studio and admin only for people who may use them) and Sign out. It is a disclosure.
  * Enter or Space opens it, Escape closes it and returns focus to the button,
  * Tab past the last item (or clicking elsewhere) closes it.
  */
 export function UserMenu({
   name,
   roleLabel,
+  canStudio,
+  isAdmin,
   signOutAction,
 }: {
   name: string;
   roleLabel: string;
+  canStudio: boolean;
+  isAdmin: boolean;
   signOutAction: (formData: FormData) => void | Promise<void>;
 }) {
   const [open, setOpen] = useState(false);
@@ -31,6 +45,15 @@ export function UserMenu({
   const buttonRef = useRef<HTMLButtonElement>(null);
   const panelId = useId();
   const initials = initialsOf(name);
+  const pathname = usePathname();
+  const items: Array<{ href: string; label: string; icon: LucideIcon }> = [
+    { href: "/dashboard", label: "Dashboard", icon: LayoutDashboard },
+    ...(canStudio ? [{ href: "/studio", label: "Course studio", icon: SquarePen }] : []),
+    ...(isAdmin ? [{ href: "/admin", label: "Admin", icon: Settings }] : []),
+    { href: "/preferences", label: "Display settings", icon: SlidersHorizontal },
+    { href: "/account", label: "Account", icon: UserRound },
+  ];
+  const isHere = (href: string) => pathname === href || pathname.startsWith(`${href}/`);
   useEffect(() => {
     if (!open) return;
     function onPointerDown(event: PointerEvent) {
@@ -79,24 +102,19 @@ export function UserMenu({
           </div>
         </div>
         <ul className={styles.list}>
-          <li>
-            <Link href="/dashboard" className={styles.item} onClick={() => setOpen(false)}>
-              <Icon icon={LayoutDashboard} />
-              Dashboard
-            </Link>
-          </li>
-          <li>
-            <Link href="/preferences" className={styles.item} onClick={() => setOpen(false)}>
-              <Icon icon={SlidersHorizontal} />
-              Display settings
-            </Link>
-          </li>
-          <li>
-            <Link href="/account" className={styles.item} onClick={() => setOpen(false)}>
-              <Icon icon={UserRound} />
-              Account
-            </Link>
-          </li>
+          {items.map((item) => (
+            <li key={item.href}>
+              <Link
+                href={item.href}
+                className={styles.item}
+                aria-current={isHere(item.href) ? "page" : undefined}
+                onClick={() => setOpen(false)}
+              >
+                <Icon icon={item.icon} />
+                {item.label}
+              </Link>
+            </li>
+          ))}
           <li>
             <form action={signOutAction}>
               <button type="submit" className={styles.item}>

@@ -35,9 +35,9 @@ for (const path of ["/dashboard", "/admin", "/admin/import"]) {
 
 test("the header shows the Admin link", async ({ page }) => {
   await page.goto("/dashboard");
-  await expect(
-    page.getByRole("navigation", { name: "Primary" }).getByRole("link", { name: "Admin" }),
-  ).toBeVisible();
+  await page.waitForLoadState("networkidle");
+  await page.getByRole("button", { name: "My account" }).click();
+  await expect(page.getByRole("banner").getByRole("link", { name: "Admin" })).toBeVisible();
 });
 
 test("a join code can be created and revoked through the forms (CSRF works end to end)", async ({ page }) => {
