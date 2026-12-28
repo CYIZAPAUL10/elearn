@@ -34,6 +34,8 @@
 
 .title {
   margin: 0;
+  overflow-wrap: anywhere;
+  max-width: 100%;
 }
 
 .body {

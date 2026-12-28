@@ -116,3 +116,10 @@
   gap: var(--space-3);
   margin-block: var(--space-3);
 }
+
+.field input[type="checkbox"] {
+  width: 1.5rem;
+  height: 1.5rem;
+  vertical-align: middle;
+  accent-color: var(--color-primary);
+}

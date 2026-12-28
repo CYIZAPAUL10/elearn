@@ -57,6 +57,7 @@
   border: 0.0625rem solid var(--color-border);
   border-top: 0;
   border-radius: 0 0 var(--radius-3) var(--radius-3);
+  overflow-x: auto;
 }
 
 .content:focus-visible {

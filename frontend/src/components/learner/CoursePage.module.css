@@ -83,6 +83,9 @@
   text-decoration: none;
   background: var(--color-primary);
   border-radius: var(--radius-2);
+  overflow-wrap: anywhere;
+  min-width: 0;
+  max-width: 100%;
 }
 
 .cta:hover {

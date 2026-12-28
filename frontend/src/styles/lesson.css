@@ -213,6 +213,8 @@
   text-decoration: none;
   border: 0.0625rem solid var(--color-border);
   border-radius: var(--radius-2);
+  overflow-wrap: anywhere;
+  max-width: 100%;
 }
 
 .lesson-nav a:hover {
