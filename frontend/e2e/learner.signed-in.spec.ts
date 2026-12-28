@@ -59,7 +59,7 @@ for (const path of ["/admin", "/admin/import"]) {
 test("a learner sees no Admin link", async ({ page }) => {
   await page.goto("/dashboard");
   await expect(
-    page.getByRole("navigation", { name: "Primary" }).getByRole("link", { name: "Admin" }),
+    page.getByRole("banner").getByRole("link", { name: "Admin", includeHidden: true }),
   ).toHaveCount(0);
 });
 
@@ -186,6 +186,6 @@ test("a learner cannot use the course studio", async ({ page }) => {
     page.getByRole("heading", { level: 1, name: "You do not have access to this page" }),
   ).toBeVisible();
   await expect(
-    page.getByRole("navigation", { name: "Primary" }).getByRole("link", { name: "Course studio" }),
+    page.getByRole("banner").getByRole("link", { name: "Course studio", includeHidden: true }),
   ).toHaveCount(0);
 });

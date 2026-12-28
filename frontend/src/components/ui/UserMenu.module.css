@@ -7,13 +7,13 @@
   gap: var(--space-1);
   align-items: center;
   min-height: var(--target-min);
-  padding: 0 var(--space-2) 0 var(--space-1);
+  padding: 0.1875rem var(--space-2) 0.1875rem 0.25rem;
   font: inherit;
   color: var(--header-text);
   cursor: pointer;
   background: transparent;
   border: 0.0625rem solid var(--header-outline);
-  border-radius: var(--radius-2);
+  border-radius: 62.5rem;
 }
 
 .button:hover {
@@ -59,7 +59,7 @@
   inset-inline-end: 0;
   top: calc(100% + var(--space-2));
   z-index: 50;
-  width: 17rem;
+  width: calc(17rem * var(--text-scale));
   max-width: calc(100vw - 2rem);
   overflow: hidden;
   color: var(--color-text);
@@ -126,6 +126,13 @@
 
 .item:hover {
   background: var(--color-hover);
+}
+
+/* The page you are on: a bar, a tint and bolder text, never colour alone */
+.item[aria-current="page"] {
+  font-weight: 700;
+  background: var(--color-hover);
+  box-shadow: inset 0.25rem 0 0 var(--color-primary);
 }
 
 /* The card is light, so its focus ring is dark, not the header's light one */

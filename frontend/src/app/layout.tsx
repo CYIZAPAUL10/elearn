@@ -75,26 +75,16 @@ export default async function RootLayout({
               <input id="site-search" className={styles.searchInput} type="search" name="q" placeholder="Search courses" maxLength={100} />
             </form>
             <div className={styles.actions}>
-              <nav aria-label="Primary" className={styles.nav}><PrimaryNav>
-                <ul>
-                  {user ? (
-                    <>
-                      <li>
-                        <NavLink href="/catalog">Courses</NavLink>
-                      </li>
-                      {canStudio ? (
-                        <li>
-                          <NavLink href="/studio">Course studio</NavLink>
-                        </li>
-                      ) : null}
-                      {isAdmin ? (
-                        <li>
-                          <NavLink href="/admin">Admin</NavLink>
-                        </li>
-                      ) : null}
-                    </>
-                  ) : (
-                    <>
+              <nav aria-label="Primary" className={styles.nav}>
+                {user ? (
+                  <ul>
+                    <li>
+                      <NavLink href="/catalog">Courses</NavLink>
+                    </li>
+                  </ul>
+                ) : (
+                  <PrimaryNav>
+                    <ul>
                       <li>
                         <NavLink href="/catalog">Courses</NavLink>
                       </li>
@@ -108,15 +98,17 @@ export default async function RootLayout({
                           Register
                         </NavLink>
                       </li>
-                    </>
-                  )}
-                </ul>
-              </PrimaryNav></nav>
+                    </ul>
+                  </PrimaryNav>
+                )}
+              </nav>
               <ThemeSwitch theme={prefs.theme} />
               {user ? (
                 <UserMenu
                   name={user.displayName}
                   roleLabel={isAdmin ? "Administrator" : canStudio ? "Instructor" : "Learner"}
+                  canStudio={canStudio}
+                  isAdmin={isAdmin}
                   signOutAction={logoutAction}
                 />
               ) : null}
