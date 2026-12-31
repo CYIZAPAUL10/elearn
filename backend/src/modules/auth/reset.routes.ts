@@ -7,6 +7,7 @@ import {
   hashPassword,
   isBreachedPassword,
 } from "./password";
+import { sendPasswordReset } from "./forgot.service";
 import { normalizeResetCode } from "./reset-code";
 import { hashToken, revokeAllSessions } from "./session.service";
 import { clearFailures, throttleKey } from "./throttle.service";
@@ -22,14 +23,35 @@ const body = z.object({
   password: z.string().max(128, "Use at most 128 characters."),
 });
 
+const forgotBody = body.pick({ identifier: true });
+
 // One answer for every failure: wrong account, wrong code, used, expired.
 const INVALID = {
   error: "reset_invalid",
   message:
-    "The username or code is not correct, or the code has expired. Ask your organisation for a new code.",
+    "The username or code is not correct, or the code has expired. Ask for a new code and try again.",
 };
 
 export async function resetRoutes(app: FastifyInstance) {
+  app.post(
+    "/auth/forgot-password",
+    { config: { rateLimit: { max: 5, timeWindow: "1 minute" } } },
+    async (req, reply) => {
+      const parsed = forgotBody.safeParse(req.body);
+      if (!parsed.success) {
+        return reply.code(400).send({
+          error: "validation_failed",
+          fields: z.flattenError(parsed.error).fieldErrors,
+        });
+      }
+      // Not awaited on purpose: the answer and its timing are the same for every account.
+      void sendPasswordReset(parsed.data.identifier).catch((error) =>
+        req.log.error({ err: error }, "password reset email failed"),
+      );
+      return reply.code(202).send({ status: "accepted" });
+    },
+  );
+
   app.post(
     "/auth/reset-password",
     { config: { rateLimit: { max: 5, timeWindow: "1 minute" } } },
@@ -87,7 +109,16 @@ export async function resetRoutes(app: FastifyInstance) {
           data: { usedAt: new Date() },
         });
         if (claimed.count !== 1) return false;
-        await tx.user.update({ where: { id: user.id }, data: { passwordHash } });
+        // The person chose this password, so a temporary one from an admin no longer applies.
+        await tx.user.update({
+          where: { id: user.id },
+          data: { passwordHash, mustChangePassword: false },
+        });
+        // Any other code for this account stops working too.
+        await tx.passwordResetCode.updateMany({
+          where: { userId: user.id, usedAt: null },
+          data: { usedAt: new Date() },
+        });
         return true;
       });
       if (!ok) return reply.code(400).send(INVALID);
