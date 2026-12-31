@@ -82,14 +82,14 @@
 
 .search {
   position: relative;
-  flex: 1 1 14rem;
+  flex: 1 1 11rem;
   max-width: 24rem;
 }
 
 .searchIcon {
   position: absolute;
   inset-block: 0;
-  inset-inline-start: var(--space-3);
+  inset-inline-start: var(--space-4);
   margin-block: auto;
   color: var(--header-muted);
   pointer-events: none;
@@ -98,12 +98,12 @@
 .searchInput {
   width: 100%;
   min-height: var(--target-min);
-  padding: 0 var(--space-3) 0 2.5em;
+  padding: 0 var(--space-4) 0 2.75em;
   font: inherit;
   color: var(--header-text);
   background: var(--header-bg);
   border: 0.0625rem solid var(--color-border);
-  border-radius: var(--radius-2);
+  border-radius: 62.5rem;
 }
 
 .searchInput::placeholder {
@@ -118,6 +118,22 @@
   gap: var(--space-2) var(--space-3);
 }
 
+/* The accessibility button: opens the display settings, and matches the theme button beside it */
+.round {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  color: var(--header-text);
+  border: 0.0625rem solid var(--header-outline);
+  border-radius: 50%;
+}
+
+.round:hover {
+  background: var(--header-hover);
+}
+
 .nav ul {
   display: flex;
   flex-wrap: wrap;
@@ -130,6 +146,7 @@
 
 .nav a {
   display: inline-flex;
+  gap: var(--space-2);
   align-items: center;
   min-height: var(--target-min);
   padding: 0 var(--nav-pad, var(--space-3));
@@ -265,6 +282,45 @@
   box-shadow: 0 0 0 0.3125rem var(--header-focus-outer);
 }
 
+/* RATA pages on social media: one row that wraps */
+.social {
+  display: flex;
+  grid-column: 1 / -1;
+  flex-wrap: wrap;
+  gap: var(--space-2) var(--space-5);
+  align-items: center;
+  justify-content: flex-end;
+}
+
+.social .footerHead {
+  margin: 0;
+}
+
+.social ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.socialLink {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  color: var(--header-text);
+  text-decoration: none;
+  border: 0.0625rem solid var(--header-outline);
+  border-radius: 50%;
+}
+
+.socialLink:hover {
+  background: var(--header-hover);
+}
+
 .footerBottom {
   display: flex;
   grid-column: 1 / -1;
@@ -279,6 +335,13 @@
 .footerBottom p {
   margin: 0;
   color: var(--header-muted);
+}
+
+/* Smaller laptops: drop the second line of the name, so the bar stays on one line */
+@media (width <= 74rem) {
+  .brandOrg {
+    display: none;
+  }
 }
 
 @media (width <= 40rem) {
@@ -296,11 +359,12 @@
   }
 
   .actions {
-    justify-content: space-between;
     width: 100%;
   }
 
   .nav {
+    margin-inline-end: auto;
+
     --nav-pad: var(--space-3);
   }
 }
@@ -309,5 +373,9 @@
   .footerInner {
     grid-template-columns: minmax(0, 1fr);
     padding-inline: var(--space-4);
+  }
+
+  .social {
+    justify-content: flex-start;
   }
 }

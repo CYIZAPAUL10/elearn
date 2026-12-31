@@ -24,3 +24,9 @@ test.describe("header theme switch", () => {
     await expect(page.locator("html")).toHaveAttribute("data-theme", "light");
   });
 });
+test("the accessibility button in the header opens the display settings", async ({ page }) => {
+  await page.goto("/");
+  await page.getByRole("banner").getByRole("link", { name: "Display settings" }).click();
+  await expect(page).toHaveURL(/preferences$/);
+  await expect(page.getByRole("heading", { level: 1, name: "Display settings" })).toBeVisible();
+});

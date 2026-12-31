@@ -67,7 +67,7 @@ export default async function HomePage() {
           <img
             className={styles.photo}
             src="/hero-learning.webp"
-            alt="A person wearing dark glasses and an earpiece puts together a small electronic device beside an open laptop."
+            alt="A person wearing dark glasses and an earpiece assembles a small device beside an open laptop."
             width={1200}
             height={900}
             fetchPriority="high"
