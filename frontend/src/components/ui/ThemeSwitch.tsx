@@ -1,9 +1,9 @@
 "use client";
-import { Moon, Sun } from "lucide-react";
+import { faMoon, faSun } from "@fortawesome/free-solid-svg-icons";
 import { useEffect, useState, useTransition } from "react";
 import { setThemeAction } from "@/app/actions/preferences";
 import type { Prefs } from "@/lib/prefs";
-import Icon from "./Icon";
+import SolidIcon from "./SolidIcon";
 import styles from "./ThemeSwitch.module.css";
 /** Quick light/dark switch for the header. High contrast is a deliberate choice, so it hides the switch. */
 export function ThemeSwitch({ theme }: { theme: Prefs["theme"] }) {
@@ -31,7 +31,7 @@ export function ThemeSwitch({ theme }: { theme: Prefs["theme"] }) {
   }
   return (
     <button type="button" className={styles.button} aria-pressed={dark} onClick={toggle}>
-      <Icon icon={dark ? Sun : Moon} />
+      <SolidIcon icon={dark ? faSun : faMoon} size={20} />
       <span className="visually-hidden">Dark mode</span>
     </button>
   );

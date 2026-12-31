@@ -1,11 +1,14 @@
 import type { Metadata } from "next";
 import localFont from "next/font/local";
-import { ArrowUp, Search } from "lucide-react";
+import { ArrowUp, BookOpen, LogIn, Search, UserPlus } from "lucide-react";
+import { faUniversalAccess } from "@fortawesome/free-solid-svg-icons";
 import Link from "next/link";
 import "./globals.css";
 import styles from "./layout.module.css";
 import { logoutAction } from "./actions/auth";
 import Icon from "@/components/ui/Icon";
+import SocialIcon from "@/components/ui/SocialIcon";
+import SolidIcon from "@/components/ui/SolidIcon";
 import { NavLink } from "@/components/ui/NavLink";
 import { PrimaryNav } from "@/components/ui/PrimaryNav";
 import { ThemeSwitch } from "@/components/ui/ThemeSwitch";
@@ -13,6 +16,7 @@ import { UserMenu } from "@/components/ui/UserMenu";
 import MustChangePassword from "@/components/account/MustChangePassword";
 import { prefsToAttributes } from "@/lib/prefs";
 import { resolvePrefs } from "@/lib/prefs.server";
+import { SOCIAL_LINKS } from "@/lib/social";
 import { getCurrentUser } from "@/lib/session";
 // The font files are kept in the project (src/app/fonts), so a build never depends on Google.
 const dyslexiaFont = localFont({
@@ -83,22 +87,30 @@ export default async function RootLayout({
                 {user ? (
                   <ul>
                     <li>
-                      <NavLink href="/catalog">Courses</NavLink>
+                      <NavLink href="/catalog">
+                        <Icon icon={BookOpen} />
+                        Courses
+                      </NavLink>
                     </li>
                   </ul>
                 ) : (
                   <PrimaryNav>
                     <ul>
                       <li>
-                        <NavLink href="/catalog">Courses</NavLink>
+                        <NavLink href="/catalog">
+                        <Icon icon={BookOpen} />
+                        Courses
+                      </NavLink>
                       </li>
                       <li>
                         <NavLink href="/login" className={styles.outlined}>
+                          <Icon icon={LogIn} />
                           Sign in
                         </NavLink>
                       </li>
                       <li>
                         <NavLink href="/register" className={styles.cta}>
+                          <Icon icon={UserPlus} />
                           Register
                         </NavLink>
                       </li>
@@ -106,6 +118,10 @@ export default async function RootLayout({
                   </PrimaryNav>
                 )}
               </nav>
+              <Link className={styles.round} href="/preferences">
+                <SolidIcon icon={faUniversalAccess} size={24} />
+                <span className="visually-hidden">Display settings</span>
+              </Link>
               <ThemeSwitch theme={prefs.theme} />
               {user ? (
                 <UserMenu
@@ -126,7 +142,7 @@ export default async function RootLayout({
           <div className={styles.footerInner}>
             <div className={styles.footerBrand}>
               <span className={styles.logo} aria-hidden="true" />
-              <p className={styles.footerName}>RATA Academy</p>
+              <div className={styles.footerName}>RATA Academy</div>
               <p className={styles.footerNote}>
                 Accessible online courses from Rwanda Assistive Technology Access, so every learner can take
                 part on their own terms.
@@ -183,6 +199,21 @@ export default async function RootLayout({
                 </ul>
               </div>
             </nav>
+            {SOCIAL_LINKS.length > 0 ? (
+              <nav aria-label="Social media" className={styles.social}>
+                <h2 className={styles.footerHead}>Follow us</h2>
+                <ul>
+                  {SOCIAL_LINKS.map((s) => (
+                    <li key={s.name}>
+                      <a className={styles.socialLink} href={s.href} rel="noopener">
+                        <span className="visually-hidden">RATA on {s.name}</span>
+                        <SocialIcon name={s.name} />
+                      </a>
+                    </li>
+                  ))}
+                </ul>
+              </nav>
+            ) : null}
             <div className={styles.footerBottom}>
               <p>&copy; {new Date().getFullYear()} Rwanda Assistive Technology Access</p>
               <a className={styles.footerLink} href="#main">
