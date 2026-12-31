@@ -6,7 +6,7 @@ import ErrorSummary from "@/components/ui/ErrorSummary";
 import FormField from "@/components/ui/FormField";
 import SubmitButton from "@/components/ui/SubmitButton";
 
-export default function ResetPasswordForm() {
+export default function ResetPasswordForm({ code }: { code?: string }) {
   const [state, formAction, pending] = useActionState(resetPasswordAction, null);
   const summaryRef = useRef<HTMLDivElement>(null);
 
@@ -42,10 +42,10 @@ export default function ResetPasswordForm() {
         name="code"
         label="Reset code"
         icon="key"
-        hint="Your organisation gives you this code. It looks like K7QM-4TWP-92BX. Capital letters and dashes do not matter."
+        hint="It looks like K7QM-4TWP-92BX. Capital letters and dashes do not matter."
         autoComplete="off"
         required
-        defaultValue={state?.values?.code}
+        defaultValue={state?.values?.code ?? code}
         error={state?.errors?.code?.[0]}
       />
       <FormField

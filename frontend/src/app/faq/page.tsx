@@ -40,8 +40,8 @@ const GROUPS: Group[] = [
         q: "I forgot my password. What can I do?",
         a: (
           <p>
-            Ask your organisation admin for a reset code. Then open{" "}
-            <Link href="/reset-password">Use a password reset code</Link>. The code works once and expires after 1 hour.
+            Open <Link href="/forgot-password">Forgot your password?</Link> and we will email you a link. If your account
+            has no email address, ask an admin at RATA for a reset code. Both work once and expire after 1 hour.
           </p>
         ),
       },

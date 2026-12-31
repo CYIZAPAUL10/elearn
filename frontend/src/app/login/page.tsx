@@ -34,7 +34,7 @@ export default async function LoginPage({
       <p className={form.divider}>Or sign in with your email or username.</p>
       <LoginForm />
       <p>
-        <Link href="/reset-password">I have a password reset code</Link>
+        <Link href="/forgot-password">Forgot your password?</Link>
       </p>
     </AuthShell>
   );

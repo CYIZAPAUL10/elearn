@@ -41,6 +41,7 @@ export const ENDPOINTS: Endpoint[] = [
   { method: "GET", route: "/api/auth/csrf", url: "/api/auth/csrf", expect: [401, 200, 200, 200, 200] },
   { method: "GET", route: "/api/auth/google/start", url: "/api/auth/google/start", expect: ALL(302) },
   { method: "GET", route: "/api/auth/google/callback", url: "/api/auth/google/callback?error=access_denied", expect: ALL(302) },
+  { method: "POST", route: "/api/auth/forgot-password", url: "/api/auth/forgot-password", body: {}, expect: ALL(400) },
   { method: "POST", route: "/api/auth/reset-password", url: "/api/auth/reset-password", body: { identifier: "x", code: "x", password: "short" }, expect: ALL(400) },
   { method: "POST", route: "/api/orgs/current/invitations", url: "/api/orgs/current/invitations", body: {}, expect: ADMIN_ONLY(400) },
   { method: "GET", route: "/api/orgs/current/invitations", url: "/api/orgs/current/invitations", expect: ADMIN_ONLY(200) },

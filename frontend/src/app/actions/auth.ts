@@ -217,3 +217,31 @@ export async function resetPasswordAction(
   }
   return { message: "Something went wrong. Please try again.", values };
 }
+
+export async function forgotPasswordAction(
+  _prev: FormState,
+  formData: FormData,
+): Promise<FormState> {
+  const identifier = text(formData, "identifier");
+  const values = { identifier };
+  if (!identifier) {
+    return { errors: { identifier: ["Enter your email address or username."] }, values };
+  }
+
+  let res: Response;
+  try {
+    res = await apiPost("/auth/forgot-password", { identifier });
+  } catch {
+    return { message: "We could not reach the server. Please try again.", values };
+  }
+
+  // The same answer for every account, so the page never shows who has one.
+  if (res.ok) redirect("/forgot-password?notice=sent");
+
+  const data = (await res.json().catch(() => ({}))) as { fields?: Record<string, string[]> };
+  if (res.status === 400 && data.fields) return { errors: data.fields, values };
+  if (res.status === 429) {
+    return { message: "Too many attempts. Please wait a minute and try again.", values };
+  }
+  return { message: "Something went wrong. Please try again.", values };
+}
