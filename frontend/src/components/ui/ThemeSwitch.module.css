@@ -2,14 +2,19 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 2.75rem;
-  height: 2.75rem;
+  width: var(--control, 2.75rem);
+  height: var(--control, 2.75rem);
   padding: 0;
   color: var(--header-text);
   cursor: pointer;
   background: transparent;
   border: 0.0625rem solid var(--header-outline);
   border-radius: 50%;
+}
+
+.button svg {
+  width: 46%;
+  height: 46%;
 }
 
 .button:hover {

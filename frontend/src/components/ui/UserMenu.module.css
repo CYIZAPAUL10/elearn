@@ -6,8 +6,8 @@
   display: inline-flex;
   gap: var(--space-1);
   align-items: center;
-  min-height: var(--target-min);
-  padding: 0.1875rem var(--space-2) 0.1875rem 0.25rem;
+  min-height: var(--control, var(--target-min));
+  padding: 0.125rem var(--space-2) 0.125rem 0.1875rem;
   font: inherit;
   color: var(--header-text);
   cursor: pointer;
@@ -30,9 +30,9 @@
   flex: none;
   align-items: center;
   justify-content: center;
-  width: calc(2rem * var(--text-scale));
-  height: calc(2rem * var(--text-scale));
-  font-size: calc(0.85rem * var(--text-scale));
+  width: calc(1.75rem * var(--text-scale));
+  height: calc(1.75rem * var(--text-scale));
+  font-size: calc(0.75rem * var(--text-scale));
   font-weight: 800;
   color: var(--header-accent-text);
   background: var(--header-accent);
