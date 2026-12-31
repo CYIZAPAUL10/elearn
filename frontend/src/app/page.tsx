@@ -1,4 +1,4 @@
-import { ArrowRight, Award, Captions, Ear, Keyboard, Type } from "lucide-react";
+import { ArrowRight } from "lucide-react";
 import Link from "next/link";
 import PublicCourseCard from "@/components/learner/PublicCourseCard";
 import grid from "@/components/ui/CardGrid.module.css";
@@ -7,20 +7,12 @@ import { getFeaturedCourses } from "@/lib/public-courses";
 import { getCurrentUser } from "@/lib/session";
 import styles from "./home.module.css";
 
-const WORKS_WITH = [
-  { icon: Ear, label: "Screen readers" },
-  { icon: Keyboard, label: "Keyboard only" },
-  { icon: Captions, label: "Video captions" },
-  { icon: Type, label: "Large text" },
-];
-
 export default async function HomePage() {
   const [user, featured] = await Promise.all([getCurrentUser(), getFeaturedCourses()]);
   return (
     <div className="page-wide">
       <section className={styles.hero} aria-labelledby="home-heading">
         <div className={styles.intro}>
-          <p className={styles.eyebrow}>RATA Academy</p>
           <h1 id="home-heading" className={styles.title}>
             Learn new skills, on your own terms
           </h1>
@@ -50,17 +42,6 @@ export default async function HomePage() {
               </>
             )}
           </div>
-          <h2 id="works-heading" className={styles.worksHead}>
-            Made to work with
-          </h2>
-          <ul className={styles.works} aria-labelledby="works-heading">
-            {WORKS_WITH.map((w) => (
-              <li key={w.label}>
-                <Icon icon={w.icon} />
-                {w.label}
-              </li>
-            ))}
-          </ul>
         </div>
         <div className={styles.picture}>
           {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -72,14 +53,6 @@ export default async function HomePage() {
             height={900}
             fetchPriority="high"
           />
-          <p className={`${styles.note} ${styles.noteTop}`}>
-            <Icon icon={Type} />
-            Your text size, your colours
-          </p>
-          <p className={`${styles.note} ${styles.noteBottom}`}>
-            <Icon icon={Award} />
-            A certificate when you finish
-          </p>
         </div>
       </section>
       {featured.length > 0 ? (

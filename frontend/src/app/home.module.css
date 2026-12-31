@@ -11,12 +11,6 @@
   min-width: 0;
 }
 
-.eyebrow {
-  margin: 0 0 var(--space-2);
-  font-weight: 700;
-  color: var(--color-link);
-}
-
 .title {
   margin: 0;
   font-size: calc(clamp(2rem, 1.2rem + 2.6vw, 3.25rem) * var(--text-scale));
@@ -69,36 +63,7 @@
   background: var(--color-hover);
 }
 
-.worksHead {
-  margin: var(--space-8) 0 var(--space-3);
-  font-family: var(--font-body);
-  font-size: var(--step-0);
-  font-weight: 600;
-  color: var(--color-text-muted);
-}
-
-.works {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-3) var(--space-6);
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.works li {
-  display: inline-flex;
-  gap: var(--space-2);
-  align-items: center;
-  font-weight: 600;
-}
-
-.works svg {
-  color: var(--color-link);
-}
-
 .picture {
-  position: relative;
   flex: 1 1 min(100%, 30rem);
   max-width: 44rem;
   min-width: 0;
@@ -111,18 +76,6 @@
   border: 0.0625rem solid var(--color-border-soft);
   border-radius: var(--radius-4);
   box-shadow: var(--shadow-card);
-}
-
-.note {
-  display: flex;
-  gap: var(--space-2);
-  align-items: center;
-  margin: var(--space-3) 0 0;
-  font-weight: 600;
-}
-
-.note svg {
-  color: var(--color-link);
 }
 
 .featured {
@@ -148,28 +101,4 @@
   align-items: center;
   min-height: var(--target-min);
   font-weight: 600;
-}
-
-@media (width >= 62rem) {
-  /* The notes sit on the photo's corners, on a solid card so they stay readable */
-  .note {
-    position: absolute;
-    max-width: 80%;
-    margin: 0;
-    padding: var(--space-3) var(--space-4);
-    background: var(--color-surface);
-    border: 0.0625rem solid var(--color-border-soft);
-    border-radius: var(--radius-3);
-    box-shadow: var(--shadow-pop);
-  }
-
-  .noteTop {
-    inset-block-start: var(--space-6);
-    inset-inline-start: calc(var(--space-8) * -1);
-  }
-
-  .noteBottom {
-    inset-block-end: var(--space-6);
-    inset-inline-end: calc(var(--space-4) * -1);
-  }
 }
